@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 // Heading
 $_['heading_title']       = 'Seller Portal';
 $_['text_subtitle']       = 'Manage your wholesale pools and track reservation progress.';

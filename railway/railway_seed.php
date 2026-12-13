@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (PoolBuy contributions).
 /**
  * Headless PoolBuy seeder for cloud deploys (Railway).
  *

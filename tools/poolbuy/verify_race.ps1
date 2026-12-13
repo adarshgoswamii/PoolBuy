@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Proves that concurrent commitments cannot oversubscribe a pool.
 #
 # The pool is left with exactly 20 units of headroom, then six buyers each try to

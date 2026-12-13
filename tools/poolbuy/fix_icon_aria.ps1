@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # One-off: add aria-hidden="true" to decorative FontAwesome <i> tags that lack it.
 #
 # Deliberately narrow: only matches <i class="fa-..."></i> with NO other attributes,

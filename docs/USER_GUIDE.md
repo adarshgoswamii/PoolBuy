@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions). -->
 # PoolBuy — User Guide
 
 A practical, role-by-role guide to using the PoolBuy wholesale pool-buying

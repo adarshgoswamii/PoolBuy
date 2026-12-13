@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # PoolBuy security hardening sweep.
 #
 # Probes EVERY PoolBuy route unauthenticated and with crafted input, and asserts

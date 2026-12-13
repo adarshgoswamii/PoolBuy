@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Verifies the PoolBuy lifecycle cron: state transitions, retroactive repricing,
 # reservation-to-order conversion, idempotency, and that the HTTP trigger is
 # token protected.

@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 -- Registers the PoolBuy extension package with OpenCart.
 --
 -- Why this exists

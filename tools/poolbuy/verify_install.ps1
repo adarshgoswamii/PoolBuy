@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Verifies the PoolBuy extension install lifecycle end to end:
 #
 #   1. reset to a genuinely clean state (tables dropped, oc_extension row and the

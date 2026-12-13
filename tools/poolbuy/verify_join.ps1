@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Verifies the PoolBuy join flow end to end as a real logged-in customer, plus the
 # security properties that matter when the thing being submitted is a binding
 # purchase commitment.

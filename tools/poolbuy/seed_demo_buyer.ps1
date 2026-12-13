@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Creates (or reuses) a fresh demo buyer account that can log in and join pools.
 #
 # This is a clean, empty account (no pre-seeded commitments) intended for a live

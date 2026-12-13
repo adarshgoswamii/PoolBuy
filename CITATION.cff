@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "To cite PoolBuy, use this metadata. See the README for framework and contributor credits."
+title: "PoolBuy"
+type: software
+authors:
+  - given-names: Adarsh
+    family-names: Goswami
+    alias: adarshgoswamii
+repository-code: "https://github.com/adarshgoswamii/PoolBuy"
+license: GPL-3.0-or-later

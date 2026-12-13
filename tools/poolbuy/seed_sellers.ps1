@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Seeds PoolBuy demo sellers through the real admin endpoints, so the seed data
 # passes exactly the same validation a human operator would face.
 #

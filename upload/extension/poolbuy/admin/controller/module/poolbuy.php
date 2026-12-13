@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 namespace Opencart\Admin\Controller\Extension\Poolbuy\Module;
 
 use Opencart\System\Library\Extension\Poolbuy\RateLimiter;

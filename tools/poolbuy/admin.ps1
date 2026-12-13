@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Dev helper for driving the OpenCart admin over HTTP during development.
 #
 # OpenCart's admin login is a two-step handshake: the login page issues a

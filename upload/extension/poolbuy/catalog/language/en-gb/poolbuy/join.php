@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 // Heading
 $_['heading_title']      = 'Join Pool';
 $_['text_marketplace']   = 'Marketplace';

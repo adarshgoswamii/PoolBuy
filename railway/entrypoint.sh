@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Adarsh Goswami (PoolBuy contributions).
 # Railway entrypoint for the OpenCart PoolBuy app.
 #
 # Railway provides:

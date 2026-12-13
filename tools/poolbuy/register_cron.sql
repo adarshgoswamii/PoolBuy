@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 -- Registers the PoolBuy pool lifecycle job with OpenCart's cron system.
 --
 -- upload/cron.php calls catalog/controller/cron/cron.php, which iterates oc_cron

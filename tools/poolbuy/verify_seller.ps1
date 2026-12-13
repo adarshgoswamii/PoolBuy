@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Verifies the PoolBuy seller portal, with the emphasis on TENANCY ISOLATION:
 # seller A must not be able to read or mutate seller B's pools under any crafted
 # request, and an unapproved seller must not be able to publish.

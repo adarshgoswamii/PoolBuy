@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Refreshes the self-hosted Inter font used by the PoolBuy storefront.
 #
 # The design system specifies Inter exclusively. Rather than linking Google Fonts

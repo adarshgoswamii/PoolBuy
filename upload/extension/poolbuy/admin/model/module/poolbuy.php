@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 namespace Opencart\Admin\Model\Extension\Poolbuy\Module;
 /**
  * Class Poolbuy

@@ -1,3 +1,4 @@
+<!-- Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions). -->
 # PoolBuy
 
 A B2B wholesale pool-buying marketplace, built as a self-contained OpenCart 4.1.0.4

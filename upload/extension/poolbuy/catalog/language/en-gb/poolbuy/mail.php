@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 // Notification emails sent by the pool lifecycle.
 //
 // Each body takes: firstname, pool title, quantity, unit label, reservation reference.

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # PoolBuy accessibility audit.
 #
 # Checks the RENDERED HTML of every PoolBuy surface for the structural things that

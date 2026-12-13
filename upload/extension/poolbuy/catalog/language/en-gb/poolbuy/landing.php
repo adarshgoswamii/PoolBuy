@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 // Hero
 $_['text_hero_badge']      = 'GST Verified Buyer Network';
 $_['text_hero_title_1']    = 'Wholesale Purchasing';

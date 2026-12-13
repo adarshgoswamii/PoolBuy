@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 // Pool hero
 $_['text_pool_progress']      = 'Current Pool Progress';
 $_['text_units']              = 'Units';

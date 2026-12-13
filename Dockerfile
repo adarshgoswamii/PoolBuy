@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (PoolBuy contributions).
 # Production/cloud image for the OpenCart PoolBuy app (used by Railway and any
 # Docker host). Bundles THIS repo's upload/ tree so the PoolBuy extension and
 # custom theme are included, and boots via railway/entrypoint.sh which:

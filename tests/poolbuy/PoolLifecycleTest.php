@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 declare(strict_types=1);
 
 namespace Tests\Poolbuy;

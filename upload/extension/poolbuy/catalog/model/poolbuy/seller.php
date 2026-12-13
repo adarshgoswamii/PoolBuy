@@ -1,4 +1,5 @@
 <?php
+// Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 namespace Opencart\Catalog\Model\Extension\Poolbuy\Poolbuy;
 
 use Opencart\System\Library\Extension\Poolbuy\PoolCalculator;

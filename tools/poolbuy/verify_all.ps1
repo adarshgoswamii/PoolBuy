@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Runs every PoolBuy quality gate and verification suite, and summarises the result.
 #
 # Usage: powershell -File tools\poolbuy\verify_all.ps1

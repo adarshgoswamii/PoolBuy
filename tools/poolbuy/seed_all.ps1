@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Seeds a complete, demonstrable PoolBuy environment from a bare OpenCart install.
 #
 # Idempotent: safe to run repeatedly. Each step either creates what is missing or

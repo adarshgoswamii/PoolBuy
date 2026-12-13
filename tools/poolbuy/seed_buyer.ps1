@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Creates (or reuses) a real storefront customer that can actually log in, plus a
 # delivery address, so the join flow can be exercised end to end.
 #

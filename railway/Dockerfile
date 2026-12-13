@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (PoolBuy contributions).
 # Railway deployment image for the OpenCart PoolBuy app.
 # Unlike the dev Dockerfile (which downloads stock OpenCart), this bundles THIS
 # repo's upload/ tree so the PoolBuy extension and custom theme are included.

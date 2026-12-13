@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Adarsh Goswami (original PoolBuy contributions).
 # Verifies the PoolBuy buyer dashboard, including that one buyer can never see or
 # affect another buyer's commitments.
 #
