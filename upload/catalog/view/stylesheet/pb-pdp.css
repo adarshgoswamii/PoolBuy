@@ -1,0 +1,528 @@
+/**
+ * PoolBuy PDP Scoped Stylesheet (2026)
+ * Scoped to #product-info .pb-pdp-*
+ * Restyles the title block, meta line, status row, rating, and pool summary card.
+ */
+
+:root {
+  --pb-ui-brand-blue: #2563EB;
+  --pb-ui-brand-blue-hover: #1D4ED8;
+  --pb-ui-dark-navy: #0F294D;
+  --pb-ui-slate-900: #0F172A;
+  --pb-ui-slate-800: #1E293B;
+  --pb-ui-slate-700: #334155;
+  --pb-ui-slate-600: #475569;
+  --pb-ui-slate-500: #64748B;
+  --pb-ui-slate-400: #94A3B8;
+  --pb-ui-border: #E2E8F0;
+  --pb-ui-border-light: #F1F5F9;
+  --pb-ui-bg-card: #FFFFFF;
+  --pb-ui-bg-tint: #EFF6FF;
+  --pb-ui-bg-surface: #F8FAFC;
+  --pb-ui-green-text: #15803D;
+  --pb-ui-green-bg: #F0FDF4;
+  --pb-ui-green-border: #BBF7D0;
+  --pb-ui-amber-text: #B45309;
+  --pb-ui-amber-bg: #FFFBEB;
+  --pb-ui-amber-border: #FDE68A;
+  --pb-ui-radius: 12px;
+}
+
+/* ==========================================================================
+   1. BREADCRUMB ELLIPSIS FIX (PDP Scoped)
+   ========================================================================== */
+#product-info .breadcrumb .breadcrumb-item:last-child,
+#product-info .breadcrumb .breadcrumb-item[aria-current="page"] {
+  max-width: clamp(260px, 50vw, 680px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+#product-info .breadcrumb .breadcrumb-item:last-child a,
+#product-info .breadcrumb .breadcrumb-item[aria-current="page"] a {
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
+}
+
+/* ==========================================================================
+   2. TITLE BLOCK
+   ========================================================================== */
+#product-info .pb-pdp-title {
+  font-family: var(--font-heading, "Inter", -apple-system, sans-serif);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--pb-ui-slate-900);
+  margin: 0 0 8px 0;
+  word-break: break-word;
+}
+
+/* --- Quiet Meta Line: Supplier · Brand · SKU --- */
+#product-info .pb-pdp-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--pb-ui-slate-500);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+#product-info .pb-pdp-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#product-info .pb-pdp-meta-label {
+  color: var(--pb-ui-slate-500);
+  font-weight: 400;
+}
+
+#product-info .pb-pdp-meta-val {
+  color: var(--pb-ui-slate-800);
+  font-weight: 500;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#product-info .pb-pdp-meta-link {
+  color: var(--pb-ui-brand-blue);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+#product-info .pb-pdp-meta-link:hover {
+  color: var(--pb-ui-brand-blue-hover);
+  text-decoration: underline;
+}
+
+#product-info .pb-pdp-meta-sku {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 13px;
+  color: var(--pb-ui-slate-700);
+}
+
+#product-info .pb-pdp-meta-sep {
+  color: var(--pb-ui-slate-400);
+  font-size: 11px;
+  margin: 0 2px;
+  user-select: none;
+}
+
+/* ==========================================================================
+   3. STATUS ROW (Compact text with small icons, real data only)
+   ========================================================================== */
+#product-info .pb-pdp-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+#product-info .pb-pdp-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pb-ui-slate-700);
+  font-weight: 500;
+}
+
+#product-info .pb-pdp-dot-icon {
+  font-size: 8px;
+}
+
+#product-info .pb-pdp-stock-in .pb-pdp-dot-icon {
+  color: #10B981;
+}
+
+#product-info .pb-pdp-stock-out .pb-pdp-dot-icon {
+  color: #EF4444;
+}
+
+#product-info .pb-pdp-stock-in {
+  color: #065F46;
+}
+
+#product-info .pb-pdp-stock-out {
+  color: #991B1B;
+}
+
+#product-info .pb-pdp-icon {
+  font-size: 12px;
+  color: var(--pb-ui-slate-500);
+}
+
+#product-info .pb-pdp-verified-badge {
+  color: var(--pb-ui-slate-700);
+  background: var(--pb-ui-bg-tint);
+  border: 1px solid #BFDBFE;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#product-info .pb-pdp-status-sep {
+  color: var(--pb-ui-slate-400);
+  font-size: 10px;
+  user-select: none;
+}
+
+/* ==========================================================================
+   4. RATING ROW (Rendered ONLY if reviews exist)
+   ========================================================================== */
+#product-info .pb-pdp-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+#product-info .pb-pdp-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #E2E8F0;
+  font-size: 12px;
+}
+
+#product-info .pb-pdp-stars .text-gold {
+  color: #F59E0B !important;
+}
+
+#product-info .pb-pdp-rating-val {
+  color: var(--pb-ui-slate-800);
+}
+
+#product-info .pb-pdp-rating-count {
+  font-size: 12.5px;
+}
+
+#product-info .pb-pdp-review-link {
+  color: var(--pb-ui-brand-blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+#product-info .pb-pdp-review-link:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   5. POOL CARD (Clean White Card replacing Dark Gradient)
+   ========================================================================== */
+#product-info .pb-pdp-pool-card {
+  background: var(--pb-ui-bg-card);
+  border: 1px solid var(--pb-ui-border);
+  border-top: 3px solid var(--pb-ui-brand-blue);
+  border-radius: var(--pb-ui-radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+
+/* --- Header Row --- */
+#product-info .pb-pdp-pool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#product-info .pb-pdp-pool-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pb-ui-slate-500);
+}
+
+#product-info .pb-pdp-pool-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--pb-ui-slate-600);
+}
+
+#product-info .pb-pdp-pool-time--urgent {
+  color: var(--pb-ui-amber-text) !important;
+  font-weight: 600;
+  background: var(--pb-ui-amber-bg);
+  border: 1px solid var(--pb-ui-amber-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+/* --- Progress Stats & Bar --- */
+#product-info .pb-pdp-pool-progress-stats {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#product-info .pb-pdp-pool-units {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#product-info .pb-pdp-units-bold {
+  font-family: var(--font-heading, "Inter", -apple-system, sans-serif);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--pb-ui-slate-900);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+#product-info .pb-pdp-units-label {
+  font-size: 14px;
+  color: var(--pb-ui-slate-600);
+}
+
+#product-info .pb-pdp-pool-pct {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pb-ui-slate-500);
+  font-variant-numeric: tabular-nums;
+}
+
+#product-info .pb-pdp-progress-track {
+  height: 8px;
+  background: #E5E7EB;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+#product-info .pb-pdp-progress-fill {
+  height: 100%;
+  background: var(--pb-ui-brand-blue);
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #product-info .pb-pdp-progress-fill {
+    transition: none !important;
+  }
+}
+
+/* --- Price Block --- */
+#product-info .pb-pdp-pool-price-block {
+  padding-top: 14px;
+  border-top: 1px solid var(--pb-ui-border);
+  margin-bottom: 14px;
+}
+
+#product-info .pb-pdp-pool-price-label {
+  font-size: 13px;
+  color: var(--pb-ui-slate-500);
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+#product-info .pb-pdp-pool-price-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#product-info .pb-pdp-pool-price-val {
+  font-family: var(--font-heading, "Inter", -apple-system, sans-serif);
+  font-size: clamp(26px, 2.5vw, 32px);
+  font-weight: 700;
+  color: var(--pb-ui-slate-900);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+#product-info .pb-pdp-pool-price-unit {
+  font-size: 13px;
+  color: var(--pb-ui-slate-600);
+}
+
+#product-info .pb-pdp-direct-struck {
+  font-size: 13.5px;
+  color: var(--pb-ui-slate-400);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+  margin-left: 4px;
+}
+
+#product-info .pb-pdp-savings-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--pb-ui-green-text);
+  background: var(--pb-ui-green-bg);
+  border: 1px solid var(--pb-ui-green-border);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* --- Next-Tier Message --- */
+#product-info .pb-pdp-next-tier-row {
+  margin-bottom: 12px;
+}
+
+#product-info .pb-pdp-next-tier-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--pb-ui-bg-tint);
+  border: 1px solid #BFDBFE;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: #1E40AF;
+  line-height: 1.4;
+}
+
+#product-info .pb-pdp-next-tier-msg strong {
+  font-weight: 700;
+  color: #1E3A8A;
+}
+
+#product-info .pb-pdp-next-icon {
+  font-size: 13px;
+  color: var(--pb-ui-brand-blue);
+  flex-shrink: 0;
+}
+
+#product-info .pb-pdp-next-tier-msg--first {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: var(--pb-ui-slate-700);
+}
+
+#product-info .pb-pdp-next-tier-msg--best {
+  background: var(--pb-ui-green-bg);
+  border-color: var(--pb-ui-green-border);
+  color: var(--pb-ui-green-text);
+}
+
+#product-info .pb-pdp-next-tier-msg--best .pb-pdp-next-icon {
+  color: #16A34A;
+}
+
+/* --- Pool Ref Row (small muted + copy button) --- */
+#product-info .pb-pdp-pool-ref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--pb-ui-slate-500);
+  padding-top: 8px;
+  border-top: 1px dashed var(--pb-ui-border);
+}
+
+#product-info .pb-pdp-ref-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#product-info .pb-pdp-ref-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+  color: var(--pb-ui-slate-700);
+  background: #F1F5F9;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+#product-info .pb-pdp-ref-copy-btn {
+  background: transparent;
+  border: 1px solid var(--pb-ui-border);
+  color: var(--pb-ui-slate-600);
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+#product-info .pb-pdp-ref-copy-btn:hover {
+  background: #F8FAFC;
+  color: var(--pb-ui-brand-blue);
+  border-color: #CBD5E1;
+}
+
+#product-info .pb-pdp-ref-copy-btn:focus-visible {
+  outline: 2px solid var(--pb-ui-brand-blue);
+  outline-offset: 1px;
+}
+
+/* ==========================================================================
+   6. RESPONSIVE ADAPTATIONS (< 768px and 375px)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  #product-info .pb-pdp-title {
+    font-size: 22px;
+  }
+
+  #product-info .pb-pdp-pool-card {
+    padding: 16px 18px;
+    border-radius: 10px;
+  }
+
+  #product-info .pb-pdp-pool-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  #product-info .pb-pdp-units-bold {
+    font-size: 22px;
+  }
+
+  #product-info .pb-pdp-pool-price-val {
+    font-size: 26px;
+  }
+
+  #product-info .pb-pdp-status-row {
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  #product-info .pb-pdp-meta-line {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 374.98px) {
+  #product-info .pb-pdp-pool-price-row {
+    gap: 4px;
+  }
+
+  #product-info .pb-pdp-pool-price-val {
+    font-size: 24px;
+  }
+}

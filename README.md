@@ -1,5 +1,9 @@
 # PoolBuy
 
+[Run the restored OpenCart demo](START-HERE.md) · [Product page](docs/storefront/shirt.jpg)
+
+![PoolBuy storefront](docs/storefront/home.jpg)
+
 PoolBuy is a wholesale marketplace built on OpenCart. Buyers combine smaller orders to reach a seller’s minimum quantity. When a pool locks, the best unlocked price tier applies to everyone in the pool.
 
 ## My internship work

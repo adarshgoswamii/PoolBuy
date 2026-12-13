@@ -35,6 +35,16 @@ class Join extends \Opencart\System\Engine\Controller {
 	 * @return \Opencart\System\Engine\Action|null
 	 */
 	public function index(): ?\Opencart\System\Engine\Action {
+		// Normalize any HTML entity escaped GET parameters that may arrive from encoded links (e.g. amp;pool_id -> pool_id)
+		foreach ($this->request->get as $key => $value) {
+			if (str_starts_with($key, 'amp;')) {
+				$clean_key = substr($key, 4);
+				if (!isset($this->request->get[$clean_key])) {
+					$this->request->get[$clean_key] = $value;
+				}
+			}
+		}
+
 		$this->load->language('extension/poolbuy/poolbuy/join');
 
 		$language = (string)$this->config->get('config_language');
@@ -108,6 +118,11 @@ class Join extends \Opencart\System\Engine\Controller {
 		$data['error'] = '';
 		$data['errors'] = [];
 
+		if (empty($this->session->data['pb_join_token'])) {
+			$this->session->data['pb_join_token'] = bin2hex(random_bytes(16));
+		}
+		$data['join_token'] = $this->session->data['pb_join_token'];
+
 		if (!$data['blocked']) {
 			$this->runFlow($data, $pool, $view, $tiers, $gst_rate, $fee_rate, $symbol);
 		}
@@ -126,6 +141,155 @@ class Join extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput($this->load->view('extension/poolbuy/poolbuy/join', $data));
 
 		return null;
+	}
+
+	/**
+	 * AJAX endpoint to add delivery address directly from join-pool flow
+	 *
+	 * Route: extension/poolbuy/join.addAddress
+	 *
+	 * @return void
+	 */
+	public function addAddress(): void {
+		$this->load->language('extension/poolbuy/poolbuy/join');
+		$this->response->addHeader('Content-Type: application/json');
+
+		$json = [];
+
+		if (!$this->customer->isLogged()) {
+			$json['error'] = 'Please sign in to save your delivery address.';
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
+
+		$customer_id = (int)$this->customer->getId();
+
+		$fullname = trim((string)($this->request->post['fullname'] ?? ''));
+		$phone = trim((string)($this->request->post['phone'] ?? ''));
+		$company = trim((string)($this->request->post['company'] ?? ''));
+		$gstin = strtoupper(trim((string)($this->request->post['gstin'] ?? '')));
+		$address_1 = trim((string)($this->request->post['address_1'] ?? ''));
+		$address_2 = trim((string)($this->request->post['address_2'] ?? ''));
+		$landmark = trim((string)($this->request->post['landmark'] ?? ''));
+		$city = trim((string)($this->request->post['city'] ?? ''));
+		$postcode = trim((string)($this->request->post['postcode'] ?? ''));
+		$zone_id = (int)($this->request->post['zone_id'] ?? 0);
+		$is_default = !empty($this->request->post['is_default']);
+
+		$errors = [];
+
+		if (mb_strlen($fullname) < 2) {
+			$errors['fullname'] = 'Please enter your full name (at least 2 characters).';
+		}
+
+		// Phone validation: 10 digits Indian mobile format
+		$clean_phone = preg_replace('/[^0-9]/', '', $phone);
+		if (strlen($clean_phone) === 12 && substr($clean_phone, 0, 2) === '91') {
+			$clean_phone = substr($clean_phone, 2);
+		}
+		if (!preg_match('/^[6-9]\d{9}$/', $clean_phone)) {
+			$errors['phone'] = 'Please enter a valid 10-digit Indian mobile number.';
+		}
+
+		if (mb_strlen($address_1) < 3) {
+			$errors['address_1'] = 'Address Line 1 must be at least 3 characters.';
+		}
+
+		if (!preg_match('/^[1-9][0-9]{5}$/', $postcode)) {
+			$errors['postcode'] = 'Please enter a valid 6-digit Indian PIN code.';
+		}
+
+		if (mb_strlen($city) < 2) {
+			$errors['city'] = 'Please enter your city/district.';
+		}
+
+		if ($zone_id <= 0) {
+			$errors['zone_id'] = 'Please select your state.';
+		}
+
+		if ($gstin !== '' && !preg_match('/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/', $gstin)) {
+			$errors['gstin'] = 'Please enter a valid 15-character GSTIN (or leave blank).';
+		}
+
+		if ($errors) {
+			$json['errors'] = $errors;
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
+
+		// Split full name into firstname and lastname
+		$name_parts = explode(' ', $fullname, 2);
+		$firstname = $name_parts[0];
+		$lastname = $name_parts[1] ?? '.';
+
+		// Combine address_2 and landmark cleanly
+		$final_address_2 = $address_2;
+		if ($landmark !== '') {
+			$final_address_2 = $final_address_2 !== '' ? $final_address_2 . ' (Near ' . $landmark . ')' : 'Near ' . $landmark;
+		}
+
+		$this->load->model('account/address');
+		$this->load->model('localisation/zone');
+
+		$zone_info = $this->model_localisation_zone->getZone($zone_id);
+		$zone_name = $zone_info ? $zone_info['name'] : '';
+
+		$custom_fields = [
+			'phone'    => $clean_phone,
+			'gstin'    => $gstin,
+			'landmark' => $landmark
+		];
+
+		$address_data = [
+			'firstname'    => $firstname,
+			'lastname'     => $lastname,
+			'company'      => $company,
+			'address_1'    => $address_1,
+			'address_2'    => $final_address_2,
+			'postcode'     => $postcode,
+			'city'         => $city,
+			'zone_id'      => $zone_id,
+			'country_id'   => 99, // India
+			'custom_field' => $custom_fields,
+			'default'      => $is_default ? 1 : 0
+		];
+
+		$address_id = $this->model_account_address->addAddress($customer_id, $address_data);
+
+		// Also update customer phone if missing
+		if ($clean_phone !== '') {
+			$this->db->query("UPDATE `" . DB_PREFIX . "customer` SET `telephone` = '" . $this->db->escape($clean_phone) . "' WHERE `customer_id` = '" . (int)$customer_id . "' AND (`telephone` = '' OR `telephone` IS NULL)");
+		}
+
+		if ($is_default) {
+			$this->db->query("UPDATE `" . DB_PREFIX . "address` SET `default` = '0' WHERE `customer_id` = '" . (int)$customer_id . "'");
+			$this->db->query("UPDATE `" . DB_PREFIX . "address` SET `default` = '1' WHERE `address_id` = '" . (int)$address_id . "' AND `customer_id` = '" . (int)$customer_id . "'");
+		}
+
+		$formatted = $this->formatAddress($address_data + ['zone' => $zone_name, 'country' => 'India']);
+
+		$address_payload = [
+			'address_id'        => $address_id,
+			'name'              => $fullname,
+			'company'           => $company,
+			'address_1'         => $address_1,
+			'address_2'         => $final_address_2,
+			'city'              => $city,
+			'zone'              => $zone_name,
+			'postcode'          => $postcode,
+			'phone'             => $clean_phone,
+			'gstin'             => $gstin,
+			'is_default'        => $is_default,
+			'formatted_address' => $formatted
+		];
+
+		$json = array_merge($json, $address_payload);
+		$json['success'] = true;
+		$json['address'] = $address_payload;
+
+		$this->response->setOutput(json_encode($json));
 	}
 
 	/**
@@ -292,15 +456,52 @@ class Join extends \Opencart\System\Engine\Controller {
 		// ---- Addresses for the shipping step. OpenCart 4.1 requires the customer id
 		// explicitly, and passing it keeps the query scoped to this buyer.
 		$this->load->model('account/address');
+		$this->load->model('localisation/zone');
+
+		$data['zones'] = $this->model_localisation_zone->getZonesByCountryId(99); // India
+		$data['add_address_ajax'] = $this->url->link('extension/poolbuy/join.addAddress', 'language=' . $this->config->get('config_language'));
 
 		$data['addresses'] = [];
+		$customer_default_address_id = (int)$this->customer->getAddressId();
+		$selected_address_id = (int)($this->request->post['address_id'] ?? 0);
+
+		$has_selected = false;
 
 		foreach ($this->model_account_address->getAddresses($customer_id) as $address) {
+			$aid = (int)$address['address_id'];
+			$is_default = !empty($address['default']) || ($aid === $customer_default_address_id);
+			$is_selected = ($selected_address_id > 0) ? ($aid === $selected_address_id) : $is_default;
+
+			if ($is_selected) {
+				$has_selected = true;
+			}
+
+			$cf = $address['custom_field'] ?? [];
+			if (is_string($cf)) {
+				$cf = json_decode($cf, true) ?: [];
+			}
+			$phone = $cf['phone'] ?? ($this->customer->getTelephone() ?: '');
+			$gstin = $cf['gstin'] ?? '';
+
 			$data['addresses'][] = [
-				'address_id' => (int)$address['address_id'],
+				'address_id' => $aid,
+				'name'       => trim(($address['firstname'] ?? '') . ' ' . ($address['lastname'] ?? '')),
+				'company'    => $address['company'] ?? '',
+				'address_1'  => $address['address_1'] ?? '',
+				'address_2'  => $address['address_2'] ?? '',
+				'city'       => $address['city'] ?? '',
+				'zone'       => $address['zone'] ?? '',
+				'postcode'   => $address['postcode'] ?? '',
+				'phone'      => $phone,
+				'gstin'      => $gstin,
+				'is_default' => $is_default,
 				'label'      => $this->formatAddress($address),
-				'selected'   => (int)$address['address_id'] === (int)($this->request->post['address_id'] ?? $this->customer->getAddressId())
+				'selected'   => $is_selected
 			];
+		}
+
+		if (!empty($data['addresses']) && !$has_selected) {
+			$data['addresses'][0]['selected'] = true;
 		}
 
 		$data['address_add'] = $this->url->link('account/address.form', 'language=' . $this->config->get('config_language'));
@@ -320,7 +521,18 @@ class Join extends \Opencart\System\Engine\Controller {
 				break;
 
 			case self::STEP_SHIPPING:
-				// Confirming. Validate the address, then commit.
+				// Confirming. Check idempotency: if already confirmed for this buyer, show confirmed state
+				$existing_on_confirm = $this->model_extension_poolbuy_poolbuy_reservation->getActiveReservation($pool_id, $customer_id);
+				if ($existing_on_confirm) {
+					$data['step'] = self::STEP_CONFIRMED;
+					$data['reference'] = $existing_on_confirm['reference'];
+					$data['confirmed_quantity'] = (int)$existing_on_confirm['quantity'];
+					$data['pool']['reserved_qty'] = (int)$pool['reserved_qty'];
+					$data['pool']['fill'] = PoolCalculator::fillPercentage((int)$pool['reserved_qty'], (int)$view['moq_target']);
+					$data['pool']['remaining'] = PoolCalculator::unitsRemaining((int)$pool['reserved_qty'], (int)$view['moq_target']);
+					break;
+				}
+
 				if (!$data['addresses']) {
 					$data['step'] = self::STEP_SHIPPING;
 					$data['errors']['address'] = $this->language->get('error_no_address');
@@ -360,6 +572,7 @@ class Join extends \Opencart\System\Engine\Controller {
 				]);
 
 				if ($result['success']) {
+					unset($this->session->data['pb_join_token']);
 					// Take the redemption only now that a commitment actually exists.
 					// A buyer-scoped code consumes one of its limited uses; a
 					// pool-level code applies to everyone and is not rationed per

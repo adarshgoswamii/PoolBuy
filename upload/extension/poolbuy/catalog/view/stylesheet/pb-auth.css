@@ -1,0 +1,1270 @@
+/* ==========================================================================
+   PoolBuy Split-Screen Authentication Styles (Scoped: .pb-auth-*)
+   Single-Screen Viewport Fit (100dvh, Zero Page Scroll)
+   ========================================================================== */
+
+:root {
+  --pb-auth-navy: #0F294D;
+  --pb-auth-navy-dark: #0B1E38;
+  --pb-auth-navy-gradient: linear-gradient(145deg, #08162B 0%, #0F294D 55%, #183C6C 100%);
+  --pb-auth-blue: #2563EB;
+  --pb-auth-blue-hover: #1D4ED8;
+  --pb-auth-blue-light: #EFF6FF;
+  --pb-auth-text-main: #0F172A;
+  --pb-auth-text-muted: #64748B;
+  --pb-auth-border: #E2E8F0;
+  --pb-auth-border-focus: #2563EB;
+  --pb-auth-bg-light: #F8FAFC;
+  --pb-auth-card-radius: 16px;
+  --pb-auth-input-radius: 10px;
+  --pb-auth-success: #16A34A;
+  --pb-auth-danger: #DC2626;
+  --pb-auth-ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  /* Fluid Viewport Sizing (1366x657 Laptop Optimized) */
+  --pb-auth-gap: clamp(4px, 1vh, 10px);
+  --pb-auth-input-h: clamp(48px, 5.6vh, 52px);
+  --pb-auth-title-size: clamp(20px, 3vh, 32px);
+  --pb-auth-card-pad-v: clamp(8px, 1.5vh, 18px);
+  --pb-auth-card-pad-h: clamp(14px, 2vw, 22px);
+}
+
+/* Base Viewport Lock (Only applied to auth pages) */
+html.pb-auth-html,
+body.pb-auth-body {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  background-color: #FFFFFF;
+  color: var(--pb-auth-text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+/* Full-Viewport Standalone Grid */
+.pb-auth-wrapper {
+  display: grid;
+  grid-template-columns: minmax(420px, 46fr) minmax(460px, 54fr);
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   LEFT COLUMN: Header + Standalone Card
+   ========================================================================== */
+.pb-auth-left {
+  height: 100%;
+  max-height: 100dvh;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(8px, 1.6vh, 20px) clamp(16px, 2.5vw, 36px);
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Compact Header Row: Back Pill + Brand Logo (Max 50px Height) */
+.pb-auth-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 480px;
+  height: 42px;
+  margin-bottom: clamp(6px, 1vh, 12px);
+  flex-shrink: 0;
+}
+
+.pb-auth-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.15s ease;
+  border: 1px solid #E2E8F0;
+  line-height: 1;
+}
+
+.pb-auth-back-pill:hover,
+.pb-auth-back-pill:focus-visible {
+  background: #E2E8F0;
+  color: #0F172A;
+  outline: none;
+}
+
+.pb-auth-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.pb-auth-brand-icon {
+  width: 32px;
+  height: 32px;
+  background: #0F294D;
+  color: #FFFFFF;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.pb-auth-brand-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1;
+  display: block;
+  letter-spacing: -0.02em;
+}
+
+.pb-auth-brand-sub {
+  font-size: 0.65rem;
+  color: #64748B;
+  display: block;
+  font-weight: 500;
+  line-height: 1;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   STANDALONE CARD (Fixed Header, Flexible Body, Fixed Footer)
+   ========================================================================== */
+.pb-auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: #FFFFFF;
+  border-radius: var(--pb-auth-card-radius);
+  border: 1px solid var(--pb-auth-border);
+  box-shadow: 0 10px 25px -5px rgba(15, 41, 77, 0.07), 0 3px 10px rgba(15, 41, 77, 0.02);
+  padding: var(--pb-auth-card-pad-v) var(--pb-auth-card-pad-h);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  flex-shrink: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Compact Tabs & Progress Strip */
+.pb-auth-strip {
+  flex-shrink: 0;
+  margin-bottom: clamp(6px, 1vh, 10px);
+}
+
+.pb-auth-tabs {
+  display: flex;
+  position: relative;
+  border-bottom: 1px solid var(--pb-auth-border);
+  padding-bottom: 0;
+}
+
+.pb-auth-tab-btn {
+  flex: 1;
+  text-align: center;
+  padding: clamp(6px, 1vh, 9px) 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pb-auth-text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  transition: color 0.15s ease;
+  outline: none;
+}
+
+.pb-auth-tab-btn:hover {
+  color: var(--pb-auth-text-main);
+}
+
+.pb-auth-tab-btn.pb-auth-tab--active {
+  color: var(--pb-auth-blue);
+}
+
+.pb-auth-tab-slider {
+  position: absolute;
+  bottom: -1px;
+  height: 2.5px;
+  background: var(--pb-auth-blue);
+  border-radius: 2px 2px 0 0;
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), width 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 4px Wizard Progress Bar right below tabs */
+.pb-auth-wizard-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #E2E8F0;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.pb-auth-wizard-progress-fill {
+  height: 100%;
+  background: var(--pb-auth-blue);
+  border-radius: 2px;
+  transition: width 250ms ease;
+}
+
+.pb-auth-wizard-step-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 3px;
+  line-height: 1.2;
+}
+
+/* Card Body / Panels */
+.pb-auth-panel {
+  display: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.pb-auth-panel.pb-auth-panel--active {
+  display: flex;
+  opacity: 1;
+}
+
+.pb-auth-panel-heading {
+  margin: 0 0 clamp(2px, 0.4vh, 4px);
+  font-size: clamp(1.1rem, 1.8vh, 1.35rem);
+  font-weight: 700;
+  color: var(--pb-auth-text-main);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.pb-auth-panel-subtext {
+  margin: 0 0 clamp(6px, 1vh, 10px);
+  font-size: 0.78rem;
+  color: var(--pb-auth-text-muted);
+  line-height: 1.25;
+}
+
+/* Form Layout with Fixed Bottom Actions */
+#pb-auth-form-login,
+#pb-auth-form-register {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Multi-Step Stack: All steps share identical space without resizing */
+.pb-auth-wizard-steps-container {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: 1fr;
+  position: relative;
+}
+
+.pb-auth-wizard-step {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  transform: translateX(12px);
+}
+
+.pb-auth-wizard-step.pb-auth-step--active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.pb-auth-step-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Side-by-Side Multi-Column Grids */
+.pb-auth-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(6px, 1vw, 10px);
+}
+
+.pb-auth-row-3 {
+  display: grid;
+  grid-template-columns: 2.2fr 3fr 3.2fr;
+  gap: clamp(5px, 0.8vw, 8px);
+}
+
+/* Role Selection Cards (Compact Single Row) */
+.pb-auth-role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(5px, 0.8vw, 8px);
+  margin-bottom: clamp(6px, 1vh, 10px);
+  flex-shrink: 0;
+}
+
+.pb-auth-role-card {
+  border: 1.5px solid var(--pb-auth-border);
+  border-radius: 9px;
+  padding: clamp(5px, 0.8vh, 8px) 4px;
+  text-align: center;
+  cursor: pointer;
+  background: #FFFFFF;
+  transition: all 0.15s ease;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.pb-auth-role-card:hover {
+  border-color: #93C5FD;
+  background: #F8FAFC;
+}
+
+.pb-auth-role-card.pb-auth-role--selected {
+  border-color: var(--pb-auth-blue);
+  background: var(--pb-auth-blue-light);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+.pb-auth-role-icon {
+  font-size: 0.95rem;
+  color: #64748B;
+  margin-bottom: 2px;
+}
+
+.pb-auth-role--selected .pb-auth-role-icon {
+  color: var(--pb-auth-blue);
+}
+
+.pb-auth-role-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--pb-auth-text-main);
+  line-height: 1.1;
+}
+
+.pb-auth-role-badge {
+  font-size: 0.65rem;
+  color: var(--pb-auth-text-muted);
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+   INPUT FIELDS & FLOATING LABELS
+   ========================================================================== */
+.pb-auth-field {
+  margin-bottom: clamp(2px, 0.4vh, 4px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.pb-auth-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid var(--pb-auth-border);
+  border-radius: var(--pb-auth-input-radius);
+  background: var(--pb-auth-bg-light);
+  height: var(--pb-auth-input-h);
+  min-height: 48px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  box-sizing: border-box;
+}
+
+.pb-auth-input-group:focus-within,
+.pb-auth-input-group.pb-auth-is-focused {
+  border-color: var(--pb-auth-border-focus);
+  background: #FFFFFF;
+  box-shadow: var(--pb-auth-ring);
+}
+
+.pb-auth-input-group.pb-auth-is-invalid {
+  border-color: var(--pb-auth-danger) !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18) !important;
+}
+
+.pb-auth-input-group.pb-auth-is-valid {
+  border-color: var(--pb-auth-success);
+}
+
+.pb-auth-field-icon {
+  width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.pb-auth-floating-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Keyframe hook to immediately detect browser autofill */
+@keyframes pbAutoFillStart {
+  from { opacity: 0.99; }
+  to { opacity: 1; }
+}
+
+.pb-auth-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 22px 8px 3px 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--pb-auth-text-main);
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  text-overflow: ellipsis;
+}
+
+.pb-auth-input:-webkit-autofill {
+  animation-name: pbAutoFillStart;
+  animation-duration: 0.001s;
+}
+
+/* Select element styling: identical height, custom chevron, always raised label */
+.pb-auth-select {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: transparent;
+  padding: 22px 28px 3px 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--pb-auth-text-main);
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748B'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  background-size: 14px 14px;
+}
+
+.pb-auth-select:invalid,
+.pb-auth-select[data-empty="true"] {
+  color: #94A3B8;
+}
+
+/* Floating Label Default (Unraised: Centered in Field) */
+.pb-auth-label {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  font-size: 0.82rem;
+  line-height: 14px;
+  color: #64748B;
+  pointer-events: none;
+  transition: top 0.15s ease, font-size 0.15s ease, color 0.15s ease, font-weight 0.15s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 6px);
+  user-select: none;
+}
+
+/* Raised Label States: Focus, Has Value, Placeholder Not Shown, Autofill, and Always for Select */
+.pb-auth-input-group.pb-auth-is-focused .pb-auth-label,
+.pb-auth-input-group.pb-auth-has-value .pb-auth-label,
+.pb-auth-input-group.is-filled .pb-auth-label,
+.pb-auth-input:focus + .pb-auth-label,
+.pb-auth-input:not(:placeholder-shown) + .pb-auth-label,
+.pb-auth-input:-webkit-autofill + .pb-auth-label,
+.pb-auth-input:autofill + .pb-auth-label,
+.pb-auth-select + .pb-auth-label {
+  top: 5px;
+  transform: none;
+  font-size: 11px;
+  line-height: 12px;
+  font-weight: 600;
+  color: #64748B;
+}
+
+/* Active Focus Color for Raised Label */
+.pb-auth-input-group.pb-auth-is-focused .pb-auth-label,
+.pb-auth-input:focus + .pb-auth-label,
+.pb-auth-select:focus + .pb-auth-label {
+  color: var(--pb-auth-blue);
+}
+
+.pb-auth-toggle-pwd {
+  border: none;
+  background: transparent;
+  color: #94A3B8;
+  padding: 0 10px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.pb-auth-toggle-pwd:hover {
+  color: #475569;
+}
+
+.pb-auth-input-valid-tick {
+  color: var(--pb-auth-success);
+  padding-right: 10px;
+  display: none;
+  font-size: 0.85rem;
+}
+
+.pb-auth-input-group.pb-auth-is-valid .pb-auth-input-valid-tick {
+  display: flex;
+  align-items: center;
+}
+
+/* Reserved 14px Error Slot: Never resizes card or pushes layout */
+.pb-auth-inline-error {
+  height: 14px;
+  min-height: 14px;
+  max-height: 14px;
+  font-size: 0.72rem;
+  line-height: 14px;
+  color: var(--pb-auth-danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+  padding: 0 2px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  box-sizing: border-box;
+}
+
+.pb-auth-inline-error.pb-auth-show {
+  opacity: 1;
+}
+
+.pb-auth-inline-hint {
+  height: 14px;
+  min-height: 14px;
+  max-height: 14px;
+  font-size: 0.72rem;
+  line-height: 14px;
+  color: var(--pb-auth-success);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+  padding: 0 2px;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.pb-auth-inline-hint.pb-auth-show {
+  opacity: 1;
+}
+
+/* Compact Alerts */
+#pb-auth-login-alert,
+#pb-auth-reg-alert {
+  font-size: 0.78rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+/* Password Strength Meter (Thin 4px Bar) */
+.pb-auth-strength-meter {
+  margin-bottom: clamp(4px, 0.8vh, 8px);
+}
+
+.pb-auth-strength-track {
+  width: 100%;
+  height: 4px;
+  background: #E2E8F0;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.pb-auth-strength-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.pb-auth-strength-bar.strength-weak { width: 25%; background: #EF4444; }
+.pb-auth-strength-bar.strength-fair { width: 50%; background: #F59E0B; }
+.pb-auth-strength-bar.strength-good { width: 75%; background: #3B82F6; }
+.pb-auth-strength-bar.strength-strong { width: 100%; background: #10B981; }
+
+.pb-auth-strength-text {
+  font-size: 0.68rem;
+  color: #64748B;
+  line-height: 1.1;
+}
+
+/* Single-Line Checkboxes */
+.pb-auth-checkbox-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 3px;
+}
+
+.pb-auth-checkbox {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--pb-auth-blue);
+  cursor: pointer;
+  margin: 0;
+}
+
+.pb-auth-checkbox-label {
+  font-size: 0.74rem;
+  color: #475569;
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   CARD FOOTER & ACTION BUTTONS (Pinned to bottom of card)
+   ========================================================================== */
+.pb-auth-step-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: clamp(6px, 1vh, 12px);
+  flex-shrink: 0;
+}
+
+.pb-auth-btn-primary {
+  flex: 1;
+  height: clamp(42px, 5.2vh, 46px);
+  min-height: 42px;
+  background: var(--pb-auth-blue);
+  color: #FFFFFF;
+  border: 1px solid var(--pb-auth-blue);
+  border-radius: 9999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+.pb-auth-btn-primary:hover,
+.pb-auth-btn-primary:focus-visible {
+  background: var(--pb-auth-blue-hover);
+  border-color: var(--pb-auth-blue-hover);
+  color: #FFFFFF;
+  outline: none;
+}
+
+.pb-auth-btn-primary:active {
+  transform: scale(0.99);
+}
+
+.pb-auth-btn-secondary {
+  flex: 0 0 auto;
+  padding: 0 16px;
+  height: clamp(42px, 5.2vh, 46px);
+  min-height: 42px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #CBD5E1;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pb-auth-btn-secondary:hover {
+  background: #E2E8F0;
+  color: #0F172A;
+}
+
+/* Links & Footer Elements */
+.pb-auth-row-links {
+  display: flex;
+  justify-content: flex-end;
+  margin: 3px 0 clamp(8px, 1.2vh, 12px);
+  font-size: 0.78rem;
+}
+
+.pb-auth-link {
+  color: var(--pb-auth-blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.pb-auth-link:hover {
+  text-decoration: underline;
+}
+
+.pb-auth-bottom-switch {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--pb-auth-text-muted);
+  margin-top: clamp(6px, 1vh, 12px);
+}
+
+.pb-auth-secure-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: #64748B;
+  margin-top: clamp(6px, 1vh, 10px);
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: Navy Trust Panel (Prioritised by Available Height)
+   ========================================================================== */
+.pb-auth-right {
+  height: 100%;
+  max-height: 100dvh;
+  background: var(--pb-auth-navy-gradient);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(12px, 2.2vh, 36px) clamp(24px, 3.2vw, 48px);
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.pb-auth-bg-deco {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.12;
+  overflow: hidden;
+}
+
+.pb-auth-bg-deco svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pb-auth-right-content {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* (1) Headline: ALWAYS shown (scale with clamp) */
+.pb-auth-panel-title {
+  color: #FFFFFF;
+  font-size: var(--pb-auth-title-size);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin: 0 0 clamp(4px, 0.8vh, 8px);
+}
+
+.pb-auth-panel-subtitle {
+  color: #93C5FD;
+  font-size: clamp(0.78rem, 1.2vh, 0.95rem);
+  line-height: 1.3;
+  margin: 0 0 clamp(8px, 1.4vh, 16px);
+}
+
+/* (2) Live Pool Glass Card: Shown at height >= 560px */
+.pb-auth-glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: clamp(8px, 1.2vh, 12px) clamp(10px, 1.4vw, 14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+  flex-shrink: 0;
+}
+
+.pb-auth-glass-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #38BDF8;
+  margin-bottom: 4px;
+}
+
+.pb-auth-glass-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38BDF8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
+}
+
+.pb-auth-glass-body {
+  display: flex;
+  gap: clamp(8px, 1.2vw, 12px);
+  align-items: center;
+}
+
+.pb-auth-glass-thumb {
+  width: clamp(52px, 7vh, 64px);
+  height: clamp(52px, 7vh, 64px);
+  object-fit: cover;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.pb-auth-glass-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pb-auth-glass-title {
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 2.5em;
+  word-break: break-word;
+}
+
+.pb-auth-glass-progress-wrap {
+  margin-bottom: 4px;
+}
+
+.pb-auth-glass-progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pb-auth-glass-progress-fill {
+  height: 100%;
+  background: #38BDF8;
+  border-radius: 2px;
+}
+
+.pb-auth-glass-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: #CBD5E1;
+  margin-top: 2px;
+}
+
+.pb-auth-glass-pricing {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pb-auth-glass-rate {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #38BDF8;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pb-auth-glass-next {
+  font-size: 0.68rem;
+  color: #34D399;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: right;
+  min-width: 0;
+}
+
+.pb-auth-glass-footer {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+}
+
+/* Concept Card Fallback */
+.pb-auth-concept-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: clamp(8px, 1.2vh, 12px) clamp(10px, 1.4vw, 14px);
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+  flex-shrink: 0;
+}
+
+.pb-auth-concept-desc {
+  font-size: 0.76rem;
+  color: #CBD5E1;
+  margin: 0;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* (3) How Collaborative Buying Works (3 steps) */
+.pb-auth-how-it-works {
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+  flex-shrink: 0;
+}
+
+.pb-auth-how-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94A3B8;
+  margin-bottom: clamp(4px, 0.8vh, 6px);
+}
+
+.pb-auth-how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(5px, 0.8vw, 10px);
+}
+
+.pb-auth-how-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: clamp(5px, 0.8vh, 8px) 6px;
+  text-align: center;
+}
+
+.pb-auth-how-icon-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.35);
+  color: #93C5FD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 3px;
+  font-size: 0.72rem;
+}
+
+.pb-auth-how-title {
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 2px;
+}
+
+.pb-auth-how-desc {
+  color: #94A3B8;
+  font-size: 0.65rem;
+  line-height: 1.2;
+}
+
+/* (4) Trust Bullets List */
+.pb-auth-trust-list {
+  margin-bottom: clamp(6px, 1vh, 10px);
+  flex-shrink: 0;
+}
+
+.pb-auth-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: #E2E8F0;
+  margin-bottom: clamp(3px, 0.5vh, 5px);
+  line-height: 1.2;
+}
+
+.pb-auth-trust-icon {
+  color: #34D399;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+/* Compact Trust Mini Strip (Shown at lower heights below 640px) */
+.pb-auth-trust-mini-strip {
+  display: none;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 12px);
+  margin-top: clamp(4px, 0.8vh, 8px);
+  flex-shrink: 0;
+}
+
+.pb-auth-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  color: #CBD5E1;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pb-auth-mini-badge i {
+  color: #34D399;
+  font-size: 0.72rem;
+}
+
+/* Real Live Stats Row */
+.pb-auth-stats-row {
+  display: flex;
+  gap: clamp(8px, 1.2vw, 16px);
+  padding-top: clamp(6px, 1vh, 10px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.pb-auth-stat-col {
+  flex: 1;
+  text-align: center;
+}
+
+.pb-auth-stat-num {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
+  display: block;
+}
+
+.pb-auth-stat-lbl {
+  font-size: 0.65rem;
+  color: #94A3B8;
+  display: block;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   HEIGHT MEDIA QUERIES (Prioritised Content Sizing)
+   ========================================================================== */
+
+/* Height >= 800px: All 4 trust bullets, full How It Works, stats row */
+@media (min-height: 800px) {
+  .pb-auth-trust-item { display: flex; }
+  .pb-auth-trust-mini-strip { display: none !important; }
+  .pb-auth-how-desc { display: block; }
+  .pb-auth-stats-row { display: flex; }
+}
+
+/* Height 700px - 799px: Show first 3 trust bullets, full How It Works */
+@media (min-height: 700px) and (max-height: 799px) {
+  .pb-auth-trust-item:nth-child(-n+3) { display: flex; }
+  .pb-auth-trust-item:nth-child(n+4) { display: none; }
+  .pb-auth-trust-mini-strip { display: none !important; }
+  .pb-auth-how-desc { display: block; }
+  .pb-auth-stats-row { display: none; }
+}
+
+/* Height 640px - 699px (1366x657 Laptop Sweet Spot):
+   Show first 2 trust bullets; How It Works icon + title only; stats hidden */
+@media (min-height: 640px) and (max-height: 699px) {
+  .pb-auth-trust-item:nth-child(-n+2) { display: flex; }
+  .pb-auth-trust-item:nth-child(n+3) { display: none; }
+  .pb-auth-trust-mini-strip { display: none !important; }
+  .pb-auth-how-desc { display: none; }
+  .pb-auth-stats-row { display: none; }
+}
+
+/* Height 560px - 639px (e.g. 1280x600 Laptop):
+   Hide bullets list, show 3-badge mini strip; How It Works icon + title only */
+@media (min-height: 560px) and (max-height: 639px) {
+  .pb-auth-trust-list { display: none; }
+  .pb-auth-trust-mini-strip { display: flex; }
+  .pb-auth-how-desc { display: none; }
+  .pb-auth-stats-row { display: none; }
+}
+
+/* Height < 560px: Only headline + compact pool card */
+@media (max-height: 559px) {
+  .pb-auth-trust-list { display: none; }
+  .pb-auth-trust-mini-strip { display: none; }
+  .pb-auth-how-it-works { display: none; }
+  .pb-auth-stats-row { display: none; }
+}
+
+/* ==========================================================================
+   TABLET & MOBILE BREAKPOINTS (Below 1024px Width)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .pb-auth-wrapper {
+    grid-template-columns: 1fr;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .pb-auth-right {
+    display: none;
+  }
+
+  .pb-auth-left {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding: clamp(8px, 1.8vh, 16px) 16px;
+  }
+
+  .pb-auth-header-row {
+    max-width: 440px;
+  }
+
+  .pb-auth-card {
+    max-width: 440px;
+    height: auto;
+    max-height: calc(100dvh - clamp(46px, 8vh, 60px));
+  }
+
+  .pb-auth-mobile-trust-strip {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(6px, 1vh, 10px);
+    font-size: 0.72rem;
+    color: #64748B;
+    flex-shrink: 0;
+  }
+}
+
+/* Mobile Small Heights Fallback (< 600px, e.g. phones in landscape or 375x560):
+   Only internal card-body scrolls; header and buttons remain locked in view */
+@media (max-height: 599px) {
+  .pb-auth-card {
+    max-height: calc(100dvh - 42px);
+  }
+
+  .pb-auth-step-body {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    /* Subtle fade at bottom edge indicating more content */
+    mask-image: linear-gradient(to bottom, black calc(100% - 20px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 20px), transparent 100%);
+    padding-bottom: 8px;
+  }
+
+  .pb-auth-card-body-login {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ==========================================================================
+   NO-JAVASCRIPT FALLBACK (<noscript>)
+   ========================================================================== */
+.pb-auth-nojs-flow {
+  display: block;
+}
+
+/* Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

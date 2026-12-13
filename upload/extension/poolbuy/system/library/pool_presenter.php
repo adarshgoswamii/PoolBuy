@@ -70,9 +70,9 @@ class PoolPresenter {
 		}
 
 		return [
-			'symbol'   => $symbol !== '' ? $symbol : ($code !== '' ? $code . ' ' : ''),
+			'symbol'   => $symbol !== '' ? $symbol : ($code !== '' ? $code . ' ' : "\u{20B9}"),
 			'decimals' => 2,
-			'code'     => $code
+			'code'     => $code !== '' ? $code : 'INR'
 		];
 	}
 
@@ -165,7 +165,8 @@ class PoolPresenter {
 		$end = strtotime((string)($pool['date_end'] ?? '')) ?: 0;
 		$seconds_left = max(0, $end - $now);
 
-		$is_open = $status === PoolLifecycle::ACTIVE && $seconds_left > 0 && $remaining > 0;
+		$min_qty = max(1, (int)($pool['min_qty_per_buyer'] ?? 1));
+		$is_open = $status === PoolLifecycle::ACTIVE && $seconds_left > 0 && $remaining >= $min_qty;
 		$is_urgent = $is_open && ($fill >= self::URGENT_FILL || $seconds_left <= self::URGENT_SECONDS);
 
 		$retail = (float)($pool['retail_price'] ?? 0);

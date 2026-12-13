@@ -1,210 +1,499 @@
 {{ header }}
-<div id="product-info" class="container">
+<script type="application/ld+json">{{ product_schema|raw }}</script>
+<div id="product-info" class="pb-container py-4">
   <ul class="breadcrumb">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}" title="{{ breadcrumb.text|escape }}">{{ breadcrumb.text }}</a></li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
       <div class="row mb-3">
-        {% if thumb or images %}
-          <div class="col-sm">
+        {% if thumb or images or pool_info %}
+          <div class="col-lg-5 col-md-6 mb-4">
             <div class="image magnific-popup">
               {% if thumb %}
-                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
+                <a href="{{ popup }}" title="{{ heading_title }}" class="pb-pdp-main-image-link"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3 w-100 pb-pdp-main-image" style="max-height: 440px; object-fit: contain; background: #FFFFFF;"/></a>
+              {% endif %}
+              {% if not thumb and not images %}
+                <div class="p-5 text-center rounded border bg-light mb-3 text-muted">Product photo pending</div>
+              {% elseif thumb and 'illustrations/' in thumb %}
+                <p class="small text-muted text-center">AI illustration · Representative image</p>
               {% endif %}
               {% if images %}
-                <div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
                   {% for image in images %}
-                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>&nbsp;
+                    <a href="{{ image.popup }}" title="{{ heading_title }}" class="pb-gallery-thumb-item"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail" style="width: 74px; height: 74px; object-fit: cover; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;"/></a>
                   {% endfor %}
                 </div>
               {% endif %}
             </div>
+
+            {# Verified Supplier & Manufacturer Card #}
+            <div class="pb-supplier-card p-3 bg-white border rounded shadow-sm mb-3" style="border-color: #E2E8F0 !important;">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="rounded d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 48px; height: 48px; min-width: 48px; background: #EFF6FF; border: 1px solid #DBEAFE; font-size: 1.15rem;">
+                  <i class="fa-solid fa-industry"></i>
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                  <span class="text-uppercase text-muted fw-bold d-block" style="font-size: 0.68rem; letter-spacing: 0.05em;">Supplier</span>
+                  <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">{{ seller.name|escape }}</h6>
+                  {% if seller.rating_count > 0 and seller.rating %}
+                  <div class="d-flex align-items-center gap-2 mt-1" style="font-size: 0.78rem;">
+                    <span class="text-warning fw-semibold">
+                      <i class="fa-solid fa-star"></i> {{ seller.rating }}
+                    </span>
+                    <span class="text-muted">({{ seller.rating_count }} ratings)</span>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-1 mb-3">
+                {% if seller.verified %}
+                  <span class="badge" style="background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; font-size: 0.72rem;"><i class="fa-solid fa-circle-check me-1"></i> Verified Supplier</span>
+                {% endif %}
+                {% if seller.gst_verified %}
+                  <span class="badge" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; font-size: 0.72rem;"><i class="fa-solid fa-file-invoice me-1"></i> GSTIN Verified</span>
+                {% endif %}
+                {% if seller.location %}<span class="badge" style="background: #F8FAFC; color: #475569; border: 1px solid #E2E8F0; font-size: 0.72rem;"><i class="fa-solid fa-location-dot me-1"></i> {{ seller.location|escape }}</span>{% endif %}
+              </div>
+              <div class="d-flex gap-2">
+                <a href="index.php?route=information/contact" class="btn btn-outline-primary btn-sm flex-grow-1" style="font-size: 0.8rem; font-weight: 600;">
+                  <i class="fa-regular fa-comment-dots me-1"></i> Contact Supplier
+                </a>
+                <a href="index.php?route=information/contact" class="btn btn-outline-secondary btn-sm flex-grow-1" style="font-size: 0.8rem; font-weight: 600; border-color: #CBD5E1; color: #334155;">
+                  <i class="fa-solid fa-file-invoice me-1 text-primary"></i> Proforma Quote
+                </a>
+              </div>
+            </div>
+
+            {# B2B Trade Assurance & Direct Logistics Card #}
+            <div class="pb-assurance-card p-3 rounded" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+              <h6 class="fw-bold text-dark mb-2" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;">
+                <i class="fa-solid fa-shield-halved text-primary me-1"></i> B2B Trade Protection &amp; Assurance
+              </h6>
+              <ul class="list-unstyled mb-0" style="font-size: 0.78rem; color: #475569;">
+                <li class="mb-1 d-flex align-items-center gap-2"><i class="fa-solid fa-circle-check text-success"></i> <strong>Pre-Dispatch QC:</strong> Factory batch inspection &amp; MTC</li>
+                <li class="mb-1 d-flex align-items-center gap-2"><i class="fa-solid fa-truck-fast text-primary"></i> <strong>Commercial Freight:</strong> Pan-India E-Way Bill surface delivery</li>
+                <li class="d-flex align-items-center gap-2"><i class="fa-solid fa-file-invoice-dollar text-primary"></i> <strong>Full GST Invoice:</strong> {{ gst_rate }}% GST input tax credit passed on</li>
+              </ul>
+            </div>
           </div>
         {% endif %}
-        <div class="col-sm">
-          <h1>{{ heading_title }}</h1>
-          <ul class="list-unstyled">
+        <div class="col-lg-7 col-md-6 pb-pdp-col-main">
+          {# Title: clamp(22px, 2.2vw, 28px), weight 600, line-height 1.3, full title wrapping naturally #}
+          <h1 class="pb-pdp-title">{{ heading_title }}</h1>
+
+          {# Meta Line: Single quiet line: Supplier · Brand · SKU #}
+          <div class="pb-pdp-meta-line" aria-label="Product Identifiers">
+            {% if seller.name %}
+              <span class="pb-pdp-meta-item">
+                <span class="pb-pdp-meta-label">{{ text_pdp_supplier|default('Supplier') }}</span>
+                <span class="pb-pdp-meta-val" title="{{ seller.name|escape }}">{{ seller.name|escape }}</span>
+              </span>
+            {% endif %}
             {% if manufacturer %}
-              <li>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></li>
+              <span class="pb-pdp-meta-sep" aria-hidden="true">&bull;</span>
+              <span class="pb-pdp-meta-item">
+                <span class="pb-pdp-meta-label">{{ text_brand|default('Brand') }}</span>
+                <a href="{{ manufacturers }}" class="pb-pdp-meta-val pb-pdp-meta-link" title="{{ manufacturer|escape }}">{{ manufacturer|escape }}</a>
+              </span>
             {% endif %}
-            <li>{{ text_model }} {{ model }}</li>
-            {% for product_code in product_codes %}
-              <li>{{ product_code.code }}: {{ product_code.value }}</li>
-            {% endfor %}
-            {% if reward %}
-              <li>{{ text_reward }} {{ reward }}</li>
+            {% if model %}
+              <span class="pb-pdp-meta-sep" aria-hidden="true">&bull;</span>
+              <span class="pb-pdp-meta-item">
+                <span class="pb-pdp-meta-label">{{ text_pdp_sku|default('SKU') }}</span>
+                <span class="pb-pdp-meta-val pb-pdp-meta-sku" title="{{ model|escape }}">{{ model|escape }}</span>
+              </span>
             {% endif %}
-            <li>{{ text_stock }} {{ stock }}</li>
-          </ul>
-          {% if review_status %}
-            <div class="rating">
-              <p>
+          </div>
+
+          {# Status Row: Compact text with small icons (no big pills), real data only #}
+          <div class="pb-pdp-status-row" aria-label="Product Status">
+            <span class="pb-pdp-status-item pb-pdp-stock-status{% if is_in_stock %} pb-pdp-stock-in{% else %} pb-pdp-stock-out{% endif %}">
+              <i class="fa-solid fa-circle pb-pdp-dot-icon" aria-hidden="true"></i>
+              <span>{{ stock }}</span>
+            </span>
+
+            {% if dispatches_in_text %}
+              <span class="pb-pdp-status-sep" aria-hidden="true">&bull;</span>
+              <span class="pb-pdp-status-item pb-pdp-lead-status">
+                <i class="fa-solid fa-truck-fast pb-pdp-icon" aria-hidden="true"></i>
+                <span>{{ dispatches_in_text }}</span>
+              </span>
+            {% endif %}
+
+            {% if seller.verified %}
+              <span class="pb-pdp-status-sep" aria-hidden="true">&bull;</span>
+              <span class="pb-pdp-status-item pb-pdp-verified-badge">
+                <i class="fa-solid fa-circle-check text-primary" aria-hidden="true"></i>
+                <span>{{ text_pdp_verified_supplier|default('Verified supplier') }}</span>
+              </span>
+            {% endif %}
+          </div>
+
+          {# Rating Row: ONLY show if there is at least one review; hide row if 0 reviews #}
+          {% if review_status and reviews > 0 %}
+            <div class="pb-pdp-rating-row" aria-label="Customer Reviews">
+              <span class="pb-pdp-stars">
                 {% for i in 1..5 %}
                   {% if rating < i %}
-                    <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                    <i class="fa-regular fa-star" aria-hidden="true"></i>
                   {% else %}
-                    <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
+                    <i class="fa-solid fa-star text-gold" aria-hidden="true"></i>
                   {% endif %}
                 {% endfor %}
-                <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_reviews }}</a> / <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_write }}</a></p>
+              </span>
+              <span class="pb-pdp-rating-val fw-semibold">{{ rating }}</span>
+              <span class="pb-pdp-rating-count text-muted">({{ reviews }})</span>
+              <span class="pb-pdp-status-sep" aria-hidden="true">&bull;</span>
+              <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;" class="pb-pdp-review-link">{{ text_reviews }}</a>
             </div>
           {% endif %}
-          {% if price %}
-            <ul class="list-unstyled">
-              {% if not special %}
-                <li><h2><span class="price-new">{{ price }}</span></h2></li>
-              {% else %}
-                <li><span class="price-old">{{ price }}</span></li>
-                <li><h2><span class="price-new">{{ special }}</span></h2></li>
+
+          {# ========================================================= #}
+          {# 1. TOP HERO: Restyled Clean Light Pool Summary Card        #}
+          {# ========================================================= #}
+          {% if has_active_pool and pool_info %}
+            <div class="pb-pdp-pool-card" role="region" aria-label="Group-buy pool status">
+              {# Header Row #}
+              <div class="pb-pdp-pool-header">
+                <span class="pb-pdp-pool-tag">
+                  {{ text_pdp_group_buy_pool|default('Group-buy pool') }}
+                </span>
+                <span class="pb-pdp-pool-time{% if pool_info.is_urgent_48h %} pb-pdp-pool-time--urgent{% endif %}">
+                  <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                  <span>{{ pool_info.time_left_formatted ?: (pool_info.time_left_text ?: (pool_info.days_left ~ " days left")) }}</span>
+                </span>
+              </div>
+
+              {# Progress Row #}
+              <div class="pb-pdp-pool-progress-stats">
+                <div class="pb-pdp-pool-units">
+                  <span class="pb-pdp-units-bold">{{ pool_info.reserved_qty }} of {{ pool_info.moq_target }}</span>
+                  <span class="pb-pdp-units-label">{{ pool_info.unit_label|lower }} filled</span>
+                </div>
+                <div class="pb-pdp-pool-pct">
+                  {{ pool_info.fill_percentage }}%
+                </div>
+              </div>
+
+              {# 8px Rounded Progress Bar #}
+              <div class="pb-pdp-progress-track" role="progressbar" aria-valuenow="{{ pool_info.fill_percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="Pool reservation progress: {{ pool_info.fill_percentage }}% filled">
+                <div class="pb-pdp-progress-fill" style="width: {{ pool_info.fill_percentage }}%;"></div>
+              </div>
+
+              {# Price Block #}
+              <div class="pb-pdp-pool-price-block">
+                <div class="pb-pdp-pool-price-label">
+                  {{ text_pdp_pool_price|default('Current pool price') }}
+                </div>
+                <div class="pb-pdp-pool-price-row">
+                  <span class="pb-pdp-pool-price-val">{{ pool_info.current_rate_formatted }}</span>
+                  <span class="pb-pdp-pool-price-unit">per {{ pool_info.unit_label_singular|default('unit') }}, ex-GST</span>
+                  {% if base_price_formatted and pool_info.savings_percent > 0 %}
+                    <span class="pb-pdp-direct-struck" title="Direct purchase catalogue rate">Direct: {{ base_price_formatted }}</span>
+                  {% endif %}
+                </div>
+                {% if pool_info.savings_percent > 0 %}
+                  <div class="pb-pdp-savings-badge">
+                    <i class="fa-solid fa-tag me-1" aria-hidden="true"></i>
+                    <span>You save {{ pool_info.savings_percent }}% vs direct price</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              {# Next-Tier Message Row #}
+              <div class="pb-pdp-next-tier-row">
+                {% if pool_info.reserved_qty == 0 %}
+                  <div class="pb-pdp-next-tier-msg pb-pdp-next-tier-msg--first">
+                    <i class="fa-solid fa-circle-info pb-pdp-next-icon" aria-hidden="true"></i>
+                    <span>{{ text_pdp_first_to_join|default('Be the first to join this pool') }}</span>
+                  </div>
+                {% elseif pool_next_tier %}
+                  <div class="pb-pdp-next-tier-msg">
+                    <i class="fa-solid fa-arrow-trend-up pb-pdp-next-icon" aria-hidden="true"></i>
+                    <span><strong>{{ pool_next_tier.units_needed }} more {{ pool_info.unit_label|lower }}</strong> to unlock <strong>{{ pool_next_tier.unlock_price_formatted }}</strong> per {{ pool_info.unit_label_singular|default('unit') }}</span>
+                  </div>
+                {% else %}
+                  <div class="pb-pdp-next-tier-msg pb-pdp-next-tier-msg--best">
+                    <i class="fa-solid fa-circle-check pb-pdp-next-icon" aria-hidden="true"></i>
+                    <span>{{ text_pdp_best_price_unlocked|default('Best price unlocked') }}</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              {# Pool Ref Row (rendered ONLY if reference is non-empty) #}
+              {% if pool_info.reference %}
+                <div class="pb-pdp-pool-ref-row">
+                  <span class="pb-pdp-ref-text">Pool ref <span class="pb-pdp-ref-code font-monospace">{{ pool_info.reference }}</span></span>
+                  <button type="button" class="pb-pdp-ref-copy-btn" data-copy-ref="{{ pool_info.reference }}" aria-label="Copy pool reference {{ pool_info.reference }}">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <span class="pb-pdp-copy-label">Copy</span>
+                  </button>
+                </div>
               {% endif %}
-              {% if tax %}
-                <li>{{ text_tax }} {{ tax }}</li>
-              {% endif %}
-              {% if points %}
-                <li>{{ text_points }} {{ points }}</li>
-              {% endif %}
-              {% if discounts %}
-                <li>
-                  <hr>
-                </li>
-                {% for discount in discounts %}
-                  <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
-                {% endfor %}
-              {% endif %}
-            </ul>
-          {% endif %}
-          <form method="post" data-oc-toggle="ajax">
-            <div class="btn-group">
-              <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-              <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
             </div>
-            <input type="hidden" name="product_id" value="{{ product_id }}"/>
-          </form>
-          <br/>
-          {# PoolBuy pool status widget. Renders above the standard buy form so the
-             collective offer is seen before the individual add-to-cart. #}
-          {% if poolbuy_widget %}
-            {{ poolbuy_widget }}
           {% endif %}
+
+          {# ========================================================= #}
+          {# 2. MIDDLE: ONE Unified Wholesale Volume Tier Matrix       #}
+          {# (No competing retail price box, no confusing tabs)        #}
+          {# ========================================================= #}
+          <div class="pb-tier-matrix-card mb-4" style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 14px 16px;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-uppercase" style="font-size: 0.78rem; letter-spacing: 0.05em; color: #0F294D;">
+                <i class="fa-solid fa-cubes-stacked me-1 text-primary"></i> Wholesale Volume Tier Pricing
+              </span>
+              <span class="badge" style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; font-size: 0.72rem;">
+                <i class="fa-solid fa-file-invoice me-1"></i> {{ gst_rate }}% GST ITC Eligible
+              </span>
+            </div>
+
+            <div class="row g-2 text-center" id="pb-tier-cards-container">
+              {% for tier in unified_tiers %}
+                <div class="{% if unified_tiers|length == 1 %}col-12{% elseif unified_tiers|length == 2 %}col-6{% elseif unified_tiers|length == 3 %}col-4{% elseif unified_tiers|length == 4 %}col-6 col-md-3{% else %}col-6 col-md-3{% endif %}">
+                  <div class="p-2 rounded border h-100 position-relative pb-tier-card {% if tier.is_active %}border-primary pb-tier-active shadow-sm{% endif %}"
+                       data-tier-index="{{ loop.index0 }}"
+                       data-min-qty="{{ tier.min_qty }}"
+                       role="button"
+                       tabindex="0"
+                       aria-label="Select Tier {{ loop.index }}: {{ tier.range_text }}, {{ tier.price_formatted }} per unit"
+                       aria-selected="{% if tier.is_active %}true{% else %}false{% endif %}"
+                       style="border-color: {% if tier.is_active %}#2563EB{% else %}#E2E8F0{% endif %} !important; background: {% if tier.is_active %}#F0F7FF{% else %}#FFFFFF{% endif %}; transition: all 0.2s ease; cursor: pointer;">
+                    {% if tier.badge_text %}
+                      <span class="position-absolute top-0 start-50 translate-middle badge rounded-pill {{ tier.badge_class }}" style="font-size: 8.5px; font-weight: 700; padding: 3px 8px; letter-spacing: 0.02em;">{{ tier.badge_text }}</span>
+                    {% endif %}
+                    <div class="text-muted" style="font-size: 0.72rem; font-weight: 600;">Tier {{ loop.index }}</div>
+                    <div class="fw-bold pb-tier-range" style="font-size: 0.85rem; color: #1E293B;">{{ tier.range_text }}</div>
+                    <div class="fw-bold text-dark mt-1 pb-tier-price" style="font-size: 1.05rem;">{{ tier.price_formatted }}</div>
+                    <div class="{% if tier.savings_percent > 0 %}text-success fw-semibold{% else %}text-muted{% endif %}" style="font-size: 0.68rem;">
+                      {{ tier.subtitle }}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+
+            {% if next_tier %}
+              <div class="mt-2 text-muted small d-flex align-items-center" id="pb-tier-next-callout" style="font-size: 0.76rem;">
+                <i class="fa-solid fa-arrow-trend-up text-primary me-1"></i>
+                <span>Add <strong>{{ next_tier.units_needed }} more {{ pool_info.unit_label|lower }}</strong> to unlock <strong>{{ next_tier.unlock_price_formatted }}/unit</strong> (Save {{ next_tier.savings_percent }}%)</span>
+              </div>
+            {% else %}
+              <div class="mt-2 text-muted small d-flex align-items-center" id="pb-tier-next-callout" style="font-size: 0.76rem; display: none;"></div>
+            {% endif %}
+          </div>
+
           <div id="product">
             <form id="form-product">
               {% if options %}
-                <hr>
-                <h3>{{ text_option }}</h3>
-                <div>
-                  {% for option in options %}
+                {% set has_required_options = false %}
+                {% for opt in options %}
+                  {% if opt.required %}
+                    {% set has_required_options = true %}
+                  {% endif %}
+                {% endfor %}
 
-                    {% if option.type == 'select' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
-                        <select name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select">
-                          <option value="">{{ text_select }}</option>
-                          {% for option_value in option.product_option_value %}
-                            <option value="{{ option_value.product_option_value_id }}">{{ option_value.name }}
-                              {% if option_value.price %}
-                                ({{ option_value.price_prefix }}{{ option_value.price }})
-                              {% endif %}</option>
-                          {% endfor %}
-                        </select>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
+                <div class="pb-opt-card mb-4" id="pb-options-container">
+                  <div class="pb-opt-card__header">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                      <h3 class="pb-opt-card__title mb-0">{{ text_option }}</h3>
+                      {% if has_required_options %}
+                        <span class="pb-opt-card__helper">{{ text_option_helper }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                  <div class="pb-opt-groups">
+                    {% for option in options %}
 
-                    {% if option.type == 'radio' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label class="form-label">{{ option.name }}</label>
-                        <div id="input-option-{{ option.product_option_id }}">
-                          {% for option_value in option.product_option_value %}
-                            <div class="form-check">
-                              <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/>
-                              <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
-                                {% if option_value.image %}
-                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
-                                {{ option_value.name }}
-                                {% if option_value.price %}
-                                  ({{ option_value.price_prefix }}{{ option_value.price }})
-                                {% endif %}</label>
+                      {% if option.type == 'select' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}" data-option-type="select" data-option-name="{{ option.name|lower }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0" id="label-option-{{ option.product_option_id }}">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
                             </div>
-                          {% endfor %}
-                        </div>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
-
-                    {% if option.type == 'checkbox' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label class="form-label">{{ option.name }}</label>
-                        <div id="input-option-{{ option.product_option_id }}">
-                          {% for option_value in option.product_option_value %}
-                            <div class="form-check">
-                              <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/> 
-							                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
-                                {% if option_value.image %}
-                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
-                                {{ option_value.name }}
-                                {% if option_value.price %}
-                                  ({{ option_value.price_prefix }}{{ option_value.price }})
-                                {% endif %}</label>
+                            <div class="pb-opt-label-right" id="pb-opt-status-{{ option.product_option_id }}" aria-live="polite">
+                              <span class="pb-opt-status-val pb-opt-status-val--empty">{{ text_option_select_prompt }}</span>
                             </div>
-                          {% endfor %}
+                          </div>
+
+                          {# Native Select: always present in DOM, preserves name, ID and validation hook #}
+                          <select name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select pb-opt-native-select">
+                            <option value="">{{ text_select }}</option>
+                            {% for option_value in option.product_option_value %}
+                              <option value="{{ option_value.product_option_value_id }}" data-name="{{ option_value.name }}" data-price="{{ option_value.price }}" data-price-prefix="{{ option_value.price_prefix }}" data-image="{{ option_value.image }}">{{ option_value.name }}{% if option_value.price %} ({{ option_value.price_prefix }}{{ option_value.price }}){% endif %}</option>
+                            {% endfor %}
+                          </select>
+
+                          {# Container for progressive enhancement chips / swatches #}
+                          <div class="pb-opt-control-wrap" id="pb-opt-wrap-{{ option.product_option_id }}" role="radiogroup" aria-labelledby="label-option-{{ option.product_option_id }}"></div>
+
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
                         </div>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
+                      {% endif %}
 
-                    {% if option.type == 'text' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
-
-                    {% if option.type == 'textarea' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <textarea name="option[{{ option.product_option_id }}]" rows="5" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
-
-                    {% if option.type == 'file' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
-                        <div>
-                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
-                          <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
+                      {% if option.type == 'radio' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}" data-option-type="radio" data-option-name="{{ option.name|lower }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label class="pb-opt-label mb-0" id="label-option-{{ option.product_option_id }}">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                            <div class="pb-opt-label-right" id="pb-opt-status-{{ option.product_option_id }}" aria-live="polite">
+                              <span class="pb-opt-status-val pb-opt-status-val--empty">{{ text_option_select_prompt }}</span>
+                            </div>
+                          </div>
+                          <div id="input-option-{{ option.product_option_id }}" class="pb-opt-control-wrap" role="radiogroup" aria-labelledby="label-option-{{ option.product_option_id }}">
+                            {% for option_value in option.product_option_value %}
+                              <div class="form-check form-check-inline mb-0">
+                                <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input pb-opt-radio-input"/>
+                                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label pb-opt-chip">
+                                  {% if option_value.image %}
+                                    <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="img-thumbnail me-1" style="width:24px;height:24px;object-fit:cover;"/>
+                                  {% endif %}
+                                  {{ option_value.name }}
+                                  {% if option_value.price %}
+                                    <span class="pb-opt-chip-price">({{ option_value.price_prefix }}{{ option_value.price }})</span>
+                                  {% endif %}
+                                </label>
+                              </div>
+                            {% endfor %}
+                          </div>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
                         </div>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
+                      {% endif %}
 
-                    {% if option.type == 'date' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
-                        <input type="date" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
+                      {% if option.type == 'checkbox' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}" data-option-type="checkbox" data-option-name="{{ option.name|lower }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label class="pb-opt-label mb-0" id="label-option-{{ option.product_option_id }}">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <div id="input-option-{{ option.product_option_id }}" class="pb-opt-control-wrap">
+                            {% for option_value in option.product_option_value %}
+                              <div class="form-check form-check-inline mb-0">
+                                <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input pb-opt-checkbox-input"/> 
+                                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label pb-opt-chip">
+                                  {% if option_value.image %}
+                                    <img src="{{ option_value.image }}" alt="{{ option_value.name }}" class="img-thumbnail me-1" style="width:24px;height:24px;object-fit:cover;"/>
+                                  {% endif %}
+                                  {{ option_value.name }}
+                                  {% if option_value.price %}
+                                    <span class="pb-opt-chip-price">({{ option_value.price_prefix }}{{ option_value.price }})</span>
+                                  {% endif %}
+                                </label>
+                              </div>
+                            {% endfor %}
+                          </div>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
 
-                    {% if option.type == 'time' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
-                        <input type="time" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
+                      {% if option.type == 'text' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control pb-opt-input"/>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
 
-                    {% if option.type == 'datetime' %}
-                      <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
-                        <input type="datetime-local" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
-                        <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
-                      </div>
-                    {% endif %}
-                  {% endfor %}
+                      {% if option.type == 'textarea' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <textarea name="option[{{ option.product_option_id }}]" rows="4" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control pb-opt-input">{{ option.value }}</textarea>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
+
+                      {% if option.type == 'file' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="button-upload-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <div>
+                            <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn pb-opt-upload-btn w-100"><i class="fa-solid fa-cloud-arrow-up"></i> {{ button_upload }}</button>
+                            <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
+                          </div>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
+
+                      {% if option.type == 'date' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <input type="date" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control pb-opt-input"/>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
+
+                      {% if option.type == 'time' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <input type="time" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control pb-opt-input"/>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
+
+                      {% if option.type == 'datetime' %}
+                        <div class="pb-opt-group mb-3{% if option.required %} required{% endif %}" data-option-id="{{ option.product_option_id }}">
+                          <div class="pb-opt-label-row">
+                            <div class="pb-opt-label-left">
+                              <label for="input-option-{{ option.product_option_id }}" class="pb-opt-label mb-0">{{ option.name }}</label>
+                              {% if option.required %}
+                                <span class="pb-opt-badge-required">{{ text_option_required_badge }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                          <input type="datetime-local" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control pb-opt-input"/>
+                          <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback pb-opt-error-slot" role="alert"></div>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
                 </div>
               {% endif %}
 
@@ -224,14 +513,111 @@
                   <div id="error-subscription" class="invalid-feedback"></div>
                 </div>
               {% endif %}
-              <div class="mb-3">
-                <div class="input-group">
-                  <div class="input-group-text">{{ entry_qty }}</div>
-                  <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control"/>
-                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+              <div class="pb-pdp-buy-box mb-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                  <label class="form-label mb-0 fw-bold">{{ entry_qty }}:</label>
+                  <div class="pb-stepper">
+                    <button type="button" class="pb-stepper-btn" id="pb-qty-minus">&minus;</button>
+                    <input type="number" name="quantity" value="{{ minimum }}" min="{{ minimum }}" id="input-quantity" class="form-control pb-stepper-input" style="width: 75px; text-align: center;"/>
+                    <button type="button" class="pb-stepper-btn" id="pb-qty-plus">&plus;</button>
+                  </div>
+                  <span class="text-muted small">MOQ: <strong>{{ minimum }} {{ pool_info.unit_label ?: "Units" }}</strong></span>
                 </div>
+
+                {# Live Price / GST / Total Summary Breakdown Box #}
+                <div class="pb-live-summary-box mb-3 p-3 rounded" style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                  <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.85rem;">
+                    <span class="text-muted">Unit Price (ex-GST):</span>
+                    <strong id="pb-live-unit-price" class="text-dark">{{ initial_line.unit_price_formatted }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.85rem;">
+                    <span class="text-muted">Order Subtotal (ex-GST):</span>
+                    <strong id="pb-live-subtotal" class="text-dark">{{ initial_line.subtotal_formatted }}</strong>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.85rem;">
+                    <span class="text-muted">GST (<span id="pb-live-gst-rate">{{ gst_rate }}</span>% ITC Eligible):</span>
+                    <strong id="pb-live-gst" class="text-dark">{{ initial_line.gst_amount_formatted }}</strong>
+                  </div>
+                  <hr class="my-2" style="border-color: #CBD5E1;">
+                  <div class="d-flex justify-content-between align-items-center" style="font-size: 1.02rem;">
+                    <span class="fw-bold text-dark">Estimated Total:</span>
+                    <span class="fw-bold text-primary" style="font-size: 1.22rem;" id="pb-live-total">{{ initial_line.total_formatted }}</span>
+                  </div>
+                  <div id="pb-live-savings-row" class="mt-2 text-end" {% if initial_line.savings <= 0 %}style="display: none;"{% endif %}>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle py-1 px-2" style="font-size: 0.76rem;">
+                      <i class="fa-solid fa-piggy-bank me-1"></i> Volume Savings: <strong id="pb-live-savings">{{ initial_line.savings_formatted }}</strong> (<span id="pb-live-savings-pct">{{ initial_line.savings_percent }}</span>%)
+                    </span>
+                  </div>
+                  <div id="pb-live-moq-warning" class="mt-2 alert alert-danger py-1 px-2 small mb-0" style="display: none; font-size: 0.78rem;">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> <span id="pb-live-moq-text"></span>
+                  </div>
+                </div>
+
+                {# ========================================================= #}
+                {# 4. PRIMARY & SECONDARY ACTIONS                            #}
+                {# ========================================================= #}
+                <div class="pb-pdp-action-buttons d-flex flex-column gap-2 mb-3">
+                  {# Primary Action: Prominent, full-width solid Join Pool button #}
+                  <a href="{{ pool_info.join_url ?: 'javascript:void(0)' }}" id="pb-btn-join-pool-main" class="btn btn-primary w-100 text-center text-white shadow-sm" style="background: #2563EB !important; border-color: #2563EB !important; font-weight: 700; height: 50px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; border-radius: 8px;">
+                    <i class="fa-solid fa-users me-2"></i> Join Pool
+                  </a>
+
+                  {# Secondary Action: Smaller, outlined direct purchase button #}
+                  <button type="submit" id="button-cart" class="btn btn-outline-secondary w-100" style="border-color: #CBD5E1; color: #475569; height: 40px; font-weight: 600; font-size: 13.5px; border-radius: 6px;">
+                    <i class="fa-solid fa-cart-shopping me-1"></i> Buy directly (no pool) at {{ base_price_formatted ?: price }}
+                  </button>
+                </div>
+
+                {# Informational & Inquiry Links + Wishlist / Compare #}
+                <div class="d-flex justify-content-between align-items-center mb-3 px-1 flex-wrap gap-2">
+                  <div class="d-flex align-items-center gap-3">
+                    <a href="index.php?route=information/contact" class="text-muted text-decoration-none small">
+                      <i class="fa-regular fa-comment-dots me-1 text-primary"></i> Ask Supplier
+                    </a>
+                    <a href="index.php?route=information/contact" class="text-muted text-decoration-none small">
+                      <i class="fa-solid fa-file-lines me-1 text-primary"></i> Request Proforma Invoice
+                    </a>
+                  </div>
+                  <div class="btn-group">
+                    <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-sm text-muted" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
+                    <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-sm text-muted" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                  </div>
+                </div>
+
                 <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id"/>
                 <div id="error-quantity" class="form-text"></div>
+
+                {# Amazon-Style PDP Trust Grid #}
+                <div class="pb-pdp-trust-grid">
+                  <div class="pb-trust-card-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                      <strong>Product details</strong>
+                      <small>See specifications</small>
+                    </div>
+                  </div>
+                  <div class="pb-trust-card-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <div>
+                      <strong>Shipping terms</strong>
+                      <small>Confirm with supplier</small>
+                    </div>
+                  </div>
+                  <div class="pb-trust-card-item">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <div>
+                      <strong>GST {{ gst_rate }}%</strong>
+                      <small>Estimated tax</small>
+                    </div>
+                  </div>
+                  <div class="pb-trust-card-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <div>
+                      <strong>Return terms</strong>
+                      <small>Ask before ordering</small>
+                    </div>
+                  </div>
+                </div>
               </div>
               {% if minimum > 1 %}
                 <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum }}</div>
@@ -242,6 +628,10 @@
       </div>
       <ul class="nav nav-tabs">
         <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
+        <li class="nav-item"><a href="#tab-b2b-specs" data-bs-toggle="tab" class="nav-link"><i class="fa-solid fa-certificate text-primary me-1"></i> Technical &amp; Compliance Specs</a></li>
+        {% if pool_info %}
+          <li class="nav-item"><a href="#tab-pool-activity" data-bs-toggle="tab" class="nav-link"><i class="fa-solid fa-users text-primary me-1"></i> Pool Activity &amp; Logistics</a></li>
+        {% endif %}
         {% if attribute_groups %}
           <li class="nav-item"><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
         {% endif %}
@@ -259,6 +649,76 @@
             </p>
           {% endif %}
         </div>
+        <div id="tab-b2b-specs" class="tab-pane fade mb-4">
+          <div class="table-responsive">
+            <table class="table table-bordered table-striped" style="font-size: 0.88rem;">
+              <tbody>
+                <tr>
+                  <td class="fw-bold bg-light" style="width: 35%;">Estimated GST</td>
+                  <td>{{ gst_rate }}%</td>
+                </tr>
+                <tr>
+                  <td class="fw-bold bg-light">Minimum Commercial Order (MOQ)</td>
+                  <td><strong>{{ minimum }} {{ pool_info.unit_label ?: "Units" }}</strong> (Bulk wholesale tier pricing auto-applies based on order volume)</td>
+                </tr>
+                {% if lead_time %}
+                <tr><td class="fw-bold bg-light">Lead time</td><td>{{ lead_time|escape }}</td></tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% if pool_info %}
+          <div id="tab-pool-activity" class="tab-pane fade mb-4">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <div class="p-3 bg-white border rounded h-100">
+                  <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-users text-primary me-2"></i> Recent Pool Commitments (Live)</h6>
+                  {% if pool_participants %}
+                    <ul class="list-group list-group-flush" style="font-size: 0.88rem;">
+                      {% for participant in pool_participants %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                          <div>
+                            <span class="badge bg-light text-dark border me-2"><i class="fa-solid fa-building me-1 text-primary"></i> {{ participant.label|escape }}</span>
+                            <span class="text-muted small">{{ participant.date|escape }}</span>
+                          </div>
+                          <span class="fw-bold text-success">+{{ participant.quantity }} {{ pool_info.unit_label|escape }} Reserved</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% else %}
+                    <p class="text-muted small mb-0">No commitments yet. Be the first to join this buying pool!</p>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-3 bg-white border rounded h-100">
+                  <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-truck text-primary me-2"></i> Pool Logistics &amp; Delivery Terms</h6>
+                  <table class="table table-sm table-borderless mb-0" style="font-size: 0.88rem;">
+                    <tbody>
+                      <tr>
+                        <td class="text-muted" style="width: 40%;"><i class="fa-solid fa-box-open me-2 text-primary"></i> Minimum Order:</td>
+                        <td><strong>{{ pool_logistics.min_qty }} {{ pool_logistics.unit_label|escape }}</strong> per buyer</td>
+                      </tr>
+                      <tr>
+                        <td class="text-muted"><i class="fa-regular fa-clock me-2 text-primary"></i> Factory Lead Time:</td>
+                        <td><strong>{{ pool_logistics.lead_time|escape }}</strong> (post pool fill)</td>
+                      </tr>
+                      <tr>
+                        <td class="text-muted"><i class="fa-solid fa-location-dot me-2 text-primary"></i> Shipping Terms:</td>
+                        <td><strong>{{ pool_logistics.shipping_terms|escape }}</strong></td>
+                      </tr>
+                      <tr>
+                        <td class="text-muted"><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i> GST Compliance:</td>
+                        <td><strong>{{ gst_rate }}% estimated GST</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
         {% if attribute_groups %}
           <div id="tab-specification" class="tab-pane fade">
             <div class="table-responsive">
@@ -346,11 +806,240 @@ $('#form-product').on('submit', function(e) {
 $(document).ready(function() {
     $('.magnific-popup').magnificPopup({
         type: 'image',
-        delegate: 'a',
+        delegate: 'a.pb-pdp-main-image-link',
         gallery: {
             enabled: true
         }
     });
+
+    $(document).on('click', '.pb-gallery-thumb-item', function(e) {
+        e.preventDefault();
+        var popupUrl = $(this).attr('href');
+        var $mainImg = $('.pb-pdp-main-image');
+        var $mainLink = $('.pb-pdp-main-image-link');
+        if ($mainImg.length && popupUrl) {
+            $mainImg.attr('src', popupUrl);
+            $mainLink.attr('href', popupUrl);
+        }
+        $('.pb-gallery-thumb-item img').css({
+            'border-color': '#E2E8F0',
+            'box-shadow': 'none'
+        });
+        $(this).find('img').css({
+            'border-color': '#2563EB',
+            'box-shadow': '0 0 0 2px rgba(37, 99, 235, 0.2)'
+        });
+    });
 });
+
+// PoolBuy B2B Live Pricing & Tier Interactive Engine
+(function() {
+    var config = {{ pricing_config_json|raw }};
+    if (!config || !config.tiers || !config.tiers.length) return;
+
+    function formatMoney(amount) {
+        var num = Number(amount) || 0;
+        return (config.currency_symbol || '₹') + num.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function recalculate() {
+        var qtyInput = document.getElementById('input-quantity');
+        if (!qtyInput) return;
+        var qty = parseInt(qtyInput.value) || 0;
+        var moq = config.moq || 1;
+        var moqWarn = document.getElementById('pb-live-moq-warning');
+        var moqText = document.getElementById('pb-live-moq-text');
+
+        if (qty < moq) {
+            if (moqWarn && moqText) {
+                moqText.textContent = 'Quantity is below Minimum Order Quantity (' + moq + ' ' + (config.unit_label || 'Units') + ').';
+                moqWarn.style.display = 'block';
+            }
+        } else {
+            if (moqWarn) moqWarn.style.display = 'none';
+        }
+
+        // Find applicable tier
+        var activeTier = config.tiers[0];
+        var activeTierIndex = 0;
+        for (var i = 0; i < config.tiers.length; i++) {
+            if (qty >= config.tiers[i].min_qty) {
+                activeTier = config.tiers[i];
+                activeTierIndex = i;
+            }
+        }
+
+        // Highlight active tier box in matrix
+        var cards = document.querySelectorAll('.pb-tier-card');
+        cards.forEach(function(card, idx) {
+            if (idx === activeTierIndex) {
+                card.style.borderColor = '#2563EB';
+                card.style.background = '#F0F7FF';
+                card.classList.add('shadow-sm', 'pb-tier-active');
+                card.setAttribute('aria-selected', 'true');
+            } else {
+                card.style.borderColor = '#E2E8F0';
+                card.style.background = '#FFFFFF';
+                card.classList.remove('shadow-sm', 'pb-tier-active');
+                card.setAttribute('aria-selected', 'false');
+            }
+        });
+
+        var unitPrice = Number(activeTier.price);
+        var subtotal = Math.round(qty * unitPrice * 100) / 100;
+        var gstRate = Number(config.gst_rate) || 18.0;
+        var gstAmount = Math.round(subtotal * (gstRate / 100.0) * 100) / 100;
+        var total = Math.round((subtotal + gstAmount) * 100) / 100;
+
+        var basePrice = Number(config.base_price) || unitPrice;
+        var baseSubtotal = Math.round(qty * basePrice * 100) / 100;
+        var savings = Math.max(0, Math.round((baseSubtotal - subtotal) * 100) / 100);
+        var savingsPct = baseSubtotal > 0 ? Math.round((savings / baseSubtotal) * 100) : 0;
+
+        // Update DOM
+        var elUnit = document.getElementById('pb-live-unit-price');
+        var elSub = document.getElementById('pb-live-subtotal');
+        var elGst = document.getElementById('pb-live-gst');
+        var elTotal = document.getElementById('pb-live-total');
+        var elSavRow = document.getElementById('pb-live-savings-row');
+        var elSav = document.getElementById('pb-live-savings');
+        var elSavPct = document.getElementById('pb-live-savings-pct');
+
+        if (elUnit) elUnit.textContent = formatMoney(unitPrice);
+        if (elSub) elSub.textContent = formatMoney(subtotal);
+        if (elGst) elGst.textContent = formatMoney(gstAmount);
+        if (elTotal) elTotal.textContent = formatMoney(total);
+
+        if (elSavRow && elSav && elSavPct) {
+            if (savings > 0) {
+                elSav.textContent = formatMoney(savings);
+                elSavPct.textContent = savingsPct;
+                elSavRow.style.display = 'block';
+            } else {
+                elSavRow.style.display = 'none';
+            }
+        }
+
+        // Update next tier callout
+        var nextCallout = document.getElementById('pb-tier-next-callout');
+        if (nextCallout) {
+            var nextTier = null;
+            for (var j = 0; j < config.tiers.length; j++) {
+                if (qty < config.tiers[j].min_qty) {
+                    nextTier = config.tiers[j];
+                    break;
+                }
+            }
+            if (nextTier) {
+                var needed = nextTier.min_qty - qty;
+                var currentPrice = Number(activeTier.price);
+                var nextPrice = Number(nextTier.price);
+                var savingsFromCurrent = currentPrice > nextPrice ? Math.round(((currentPrice - nextPrice) / currentPrice) * 100) : Number(nextTier.savings_percent || 0);
+                var unitWord = (needed === 1) ? (config.unit_label || 'unit') : (config.unit_label || 'units');
+                nextCallout.innerHTML = '<i class="fa-solid fa-arrow-trend-up text-primary me-1"></i> <span>Add <strong>' + needed + ' more ' + unitWord.toLowerCase() + '</strong> to unlock <strong>' + formatMoney(nextTier.price) + '/unit</strong> (Save ' + savingsFromCurrent + '%)</span>';
+                nextCallout.style.display = 'flex';
+            } else {
+                nextCallout.style.display = 'none';
+            }
+        }
+    }
+
+    // Tier Card click and keyboard selection listeners
+    var tierCards = document.querySelectorAll('.pb-tier-card');
+    tierCards.forEach(function(card) {
+        function activateTier() {
+            var idx = parseInt(card.getAttribute('data-tier-index'), 10);
+            if (!isNaN(idx) && config.tiers && config.tiers[idx]) {
+                var targetQty = config.tiers[idx].min_qty;
+                if (inputQty) {
+                    inputQty.value = targetQty;
+                    recalculate();
+                    // trigger change event for any external listeners
+                    inputQty.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+        }
+
+        card.addEventListener('click', function(e) {
+            activateTier();
+        });
+
+        card.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                activateTier();
+            }
+        });
+    });
+
+    // Stepper buttons
+    var btnMinus = document.getElementById('pb-qty-minus');
+    var btnPlus = document.getElementById('pb-qty-plus');
+    var inputQty = document.getElementById('input-quantity');
+
+    if (btnMinus && inputQty) {
+        btnMinus.addEventListener('click', function() {
+            var v = parseInt(inputQty.value) || config.moq;
+            if (v > config.moq) {
+                inputQty.value = v - 1;
+                recalculate();
+            }
+        });
+    }
+
+    if (btnPlus && inputQty) {
+        btnPlus.addEventListener('click', function() {
+            var v = parseInt(inputQty.value) || config.moq;
+            inputQty.value = v + 1;
+            recalculate();
+        });
+    }
+
+    if (inputQty) {
+        inputQty.addEventListener('input', recalculate);
+        inputQty.addEventListener('change', function() {
+            var v = parseInt(inputQty.value) || config.moq;
+            if (v < config.moq) {
+                inputQty.value = config.moq;
+            }
+            recalculate();
+        });
+    }
+
+    // Join Pool main action button
+    var btnJoinMain = document.getElementById('pb-btn-join-pool-main');
+    if (btnJoinMain) {
+        btnJoinMain.addEventListener('click', function(e) {
+            e.preventDefault();
+            var q = inputQty ? (parseInt(inputQty.value) || config.moq) : config.moq;
+            if (config.join_url_base) {
+                var cleanBase = config.join_url_base.replace(/&amp;/g, '&');
+                var sep = cleanBase.indexOf('?') === -1 ? '?' : '&';
+                window.location.href = cleanBase + sep + 'quantity=' + q;
+            } else {
+                var b = document.getElementById('pb-widget-join-btn');
+                if (b) { b.click(); }
+            }
+        });
+    }
+
+    // Buy now button
+    var btnBuyNow = document.getElementById('button-buynow');
+    if (btnBuyNow) {
+        btnBuyNow.addEventListener('click', function() {
+            $('#button-cart').click();
+            setTimeout(function() {
+                window.location = 'index.php?route=checkout/checkout';
+            }, 600);
+        });
+    }
+
+    $(document).ready(function() {
+        recalculate();
+    });
+})();
 //--></script>
 {{ footer }}

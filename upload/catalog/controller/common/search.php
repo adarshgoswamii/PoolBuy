@@ -1,5 +1,8 @@
 <?php
 namespace Opencart\Catalog\Controller\Common;
+
+use Opencart\System\Library\Extension\Poolbuy\LocationHelper;
+
 /**
  * Class Search
  *
@@ -25,6 +28,21 @@ class Search extends \Opencart\System\Engine\Controller {
 		} else {
 			$data['search'] = '';
 		}
+
+		// PoolBuy Location Selector Integration: validated server-side rendering
+		if (!class_exists('Opencart\System\Library\Extension\Poolbuy\LocationHelper')) {
+			$locHelperPath = DIR_EXTENSION . 'poolbuy/system/library/location_helper.php';
+			if (is_file($locHelperPath)) {
+				require_once($locHelperPath);
+			}
+		}
+
+		$rawLocationCookie = (string)($this->request->cookie['pb_loc'] ?? $_COOKIE['pb_loc'] ?? '');
+		$location = LocationHelper::validateLocationCookie($rawLocationCookie);
+		$data['pb_location'] = $location;
+		$data['pb_location_label'] = $location['label'];
+		$data['pb_location_title'] = sprintf('Select location. Current: %s', $location['label']);
+		$data['pb_location_aria'] = sprintf('Select location. Current: %s', $location['label']);
 
 		return $this->load->view('common/search', $data);
 	}

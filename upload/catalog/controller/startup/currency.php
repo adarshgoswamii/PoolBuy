@@ -23,12 +23,23 @@ class Currency extends \Opencart\System\Engine\Controller {
 			$code = $this->session->data['currency'];
 		}
 
-		if (isset($this->request->cookie['currency']) && !array_key_exists($code, $currencies)) {
+		if (isset($this->request->cookie['currency']) && (!is_string($code) || !array_key_exists($code, $currencies))) {
 			$code = $this->request->cookie['currency'];
 		}
 
-		if (!array_key_exists($code, $currencies)) {
-			$code = $this->config->get('config_currency');
+		// A clean OpenCart installation may not have the INR row yet.
+		if (!empty($currencies['INR']['status'])) {
+			$code = 'INR';
+		} elseif (!is_string($code) || empty($currencies[$code]['status'])) {
+			$code = (string)$this->config->get('config_currency');
+			if (empty($currencies[$code]['status'])) {
+				foreach ($currencies as $currency) {
+					if ($currency['status']) {
+						$code = $currency['code'];
+						break;
+					}
+				}
+			}
 		}
 
 		if (!isset($this->session->data['currency']) || $this->session->data['currency'] != $code) {
