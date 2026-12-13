@@ -13,7 +13,7 @@ cp tools/demo/cli_install.php tools/demo/opencart-en-gb.sql upload/install/
 touch upload/config.php upload/admin/config.php
 php upload/install/cli_install.php install --username admin --password "$(php -r 'echo bin2hex(random_bytes(9));')" \
   --email admin@example.invalid --http_server "$origin" --language en-gb --db_driver mysqli \
-  --db_hostname demo-db --db_username poolbuy_preview --db_password "$PB_DEMO_PASSWORD" --db_database poolbuy_demo --db_port 3306 --db_prefix oc_ >/dev/null
+  --db_hostname "${PB_DB_HOST:-demo-db}" --db_username poolbuy_preview --db_password "$PB_DEMO_PASSWORD" --db_database poolbuy_demo --db_port 3306 --db_prefix oc_ >/dev/null
 test -s upload/config.php
 rm upload/install/cli_install.php upload/install/opencart-en-gb.sql
 php tools/demo/bootstrap.php
