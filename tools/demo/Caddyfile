@@ -8,9 +8,12 @@
     request_body {
         max_size 16KB
     }
+    # Route every request through the demo allowlist. FastCGI preserves the original REQUEST_URI.
+    rewrite * /hosted.php
     reverse_proxy storefront:9000 {
         transport fastcgi {
-            env SCRIPT_FILENAME /preview/tools/demo/hosted.php
+            root /preview/tools/demo
+            split .php
             env HTTPS on
         }
     }
