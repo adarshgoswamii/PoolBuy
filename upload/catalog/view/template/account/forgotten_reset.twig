@@ -1,41 +1,207 @@
-{{ header }}
-<div id="account-reset" class="container">
-  <ul class="breadcrumb">
-    {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
-    {% endfor %}
-  </ul>
-  <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
+<!DOCTYPE html>
+<html class="pb-auth-html" lang="{{ lang ?: 'en' }}" dir="{{ direction ?: 'ltr' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ heading_title ?: 'Choose a New Password' }} - PoolBuy B2B Wholesale</title>
+  <base href="{{ base }}"/>
+  <link href="catalog/view/stylesheet/bootstrap.css?v=20261018_poolbuy_brand" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/fonts/fontawesome/css/all.min.css" rel="stylesheet" type="text/css"/>
+  <link href="catalog/view/stylesheet/poolbuy-fonts.css" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/poolbuy.css" type="text/css" rel="stylesheet"/>
+  <link href="extension/poolbuy/catalog/view/stylesheet/pb-auth.css" type="text/css" rel="stylesheet"/>
+  <script src="catalog/view/javascript/jquery/jquery-3.7.1.min.js" type="text/javascript"></script>
+  <script src="catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js" type="text/javascript"></script>
+  <script src="extension/poolbuy/catalog/view/javascript/pb-auth.js" defer type="text/javascript"></script>
+  <noscript>
+    <style>
+      html.pb-auth-html, body.pb-auth-body, .pb-auth-wrapper, .pb-auth-left, .pb-auth-card, .pb-auth-step-body {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .pb-auth-panel {
+        display: flex !important;
+        opacity: 1 !important;
+      }
+    </style>
+  </noscript>
+</head>
+<body class="pb-auth-body">
+
+<div class="pb-auth-wrapper">
+  <!-- LEFT COLUMN (~45%): Compact Header & Form Card -->
+  <div class="pb-auth-left">
+    <!-- Compact Top Row: Back Pill on Left, Brand on Right -->
+    <div class="pb-auth-header-row">
+      <a href="{{ base }}" class="pb-auth-back-pill" title="Return to Marketplace">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Back to store</span>
+      </a>
+      <a href="{{ base }}" class="pb-auth-header-brand" title="PoolBuy B2B Wholesale">
+        <span class="pb-auth-brand-icon">
+          <i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i>
+        </span>
+        <div class="text-start">
+          <span class="pb-auth-brand-name">PoolBuy</span>
+          <span class="pb-auth-brand-sub">B2B Wholesale</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="pb-auth-card">
+      <h1 class="pb-auth-panel-heading">Choose a new password</h1>
+      <p class="pb-auth-panel-subtext">Enter your new secure corporate password below</p>
+
       <form id="form-reset" action="{{ save }}" method="post" data-oc-toggle="ajax">
-        <fieldset>
-          <legend>{{ text_password }}</legend>
-          <div class="row mb-3">
-            <label for="input-password" class="col-sm-2 col-form-label">{{ entry_password }}</label>
-            <div class="col-sm-10">
-              <input type="password" name="password" value="" id="input-password" class="form-control"/>
-              <div id="error-password" class="invalid-feedback"></div>
+        <div class="pb-auth-step-body pb-auth-card-body-login">
+          <div class="pb-auth-field mb-2">
+            <div class="pb-auth-input-group">
+              <span class="pb-auth-field-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
+              <div class="pb-auth-floating-wrap">
+                <input type="password" name="password" id="pb-auth-reg-password" class="pb-auth-input" placeholder=" " autocomplete="new-password" required/>
+                <label for="pb-auth-reg-password" class="pb-auth-label">New password (min 8 chars)</label>
+              </div>
+              <button type="button" class="pb-auth-toggle-pwd" data-target="pb-auth-reg-password" aria-label="Show password">
+                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+              </button>
             </div>
-          </div>
-          <div class="row mb-3">
-            <label for="input-confirm" class="col-sm-2 col-form-label">{{ entry_confirm }}</label>
-            <div class="col-sm-10">
-              <input type="password" name="confirm" value="" id="input-confirm" class="form-control"/>
-              <div id="error-confirm" class="invalid-feedback"></div>
+            <div class="pb-auth-strength-meter">
+              <div class="pb-auth-strength-bar"></div>
+              <div class="pb-auth-strength-bar"></div>
+              <div class="pb-auth-strength-bar"></div>
             </div>
+            <div class="pb-auth-strength-text"></div>
+            <div id="error-password" class="pb-auth-inline-error"></div>
           </div>
-        </fieldset>
-        <div class="row">
-          <div class="col">
-            <a href="{{ back }}" class="btn btn-light">{{ button_back }}</a>
+
+          <div class="pb-auth-field">
+            <div class="pb-auth-input-group">
+              <span class="pb-auth-field-icon" aria-hidden="true"><i class="fa-solid fa-check-double"></i></span>
+              <div class="pb-auth-floating-wrap">
+                <input type="password" name="confirm" id="pb-auth-reg-confirm-password" class="pb-auth-input" placeholder=" " autocomplete="new-password" required/>
+                <label for="pb-auth-reg-confirm-password" class="pb-auth-label">Confirm new password</label>
+              </div>
+              <button type="button" class="pb-auth-toggle-pwd" data-target="pb-auth-reg-confirm-password" aria-label="Show password">
+                <i class="fa-regular fa-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div id="error-confirm" class="pb-auth-inline-error"></div>
           </div>
-          <div class="col text-end">
-            <button type="submit" class="btn btn-primary">{{ button_continue }}</button>
+        </div>
+
+        <div class="pb-auth-step-actions" style="flex-direction: column; gap: 0;">
+          <button type="submit" class="pb-auth-btn-primary w-100" id="btn-reset-submit">
+            Set new password
+          </button>
+
+          <div class="pb-auth-bottom-switch">
+            <a href="{{ back ?: 'index.php?route=account/login' }}" class="pb-auth-link">&lsaquo; Back to log in</a>
+          </div>
+
+          <div class="pb-auth-secure-line">
+            <i class="fa-solid fa-shield-halved text-success" aria-hidden="true"></i>
+            <span>Encrypted 256-bit SSL session &bull; PoolBuy B2B Portal</span>
           </div>
         </div>
       </form>
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+    </div>
+
+    <!-- Mobile/Tablet Slim Trust Strip -->
+    <div class="pb-auth-mobile-trust-strip">
+      <span><i class="fa-solid fa-file-invoice text-success me-1"></i> 100% GST ITC</span>
+      <span>&bull;</span>
+      <span><i class="fa-solid fa-industry text-primary me-1"></i> Verified Factories</span>
+      <span>&bull;</span>
+      <span><i class="fa-solid fa-shield-halved text-info me-1"></i> Factory Rates</span>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN (~55%) -->
+  <div class="pb-auth-right">
+    <div class="pb-auth-bg-deco" aria-hidden="true">
+      <svg viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="400" cy="400" r="320" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="8 8"/>
+        <circle cx="400" cy="400" r="220" stroke="#38BDF8" stroke-width="1.5"/>
+        <line x1="120" y1="240" x2="680" y2="560" stroke="#38BDF8" stroke-width="1" stroke-dasharray="4 4"/>
+      </svg>
+    </div>
+
+    <div class="pb-auth-right-content">
+      <h2 class="pb-auth-panel-title">Buy together.<br/>Pay factory prices.</h2>
+      <p class="pb-auth-panel-subtitle">Join pools with verified manufacturers across India.</p>
+
+      {% if pb_live_pool %}
+        <div class="pb-auth-glass-card" tabindex="0" role="region" aria-label="Featured Live Procurement Pool">
+          <div class="pb-auth-glass-badge">
+            <span class="pb-auth-glass-pulse" aria-hidden="true"></span>
+            <span>Live Procurement Pool</span>
+          </div>
+
+          <div class="pb-auth-glass-body">
+            <img src="{{ pb_live_pool.image }}" alt="{{ pb_live_pool.name }}" class="pb-auth-glass-thumb" width="64" height="64" loading="lazy"/>
+            <div class="pb-auth-glass-info">
+              <h3 class="pb-auth-glass-title" title="{{ pb_live_pool.name }}">{{ pb_live_pool.name }}</h3>
+
+              <div class="pb-auth-glass-progress-wrap">
+                <div class="pb-auth-glass-progress-bar" role="progressbar" aria-valuenow="{{ pb_live_pool.fill_pct }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="pb-auth-glass-progress-fill" style="width: {{ pb_live_pool.fill_pct }}%;"></div>
+                </div>
+                <div class="pb-auth-glass-meta">
+                  <span><strong>{{ pb_live_pool.reserved_qty }}</strong> of {{ pb_live_pool.moq_target }} {{ pb_live_pool.unit_label }} filled</span>
+                  <span>{{ pb_live_pool.time_left }}</span>
+                </div>
+              </div>
+
+              <div class="pb-auth-glass-pricing">
+                <div>
+                  <div class="text-white-50" style="font-size: 0.68rem;">Active Pool Rate</div>
+                  <div class="pb-auth-glass-rate">{{ pb_live_pool.current_rate_formatted }} <span style="font-size: 0.7rem; font-weight: normal; color: #94A3B8;">/ {{ pb_live_pool.unit_label }}</span></div>
+                </div>
+                {% if pb_live_pool.next_tier_message %}
+                  <div class="pb-auth-glass-next text-end">
+                    <i class="fa-solid fa-arrow-trend-down me-1"></i>{{ pb_live_pool.next_tier_message }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="pb-auth-glass-footer">
+            <span class="text-white-50"><i class="fa-solid fa-lock me-1"></i> Price locked for all participants</span>
+            <a href="{{ pb_live_pool.join_url }}" class="text-info fw-semibold text-decoration-none">View Pool &rsaquo;</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="pb-auth-trust-list">
+        <div class="pb-auth-trust-item" data-priority="1">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>100% GST invoicing with verified Input Tax Credit (ITC)</span>
+        </div>
+        <div class="pb-auth-trust-item" data-priority="2">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>Direct sourcing contracts with verified Indian manufacturers</span>
+        </div>
+        <div class="pb-auth-trust-item" data-priority="3">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>Lower tier price automatically unlocks for all pool members</span>
+        </div>
+      </div>
+
+      <div class="pb-auth-trust-mini-strip">
+        <div class="pb-auth-mini-badge">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span>100% GST ITC</span>
+        </div>
+        <div class="pb-auth-mini-badge">
+          <i class="fa-solid fa-industry"></i>
+          <span>Verified Factories</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-{{ footer }}
+
+</body>
+</html>

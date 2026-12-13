@@ -1,162 +1,972 @@
 {#
-  PoolBuy landing page.
-
-  All PoolBuy values are passed through |escape because OpenCart runs Twig with
-  autoescape disabled, and pool titles / seller names are operator supplied.
+  PoolBuy Wholesale B2B Landing Page
+  Inspired by IndiaMART & Global Wholesale Leaders:
+  - 1400px Balanced Canvas for standard desktop 100% zoom (Ctrl + 0)
+  - Interactive "Post Buy Requirement" Instant RFQ Card
+  - Active Momentum Buying Pool Showcase
+  - 4-Column Verified B2B Wholesale Trust Strip
+  - 12 Major B2B Category Mega-Grid with authentic imagery & subcategories
+  - 8 Trending Factory Wholesale Products with Rupee (₹) pricing, volume tiers & direct MOQ add-to-cart
+  - Collaborative Procurement 4-Step Guide & Closing Supplier/Buyer Portal CTA
 #}
-<section class="pb-container pb-section">
-  <div class="pb-split">
-    <div>
-      <span class="pb-badge pb-badge--soft pb-mb-md">
-        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ text_hero_badge }}
-      </span>
 
-      <h1 class="pb-display-lg pb-mb-md" style="font-size: clamp(36px, 5vw, 56px); line-height: 1.1;">
-        {{ text_hero_title_1 }}<br/><span class="pb-primary-text">{{ text_hero_title_2 }}</span>
-      </h1>
+{# 1. Hero Section: Direct Sourcing & Instant RFQ #}
+<section class="pb-hero-section pb-section pb-hero-fit">
+  <div class="pb-container">
+    <div class="row align-items-center g-4 g-xl-5">
+      <div class="col-lg-7">
+        <span class="pb-badge pb-badge--soft pb-mb-md">
+          <i class="fa-solid fa-shield-halved text-success me-1"></i> India's Premier B2B Wholesale &amp; Group Buying Network
+        </span>
 
-      <p class="pb-body-lg pb-muted pb-mb-xl" style="max-width: 34rem;">{{ text_hero_body }}</p>
+        <h1 class="pb-display-lg pb-mb-md" style="font-family: var(--font-heading); font-size: clamp(34px, 4.2vw, 54px); line-height: 1.15; font-weight: 800;">
+          Direct Manufacturer Sourcing<br/>
+          <span style="color: #2563EB; font-weight: 800;">at True Factory Wholesale Prices</span>
+        </h1>
 
-      <div class="pb-flex pb-wrap pb-gap-md pb-mb-xl">
-        <a class="pb-btn pb-btn--primary pb-btn--lg" href="{{ marketplace }}">
-          {{ button_join_buyer }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-        </a>
-        <a class="pb-btn pb-btn--ghost pb-btn--lg" href="{{ contact }}">{{ button_become_seller }}</a>
+        <p class="pb-body-lg pb-muted pb-mb-xl" style="max-width: 52rem; font-size: 1.15rem; line-height: 1.6;">
+          Source directly from verified GST manufacturers and join collaborative buying pools. Pool wholesale order volume with other businesses across India to unlock tier-1 factory pricing with zero middleman markups.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 pb-mb-xl">
+          <a class="pb-btn pb-btn--pill-filled pb-btn--lg" href="{{ marketplace }}">
+            Browse Marketplace <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+          </a>
+          <a class="pb-btn pb-btn--pill-outline pb-btn--lg" href="{{ contact }}">
+            <i class="fa-solid fa-industry me-1"></i> Supply as Manufacturer
+          </a>
+        </div>
+
+        <div class="pb-stats-strip d-flex flex-wrap gap-4 pt-3 border-top">
+          <div>
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">₹250+ Cr</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Sourced Volume</div>
+          </div>
+          <div class="border-start ps-4">
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">100%</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">GST ITC Invoices</div>
+          </div>
+          <div class="border-start ps-4">
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">19,000+</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Freight Pincodes</div>
+          </div>
+          <div class="border-start ps-4">
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">Tier-1</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Direct OEM Hubs</div>
+          </div>
+        </div>
       </div>
 
-      <div class="pb-flex pb-wrap pb-gap-xl pb-tnum">
-        <div>
-          <div class="pb-display-lg">{{ stats.active_products }}</div>
-          <div class="pb-label-md pb-muted pb-uppercase">{{ text_stat_products }}</div>
-        </div>
-        <div>
-          <div class="pb-display-lg">{{ stats.active_sellers }}</div>
-          <div class="pb-label-md pb-muted pb-uppercase">{{ text_stat_suppliers }}</div>
-        </div>
-        <div>
-          <div class="pb-display-lg">{{ stats.units_pooled }}</div>
-          <div class="pb-label-md pb-muted pb-uppercase">{{ text_stat_units }}</div>
-        </div>
-      </div>
-    </div>
+      <div class="col-lg-5">
+        {# IndiaMART-style Interactive Post Requirement / RFQ Card #}
+        <div class="pb-rfq-card" id="pb-rfq-card">
+          <div class="pb-rfq-header">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="pb-rfq-badge"><i class="fa-solid fa-bolt text-warning me-1"></i> INSTANT RFQ</span>
+              <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Verified Manufacturers</span>
+            </div>
+            <h3 class="pb-rfq-title">Post Your Wholesale Requirement</h3>
+            <p class="pb-rfq-sub">Get direct wholesale price quotes tailored to your exact bulk specifications.</p>
+          </div>
 
-    {# Hero pool card. Renders a genuine live pool, or an honest empty state. #}
-    <div class="pb-hero-frame d-none d-lg-block">
-      <div class="pb-hero-card">
-        {% if featured %}
-          <div class="pb-flex pb-justify-between pb-items-center pb-mb-lg">
-            <span class="pb-headline-sm pb-primary-text">{{ text_live_pool }}</span>
-            {% if featured.is_urgent %}
-              <span class="pb-badge pb-badge--urgent">
-                <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                {{ text_urgent }}
+          <!-- Success Confirmation View (Hidden Initially) -->
+          <div id="pb-rfq-success-view" class="d-none text-center py-4 px-2">
+            <div class="rounded-circle d-inline-flex align-items-center justify-content-center bg-success-subtle text-success mb-3" style="width: 56px; height: 56px;">
+              <i class="fa-solid fa-circle-check" style="font-size: 28px;"></i>
+            </div>
+            <h4 class="h5 fw-bold text-dark mb-1">Requirement Submitted Successfully!</h4>
+            <p class="text-muted small mb-3">Your RFQ Reference Number is:</p>
+            <div class="p-2 bg-light rounded border mb-3 d-inline-block px-4">
+              <span class="h5 fw-bold text-primary font-monospace mb-0" id="pb-rfq-success-ref"></span>
+            </div>
+            <div class="p-3 bg-light rounded text-start small mb-3 border">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Item:</span>
+                <strong class="text-dark" id="pb-rfq-success-product"></strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Volume:</span>
+                <strong class="text-dark" id="pb-rfq-success-qty"></strong>
+              </div>
+            </div>
+            <p class="text-secondary small mb-3" style="line-height: 1.45;">
+              Our verified Indian manufacturers and sourcing team will review your specifications and prepare genuine wholesale proposals.
+            </p>
+            <div class="d-flex flex-column gap-2">
+              <a href="#" id="pb-rfq-success-track-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 text-center text-white" style="background: #2563EB !important; border-color: #2563EB !important;">
+                <i class="fa-solid fa-file-invoice me-1"></i> Track This Requirement
+              </a>
+              <button type="button" id="pb-rfq-reset-btn" class="btn btn-link btn-sm text-secondary text-decoration-none">
+                Post Another Requirement &rsaquo;
+              </button>
+            </div>
+          </div>
+
+          <!-- RFQ Form -->
+          <form id="pb-rfq-form" action="{{ rfq_action }}" method="post" enctype="multipart/form-data" class="pb-rfq-form" novalidate>
+            <div id="pb-rfq-global-alert" class="alert alert-danger py-2 px-3 small mb-3 d-none" role="alert"></div>
+
+            <div class="mb-3">
+              <label class="pb-rfq-label" for="rfq-product">Product / Raw Material Name *</label>
+              <div class="input-group mb-1">
+                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" id="rfq-product" name="product_name" class="form-control border-start-0" placeholder="e.g. Solar Panels, Submersible Pumps, FRP Vessels..." required/>
+              </div>
+              <div id="rfq-error-product_name" class="text-danger small mt-1 d-none"></div>
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                <span class="text-muted" style="font-size: 0.72rem;">Popular:</span>
+                <button type="button" class="badge bg-light text-dark border text-decoration-none py-1 px-2" style="font-weight: 500; font-size: 0.72rem; cursor: pointer;" onclick="document.getElementById('rfq-product').value='Solar Panels';">Solar Panels</button>
+                <button type="button" class="badge bg-light text-dark border text-decoration-none py-1 px-2" style="font-weight: 500; font-size: 0.72rem; cursor: pointer;" onclick="document.getElementById('rfq-product').value='Submersible Pump';">Pumps</button>
+                <button type="button" class="badge bg-light text-dark border text-decoration-none py-1 px-2" style="font-weight: 500; font-size: 0.72rem; cursor: pointer;" onclick="document.getElementById('rfq-product').value='Cartons';">Cartons</button>
+                <button type="button" class="badge bg-light text-dark border text-decoration-none py-1 px-2" style="font-weight: 500; font-size: 0.72rem; cursor: pointer;" onclick="document.getElementById('rfq-product').value='Pressure Vessels';">FRP Vessels</button>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-7">
+                <label class="pb-rfq-label" for="rfq-qty">Estimated Quantity *</label>
+                <input type="number" id="rfq-qty" name="quantity" class="form-control" placeholder="e.g. 500" min="1" step="any" value="100" required/>
+                <div id="rfq-error-quantity" class="text-danger small mt-1 d-none"></div>
+              </div>
+              <div class="col-5">
+                <label class="pb-rfq-label" for="rfq-unit">Unit Type *</label>
+                <select id="rfq-unit" name="unit_type" class="form-select">
+                  <option value="pcs">Pieces</option>
+                  <option value="boxes">Boxes</option>
+                  <option value="meters">Meters</option>
+                  <option value="kg">Kg / Tons</option>
+                  <option value="consignments">Consignments</option>
+                  <option value="sets">Sets</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="pb-rfq-label" for="rfq-city">Destination City / Pincode</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-location-dot text-muted"></i></span>
+                <input type="text" id="rfq-city" name="destination_city" class="form-control border-start-0" placeholder="e.g. Mumbai, 400001"/>
+              </div>
+              <div id="rfq-error-pincode" class="text-danger small mt-1 d-none"></div>
+            </div>
+
+            {% if is_logged %}
+              <div class="p-2 mb-3 bg-light rounded border d-flex align-items-center justify-content-between" style="font-size: 0.78rem;">
+                <span class="text-muted"><i class="fa-regular fa-user text-primary me-1"></i> Sourcing as: <strong>{{ customer_name }}</strong></span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Verified Account</span>
+              </div>
+            {% else %}
+              <div class="row g-2 mb-3">
+                <div class="col-12">
+                  <label class="pb-rfq-label" for="rfq-contact-name">Your Full Name *</label>
+                  <input type="text" id="rfq-contact-name" name="customer_name" class="form-control" placeholder="e.g. Rajesh Sharma" required/>
+                  <div id="rfq-error-customer_name" class="text-danger small mt-1 d-none"></div>
+                </div>
+                <div class="col-6">
+                  <label class="pb-rfq-label" for="rfq-contact-phone">Mobile Number *</label>
+                  <input type="tel" id="rfq-contact-phone" name="customer_telephone" class="form-control" placeholder="10-digit mobile" maxlength="10" required/>
+                  <div id="rfq-error-customer_telephone" class="text-danger small mt-1 d-none"></div>
+                </div>
+                <div class="col-6">
+                  <label class="pb-rfq-label" for="rfq-contact-email">Business Email *</label>
+                  <input type="email" id="rfq-contact-email" name="customer_email" class="form-control" placeholder="name@company.com" required/>
+                  <div id="rfq-error-customer_email" class="text-danger small mt-1 d-none"></div>
+                </div>
+              </div>
+            {% endif %}
+
+            <!-- Attachment Control -->
+            <div class="mb-3">
+              <label class="pb-rfq-label d-flex justify-content-between align-items-center" for="rfq-attachment">
+                <span><i class="fa-solid fa-paperclip text-primary me-1"></i> Attach Specs / CAD / BoQ <small class="text-muted fw-normal">(Optional)</small></span>
+                <small class="text-muted" style="font-size: 0.7rem;">Max 10 MB</small>
+              </label>
+              <input type="file" id="rfq-attachment" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx"/>
+              <div id="rfq-file-preview" class="d-none align-items-center justify-content-between bg-light p-2 rounded border mt-1" style="font-size: 0.78rem;">
+                <span class="text-truncate text-primary fw-semibold"><i class="fa-solid fa-file me-1"></i> <span id="rfq-file-name"></span></span>
+                <button type="button" id="rfq-file-remove" class="btn btn-sm btn-link text-danger p-0 text-decoration-none ms-2">&times; Remove</button>
+              </div>
+              <div id="rfq-error-attachment" class="text-danger small mt-1 d-none"></div>
+            </div>
+
+            <button type="submit" id="pb-rfq-submit-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 pb-rfq-submit" style="background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important;">
+              <i class="fa-solid fa-paper-plane me-2"></i> Get Wholesale Quotes Now
+            </button>
+            <div class="text-center mt-2">
+              <span class="text-muted" style="font-size: 0.78rem;">
+                <i class="fa-solid fa-lock text-success me-1"></i> Direct factory connections &bull; 100% Tax Compliant
               </span>
-            {% endif %}
-          </div>
-
-          <div class="pb-flex pb-gap-md pb-items-center pb-mb-lg" style="background: var(--pb-surface-container-low); border: 1px solid var(--pb-outline-variant); border-radius: var(--pb-radius-md); padding: var(--pb-md);">
-            <img src="{{ featured.thumb }}" alt="{{ featured.title|escape }}" width="80" height="80" style="width: 80px; height: 80px; border-radius: var(--pb-radius); object-fit: cover;"/>
-            <div class="pb-grow">
-              <h2 class="pb-headline-sm pb-mb-xs"><a class="pb-link" href="{{ featured.href }}">{{ featured.title|escape }}</a></h2>
-              <div class="pb-flex pb-justify-between pb-label-md pb-mb-xs pb-tnum">
-                <span class="pb-muted">{{ text_target }}: {{ featured.moq_target }} {{ featured.unit_label|escape }}</span>
-                <span class="pb-primary-text">{{ text_filled|format(featured.reserved_qty, featured.moq_target) }}</span>
-              </div>
-              <div class="pb-progress pb-progress--sm pb-progress--pulse" role="progressbar" aria-label="{{ featured.title|escape }}" aria-valuenow="{{ featured.fill }}" aria-valuemin="0" aria-valuemax="100">
-                <div class="pb-progress__bar{% if featured.progress_modifier %} pb-progress__bar--{{ featured.progress_modifier }}{% endif %}" style="width: {{ featured.fill }}%;"></div>
-              </div>
             </div>
-          </div>
-
-          <div class="pb-grid pb-grid-2">
-            <div class="pb-figure">
-              <span class="pb-figure__label">{{ text_your_price }}</span>
-              <span class="pb-figure__value pb-tertiary-text pb-tnum">{{ featured.unit_price_text }}</span>
-            </div>
-            {% if featured.has_retail_saving %}
-              <div class="pb-figure" style="background: var(--pb-surface-container-high);">
-                <span class="pb-figure__label">{{ text_retail_price }}</span>
-                <span class="pb-figure__value pb-muted pb-strike pb-tnum">{{ featured.retail_price_text }}</span>
-              </div>
-            {% endif %}
-          </div>
-
-          <p class="pb-pool-hint">{{ featured.hint|escape }}</p>
-        {% else %}
-          <div class="pb-empty">
-            <div class="pb-empty__icon"><i class="fa-solid fa-users-rectangle" aria-hidden="true"></i></div>
-            <p class="pb-headline-sm pb-mb-sm">{{ text_no_pool }}</p>
-            <p class="pb-body-md pb-mb-0">{{ text_no_pool_body }}</p>
-          </div>
-        {% endif %}
+          </form>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-{# Trust strip #}
-<section class="pb-strip pb-reveal">
-  <ul class="pb-container pb-strip__list">
-    <li class="pb-strip__item"><i class="fa-solid fa-users" aria-hidden="true"></i> {{ text_trust_buyers }}</li>
-    <li class="pb-strip__item"><i class="fa-solid fa-truck" aria-hidden="true"></i> {{ text_trust_shipping }}</li>
-    <li class="pb-strip__item"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ text_trust_secure }}</li>
-    <li class="pb-strip__item"><i class="fa-solid fa-headset" aria-hidden="true"></i> {{ text_trust_support }}</li>
-  </ul>
+{# 2. Live Procurement Momentum - Auto-Rotating Trending Products Carousel #}
+{% if trending_pools and trending_pools|length > 0 %}
+<section class="pb-container pb-mb-2xl pb-reveal">
+  <div class="pb-trending-pool{% if trending_pools|length > 1 %} pb-trending-pool--carousel{% endif %}"
+       id="pb-trending-pool-carousel"
+       role="region"
+       aria-roledescription="carousel"
+       aria-label="Trending Group Pools"
+       aria-live="polite">
+
+    <!-- Slide Deck (Stacked in a single CSS grid cell for absolute zero layout shift) -->
+    <div class="pb-trending-pool__deck">
+      {% for pool_item in trending_pools %}
+        <div class="pb-trending-pool__slide{% if loop.first %} pb-trending-pool__slide--active{% endif %}"
+             role="group"
+             aria-roledescription="slide"
+             aria-label="{{ loop.index }} of {{ trending_pools|length }}: {{ pool_item.title|escape }}"
+             data-slide-index="{{ loop.index0 }}"
+             data-fill="{{ pool_item.fill }}"
+             {% if not loop.first %}aria-hidden="true"{% endif %}>
+          <div class="pb-featured-pool-banner">
+            <div class="row align-items-center g-4">
+              <!-- Left: Image box -->
+              <div class="col-lg-3 col-md-4 text-center">
+                <a href="{{ pool_item.href }}" tabindex="{% if loop.first %}0{% else %}-1{% endif %}">
+                  <img src="{{ pool_item.thumb }}"
+                       alt="{{ pool_item.title|escape }}"
+                       width="160"
+                       height="160"
+                       class="pb-featured-pool-img img-fluid"
+                       {% if loop.first %}loading="eager"{% else %}loading="lazy"{% endif %}/>
+                </a>
+              </div>
+
+              <!-- Center: Badges, Title, Progress -->
+              <div class="col-lg-6 col-md-8">
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                  <span class="badge" style="background: #0F294D; color: #FFFFFF; font-weight: 700; padding: 6px 12px; border-radius: 6px;">
+                    <i class="fa-solid fa-fire text-warning me-1"></i> LIVE GROUP POOL
+                  </span>
+                  {% if pool_item.is_urgent %}
+                    <span class="badge bg-warning text-dark"><i class="fa-regular fa-clock me-1"></i> Closing Soon</span>
+                  {% endif %}
+                  <span class="text-muted small"><i class="fa-solid fa-tag me-1"></i> Save up to 40% vs Retail</span>
+                </div>
+
+                <h3 class="pb-featured-pool-title mb-2">
+                  <a href="{{ pool_item.href }}" class="text-dark text-decoration-none pb-trending-pool__title-link" tabindex="{% if loop.first %}0{% else %}-1{% endif %}">
+                    {{ pool_item.title|escape }}
+                  </a>
+                </h3>
+
+                <p class="text-muted small mb-3 pb-trending-pool__hint">{{ pool_item.hint|escape }}</p>
+
+                <div class="pb-progress-wrap mb-2">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Pool Target: {{ pool_item.moq_target }} {{ pool_item.unit_label|escape }}</span>
+                    <span class="fw-bold" style="color: #2563EB;">{{ text_filled|format(pool_item.reserved_qty, pool_item.moq_target) }} ({{ pool_item.fill }}%)</span>
+                  </div>
+                  <div class="progress" style="height: 10px; border-radius: 6px; background-color: #E2E8F0;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated pb-trending-pool__progress-bar"
+                         role="progressbar"
+                         style="width: {{ pool_item.fill }}%; background: linear-gradient(90deg, #06B6D4 0%, #2563EB 100%);"
+                         aria-valuenow="{{ pool_item.fill }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Price & Join Button -->
+              <div class="col-lg-3 text-lg-end text-start">
+                <div class="pb-price-callout mb-3">
+                  <div class="text-muted small text-uppercase font-weight-bold">Pool Wholesale Price</div>
+                  <div class="display-6 fw-bold pb-trending-pool__price" style="color: #0F294D;">{{ pool_item.unit_price_text }}</div>
+                  {% if pool_item.has_retail_saving %}
+                    <div class="text-muted small text-decoration-line-through">Retail: {{ pool_item.retail_price_text }}</div>
+                  {% endif %}
+                </div>
+                <a href="{{ pool_item.href }}" class="pb-btn pb-btn--pill-filled w-100 text-center" tabindex="{% if loop.first %}0{% else %}-1{% endif %}">
+                  Join This Pool &rsaquo;
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Navigation Controls (Rendered ONLY if trending_pools|length > 1) -->
+    {% if trending_pools|length > 1 %}
+      <button type="button" class="pb-trending-pool__arrow pb-trending-pool__arrow--prev" aria-label="Previous trending pool">
+        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="pb-trending-pool__arrow pb-trending-pool__arrow--next" aria-label="Next trending pool">
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </button>
+
+      <div class="pb-trending-pool__dots" role="tablist" aria-label="Choose trending pool slide">
+        {% for pool_item in trending_pools %}
+          <button type="button"
+                  class="pb-trending-pool__dot{% if loop.first %} pb-trending-pool__dot--active{% endif %}"
+                  role="tab"
+                  aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+                  aria-label="Slide {{ loop.index }}: {{ pool_item.title|escape }}"
+                  data-dot-index="{{ loop.index0 }}"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# 3. Trust Guarantee Banner #}
+<section class="pb-container pb-reveal pb-mb-2xl">
+  <div class="rabreez-trust-card">
+    <div class="rabreez-trust-item">
+      <div class="rabreez-trust-icon"><i class="fa-solid fa-certificate"></i></div>
+      <div class="rabreez-trust-text">
+        <span class="rabreez-trust-title">GST Verified Network</span>
+        <span class="rabreez-trust-sub">100% Tax Compliant Indian Manufacturers</span>
+      </div>
+    </div>
+    <div class="rabreez-trust-item">
+      <div class="rabreez-trust-icon"><i class="fa-solid fa-truck-fast"></i></div>
+      <div class="rabreez-trust-text">
+        <span class="rabreez-trust-title">Pan-India Freight Logistics</span>
+        <span class="rabreez-trust-sub">Doorstep delivery for bulk consignments</span>
+      </div>
+    </div>
+    <div class="rabreez-trust-item">
+      <div class="rabreez-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="rabreez-trust-text">
+        <span class="rabreez-trust-title">Escrow Safe Payments</span>
+        <span class="rabreez-trust-sub">Funds protected until quality verification</span>
+      </div>
+    </div>
+    <div class="rabreez-trust-item">
+      <div class="rabreez-trust-icon"><i class="fa-solid fa-headset"></i></div>
+      <div class="rabreez-trust-text">
+        <span class="rabreez-trust-title">Key Account Manager</span>
+        <span class="rabreez-trust-sub">Personal bulk procurement support</span>
+      </div>
+    </div>
+  </div>
 </section>
 
-{# How it works #}
+{# 4. 14 Core B2B Wholesale Product Categories #}
+{% if categories %}
+<section class="pb-container pb-section pb-reveal pb-section--categories">
+  <div class="pb-section-header">
+    <div class="pb-section-header__title-group">
+      <span class="pb-badge pb-badge--soft pb-mb-xs">
+        <i class="fa-solid fa-layer-group text-primary me-1" aria-hidden="true"></i> PRODUCT CATEGORIES
+      </span>
+      <h2 class="pb-section-title">
+        Explore Products by Category
+      </h2>
+      <p class="pb-section-subtitle">Source products directly from manufacturers, wholesalers and suppliers.</p>
+    </div>
+    <a href="{{ categories_all }}" class="pb-btn pb-btn--pill-outline pb-section-header__action">
+      View All Categories <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <div class="pb-grid pb-grid--6cols pb-category-grid">
+    {% for category in categories %}
+      <div class="pb-card pb-cat-card">
+        <a href="{{ category.href }}" class="pb-card__image-box" aria-label="{{ category.name|escape }}">
+          <img src="{{ category.image }}" alt="{{ category.name|escape }}" width="150" height="150" class="pb-card__image" loading="lazy" onerror="this.onerror=null;this.src='image/placeholder.png';"/>
+        </a>
+        <div class="pb-card__body">
+          <h3 class="pb-card__title">
+            <a href="{{ category.href }}" title="{{ category.name|escape }}">{{ category.name }}</a>
+          </h3>
+          <div class="pb-card__count-wrap">
+            {% if category.product_total > 0 %}
+              <span class="pb-card__count-pill">{{ category.product_total }} Products</span>
+            {% else %}
+              <span class="pb-card__count-pill" style="background: #F1F5F9; color: #475569;">Wholesale Direct</span>
+            {% endif %}
+          </div>
+          <div class="pb-card__subs">
+            {% if category.subcategories %}
+              {% for sub in category.subcategories|slice(0, 3) %}
+                <a href="{{ sub.href }}" class="pb-card__sub-item" title="{{ sub.name|escape }}">{{ sub.name }}</a>
+              {% endfor %}
+            {% endif %}
+          </div>
+          <a href="{{ category.href }}" class="pb-card__btn">
+            Explore Category
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# 5. 8 Trending Factory Wholesale Products #}
+{% if trending_products %}
+<section class="pb-section pb-reveal pb-section--trending" style="background: #F8FAFC; border-block: 1px solid #E2E8F0;">
+  <div class="pb-container">
+    <div class="pb-section-header">
+      <div class="pb-section-header__title-group">
+        <span class="pb-badge pb-badge--soft pb-mb-xs">
+          <i class="fa-solid fa-bolt text-primary me-1" aria-hidden="true"></i> FACTORY DIRECT DEALS
+        </span>
+        <h2 class="pb-section-title">
+          Trending Wholesale Products &amp; Bulk Deals
+        </h2>
+        <p class="pb-section-subtitle">High-volume orders at verified tier-1 manufacturer rates</p>
+      </div>
+      <a href="{{ marketplace }}" class="pb-btn pb-btn--pill-outline pb-section-header__action">
+        Explore All Wholesale Deals <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="pb-grid pb-grid--6cols pb-trending-grid">
+      {% for product in trending_products %}
+        <div class="pb-card pb-product-card">
+          <a href="{{ product.href }}" class="pb-card__image-box" aria-label="{{ product.name|escape }}">
+            <img src="{{ product.thumb }}" alt="{{ product.name|escape }}" width="150" height="150" class="pb-card__image" loading="lazy" onerror="this.onerror=null;this.src='image/placeholder.png';"/>
+          </a>
+          <div class="pb-card__body">
+            <h3 class="pb-card__title">
+              <a href="{{ product.href }}" title="{{ product.name|escape }}">{{ product.name|escape }}</a>
+            </h3>
+
+            <div class="pb-card__supplier">
+              {% if product.pool and product.pool.seller_name %}
+                <i class="fa-solid fa-industry me-1 text-primary"></i> {{ product.pool.seller_name|escape }}
+              {% else %}
+                <i class="fa-solid fa-industry me-1 text-primary"></i> DIRECT FACTORY OEM
+              {% endif %}
+            </div>
+
+            <div class="pb-card__price-row">
+              {% if product.pool %}
+                <div class="pb-card__price" style="color: #1E40AF;">{{ product.pool.unit_price_text }}</div>
+                {% if product.pool.has_retail_saving %}
+                  <span class="text-muted text-decoration-line-through small ms-1" style="font-size: 11px;">{{ product.pool.retail_price_text }}</span>
+                {% endif %}
+                <div class="pb-card__moq">MOQ: {{ product.pool.moq_target }} {{ product.pool.unit_label|escape }}</div>
+              {% else %}
+                <div class="pb-card__price">{{ product.price }}</div>
+                {% if product.minimum > 1 %}
+                  <div class="pb-card__moq">MOQ: {{ product.minimum }} Units</div>
+                {% endif %}
+              {% endif %}
+            </div>
+            <div class="text-muted mb-2" style="font-size: 0.70rem;">Excl. {{ product.gst_rate }}% GST &bull; Collective Pool Savings</div>
+
+            {# Reserved Pool Status Area (Uniform min-height on all cards) #}
+            <div class="pb-card-pool-status mb-3" style="min-height: 48px;">
+              {% if product.pool and product.pool.is_open %}
+                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.72rem;">
+                  <span class="text-primary fw-bold"><i class="fa-solid fa-users me-1"></i> {{ product.pool.reserved_qty }}/{{ product.pool.moq_target }} filled</span>
+                  <span class="text-muted"><i class="fa-regular fa-clock me-1"></i> {{ product.pool.time_left }}</span>
+                </div>
+                <div class="progress" style="height: 5px; border-radius: 9999px; background: #E2E8F0;">
+                  <div class="progress-bar bg-primary{% if product.pool.is_urgent %} bg-warning text-dark{% endif %}" role="progressbar" style="width: {{ product.pool.fill }}%;" aria-valuenow="{{ product.pool.fill }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1" style="font-size: 0.68rem;">
+                  <span class="text-muted text-truncate">{{ product.pool.hint|escape }}</span>
+                  <span class="text-primary fw-semibold">{{ product.pool.fill }}%</span>
+                </div>
+              {% elseif product.pool and not product.pool.is_open %}
+                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.72rem;">
+                  <span class="text-secondary fw-semibold"><i class="fa-solid fa-lock me-1"></i> Pool Closed</span>
+                  <span class="badge bg-light text-muted border" style="font-size: 9px;">Archived</span>
+                </div>
+                <div class="progress" style="height: 5px; border-radius: 9999px; background: #E2E8F0;">
+                  <div class="progress-bar bg-secondary" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="text-muted text-truncate mt-1" style="font-size: 0.68rem;">Target reached or expired</div>
+              {% else %}
+                <div class="d-flex flex-column justify-content-center p-2 rounded" style="background: #F8FAFC; border: 1px dashed #E2E8F0; min-height: 48px;">
+                  <div class="d-flex align-items-center justify-content-between" style="font-size: 0.72rem;">
+                    <span class="text-dark fw-semibold"><i class="fa-solid fa-industry text-primary me-1"></i> Factory Direct</span>
+                    <span class="text-muted">Instant PO</span>
+                  </div>
+                  <div class="text-muted text-truncate mt-1" style="font-size: 0.68rem;">Standard consignment supply</div>
+                </div>
+              {% endif %}
+            </div>
+
+            {# Pinned Bottom Actions Area #}
+            <div class="pb-card-actions mt-auto">
+              {% if product.pool and product.pool.is_open %}
+                <a href="{{ product.pool.join }}" class="pb-card__btn" style="background: #2563EB;">
+                  <i class="fa-solid fa-users me-1"></i> Join Pool
+                </a>
+                <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.78rem;">
+                  <a href="{{ contact }}" class="text-muted text-decoration-none">
+                    <i class="fa-regular fa-comment-dots me-1"></i> Ask Supplier
+                  </a>
+                  <a href="{{ product.href }}" class="text-primary text-decoration-none fw-semibold">
+                    Details <i class="fa-solid fa-chevron-right ms-1" style="font-size: 9px;"></i>
+                  </a>
+                </div>
+              {% elseif product.pool and not product.pool.is_open %}
+                <button type="button" class="pb-card__btn" disabled style="background: #94A3B8; cursor: not-allowed;">
+                  <i class="fa-solid fa-lock me-1"></i> Pool Closed
+                </button>
+                <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.78rem;">
+                  <a href="{{ contact }}" class="text-muted text-decoration-none">
+                    <i class="fa-regular fa-comment-dots me-1"></i> Ask Supplier
+                  </a>
+                  <a href="{{ product.href }}" class="text-primary text-decoration-none fw-semibold">
+                    Details <i class="fa-solid fa-chevron-right ms-1" style="font-size: 9px;"></i>
+                  </a>
+                </div>
+              {% else %}
+                <a href="{{ product.href }}" class="pb-card__btn" style="background: #0F294D;">
+                  <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Details
+                </a>
+                <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.78rem;">
+                  <a href="{{ contact }}" class="text-muted text-decoration-none">
+                    <i class="fa-regular fa-comment-dots me-1"></i> Ask Supplier
+                  </a>
+                  <a href="{{ product.href }}" class="text-primary text-decoration-none fw-semibold">
+                    Quick PO <i class="fa-solid fa-bolt ms-1" style="font-size: 9px;"></i>
+                  </a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 6. How Collaborative B2B Procurement Works #}
 <section id="how-it-works" class="pb-container pb-section pb-reveal">
   <div class="pb-text-center pb-mb-2xl">
-    <h2 class="pb-display-lg pb-mb-md">{{ text_how_title }}</h2>
+    <span class="pb-badge pb-badge--soft pb-mb-xs">
+      <i class="fa-solid fa-handshake text-primary me-1"></i> COLLABORATIVE SOURCING
+    </span>
+    <h2 class="pb-display-lg pb-mb-xs" style="font-family: var(--font-heading); font-size: 2.2rem; font-weight: 800;">{{ text_how_title }}</h2>
+    <div class="rabreez-heading-flourish"><span>&#10022;</span></div>
     <p class="pb-body-lg pb-muted" style="max-width: 44rem; margin-inline: auto;">{{ text_how_body }}</p>
   </div>
 
   <div class="pb-grid pb-grid-4">
     {% for step in steps %}
-      <div>
+      <div class="rabreez-step-card">
         <div class="pb-step__icon pb-step__icon--{{ loop.index }}"><i class="{{ step.icon }}" aria-hidden="true"></i></div>
-        <h3 class="pb-headline-sm pb-mb-sm">{{ step.title }}</h3>
+        <h3 class="pb-headline-sm pb-mb-sm" style="font-family: var(--font-heading);">{{ step.title }}</h3>
         <p class="pb-body-md pb-muted pb-mb-0">{{ step.body }}</p>
       </div>
     {% endfor %}
   </div>
 </section>
 
-{# Featured categories, only shown when there are live pools to categorise #}
-{% if categories %}
-  <section class="pb-section pb-reveal" style="background: var(--pb-surface-container-low); border-block: 1px solid var(--pb-outline-variant);">
-    <div class="pb-container">
-      <div class="pb-flex pb-justify-between pb-items-end pb-wrap pb-gap-md pb-mb-xl">
-        <div>
-          <h2 class="pb-display-lg pb-mb-xs">{{ text_categories_title }}</h2>
-          <p class="pb-body-lg pb-muted pb-mb-0">{{ text_categories_body }}</p>
-        </div>
-        <a class="pb-link" href="{{ categories_all }}">{{ text_view_all }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
-      </div>
-
-      <div class="pb-grid pb-grid-3">
-        {% for category in categories %}
-          <a class="pb-tile" href="{{ category.href }}">
-            <span class="pb-tile__image" style="background-image: url('{{ category.image }}');"></span>
-            <span class="pb-tile__body">
-              <span class="pb-badge pb-badge--primary">{{ text_active_pools|format(category.pool_total) }}</span>
-              <span class="pb-tile__title">{{ category.name }}</span>
-            </span>
-          </a>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-{% endif %}
-
-{# Closing CTA #}
+{# 7. Closing Supplier / Buyer Portal CTA #}
 <section class="pb-container pb-section pb-reveal">
-  <div class="pb-cta">
-    <h2 class="pb-display-lg pb-mb-md">{{ text_cta_title }}</h2>
-    <p class="pb-body-lg pb-cta__lead pb-mb-xl" style="max-width: 44rem; margin-inline: auto;">{{ text_cta_body }}</p>
+  <div class="pb-cta rabreez-cta-banner">
+    <h2 class="pb-display-lg pb-mb-md" style="font-family: var(--font-heading); color: #FFFFFF; font-size: clamp(28px, 3.5vw, 42px); font-weight: 800;">
+      Grow Your Wholesale Business with PoolBuy
+    </h2>
+    <div class="rabreez-heading-flourish rabreez-heading-flourish--light"><span>&#10022;</span></div>
+    <p class="pb-body-lg pb-cta__lead pb-mb-xl" style="max-width: 44rem; margin-inline: auto; color: rgba(255, 255, 255, 0.9);">
+      Whether you are an established Indian manufacturer seeking high-volume bulk contracts or a business seeking tier-1 factory pricing, PoolBuy provides the secure infrastructure you need.
+    </p>
     <div class="pb-flex pb-wrap pb-justify-center pb-gap-md">
-      <a class="pb-btn pb-btn--on-primary pb-btn--lg" href="{{ register }}">{{ button_get_started }}</a>
-      <a class="pb-btn pb-btn--lg" href="{{ contact }}" style="background: var(--pb-primary-container); color: #fff; border-color: rgba(180,197,255,0.3);">{{ button_talk_to_us }}</a>
+      <a class="pb-btn pb-btn--pill-gold pb-btn--lg" href="{{ register }}">Create Free Buyer Account</a>
+      <a class="pb-btn pb-btn--pill-outline-light pb-btn--lg" href="{{ contact }}">Register as Manufacturer</a>
     </div>
   </div>
 </section>
+
+<script type="text/javascript"><!--
+(function() {
+    var carousel = document.getElementById('pb-trending-pool-carousel');
+    if (!carousel) return;
+
+    var slides = carousel.querySelectorAll('.pb-trending-pool__slide');
+    if (!slides || slides.length <= 1) return;
+
+    var dots = carousel.querySelectorAll('.pb-trending-pool__dot');
+    var btnPrev = carousel.querySelector('.pb-trending-pool__arrow--prev');
+    var btnNext = carousel.querySelector('.pb-trending-pool__arrow--next');
+
+    var AUTO_INTERVAL = 5000;
+    var currentIndex = 0;
+    var timer = null;
+    var isPaused = false;
+    var touchStartX = 0;
+    var touchEndX = 0;
+
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function animateProgressBar(slide) {
+        if (!slide) return;
+        var bar = slide.querySelector('.pb-trending-pool__progress-bar');
+        if (!bar) return;
+        var fill = slide.getAttribute('data-fill') || '0';
+        if (prefersReducedMotion) {
+            bar.style.width = fill + '%';
+            return;
+        }
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        void bar.offsetWidth; // force reflow
+        bar.style.transition = 'width 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+        bar.style.width = fill + '%';
+    }
+
+    function goToSlide(newIndex) {
+        if (newIndex === currentIndex) return;
+
+        // Wrap index infinitely
+        if (newIndex >= slides.length) {
+            newIndex = 0;
+        } else if (newIndex < 0) {
+            newIndex = slides.length - 1;
+        }
+
+        // Deactivate old slide
+        var oldSlide = slides[currentIndex];
+        if (oldSlide) {
+            oldSlide.classList.remove('pb-trending-pool__slide--active');
+            oldSlide.setAttribute('aria-hidden', 'true');
+            var oldFocusables = oldSlide.querySelectorAll('a, button');
+            oldFocusables.forEach(function(el) { el.setAttribute('tabindex', '-1'); });
+        }
+        if (dots[currentIndex]) {
+            dots[currentIndex].classList.remove('pb-trending-pool__dot--active');
+            dots[currentIndex].setAttribute('aria-selected', 'false');
+        }
+
+        // Activate new slide
+        currentIndex = newIndex;
+        var activeSlide = slides[currentIndex];
+        if (activeSlide) {
+            activeSlide.classList.add('pb-trending-pool__slide--active');
+            activeSlide.setAttribute('aria-hidden', 'false');
+            var newFocusables = activeSlide.querySelectorAll('a, button');
+            newFocusables.forEach(function(el) { el.setAttribute('tabindex', '0'); });
+            animateProgressBar(activeSlide);
+        }
+        if (dots[currentIndex]) {
+            dots[currentIndex].classList.add('pb-trending-pool__dot--active');
+            dots[currentIndex].setAttribute('aria-selected', 'true');
+        }
+    }
+
+    function startTimer() {
+        if (prefersReducedMotion || timer !== null) return;
+        timer = setInterval(function() {
+            if (!isPaused) {
+                goToSlide(currentIndex + 1);
+            }
+        }, AUTO_INTERVAL);
+    }
+
+    function stopTimer() {
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    function resetTimer() {
+        stopTimer();
+        startTimer();
+    }
+
+    // Controls
+    if (btnPrev) {
+        btnPrev.addEventListener('click', function() {
+            goToSlide(currentIndex - 1);
+            resetTimer();
+        });
+    }
+
+    if (btnNext) {
+        btnNext.addEventListener('click', function() {
+            goToSlide(currentIndex + 1);
+            resetTimer();
+        });
+    }
+
+    dots.forEach(function(dot) {
+        dot.addEventListener('click', function() {
+            var idx = parseInt(this.getAttribute('data-dot-index'), 10);
+            if (!isNaN(idx)) {
+                goToSlide(idx);
+                resetTimer();
+            }
+        });
+    });
+
+    // Pause on hover
+    carousel.addEventListener('mouseenter', function() {
+        isPaused = true;
+    });
+    carousel.addEventListener('mouseleave', function() {
+        isPaused = false;
+        resetTimer();
+    });
+
+    // Pause on keyboard focus
+    carousel.addEventListener('focusin', function() {
+        isPaused = true;
+    });
+    carousel.addEventListener('focusout', function(e) {
+        if (!carousel.contains(e.relatedTarget)) {
+            isPaused = false;
+            resetTimer();
+        }
+    });
+
+    // Pause when tab is hidden, resume when tab is active
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            isPaused = true;
+            stopTimer();
+        } else {
+            isPaused = false;
+            resetTimer();
+        }
+    });
+
+    // Touch swipe gestures
+    carousel.addEventListener('touchstart', function(e) {
+        if (e.touches && e.touches.length > 0) {
+            touchStartX = e.touches[0].clientX;
+        }
+    }, { passive: true });
+
+    carousel.addEventListener('touchend', function(e) {
+        if (e.changedTouches && e.changedTouches.length > 0) {
+            touchEndX = e.changedTouches[0].clientX;
+            var diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 40) {
+                if (diff > 0) {
+                    goToSlide(currentIndex + 1);
+                } else {
+                    goToSlide(currentIndex - 1);
+                }
+                resetTimer();
+            }
+        }
+    }, { passive: true });
+
+    // Initial setup
+    startTimer();
+
+    // RFQ Form Submission & Validation Logic
+    var rfqForm = document.getElementById('pb-rfq-form');
+    var rfqSubmitBtn = document.getElementById('pb-rfq-submit-btn');
+    var rfqFileInput = document.getElementById('rfq-attachment');
+    var rfqFilePreview = document.getElementById('rfq-file-preview');
+    var rfqFileName = document.getElementById('rfq-file-name');
+    var rfqFileRemove = document.getElementById('rfq-file-remove');
+    var rfqSuccessView = document.getElementById('pb-rfq-success-view');
+    var rfqResetBtn = document.getElementById('pb-rfq-reset-btn');
+
+    if (rfqFileInput && rfqFilePreview && rfqFileName && rfqFileRemove) {
+        rfqFileInput.addEventListener('change', function() {
+            if (this.files && this.files.length > 0) {
+                var file = this.files[0];
+                if (file.size > 10 * 1024 * 1024) {
+                    showFieldError('attachment', 'File size exceeds maximum 10 MB limit.');
+                    this.value = '';
+                    rfqFilePreview.classList.add('d-none');
+                    return;
+                }
+                clearFieldError('attachment');
+                rfqFileName.textContent = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+                rfqFilePreview.classList.remove('d-none');
+                rfqFilePreview.classList.add('d-flex');
+            } else {
+                rfqFilePreview.classList.add('d-none');
+                rfqFilePreview.classList.remove('d-flex');
+            }
+        });
+
+        rfqFileRemove.addEventListener('click', function() {
+            rfqFileInput.value = '';
+            rfqFilePreview.classList.add('d-none');
+            rfqFilePreview.classList.remove('d-flex');
+            clearFieldError('attachment');
+        });
+    }
+
+    function showFieldError(field, msg) {
+        var el = document.getElementById('rfq-error-' + field);
+        if (el) {
+            el.textContent = msg;
+            el.classList.remove('d-none');
+        }
+        var input = rfqForm.querySelector('[name="' + field + '"]');
+        if (input) input.classList.add('is-invalid');
+    }
+
+    function clearFieldError(field) {
+        var el = document.getElementById('rfq-error-' + field);
+        if (el) {
+            el.textContent = '';
+            el.classList.add('d-none');
+        }
+        var input = rfqForm.querySelector('[name="' + field + '"]');
+        if (input) input.classList.remove('is-invalid');
+    }
+
+    function clearAllErrors() {
+        var errs = rfqForm.querySelectorAll('[id^="rfq-error-"]');
+        errs.forEach(function(el) {
+            el.textContent = '';
+            el.classList.add('d-none');
+        });
+        var inputs = rfqForm.querySelectorAll('.is-invalid');
+        inputs.forEach(function(inp) {
+            inp.classList.remove('is-invalid');
+        });
+        var alertBox = document.getElementById('pb-rfq-global-alert');
+        if (alertBox) {
+            alertBox.textContent = '';
+            alertBox.classList.add('d-none');
+        }
+    }
+
+    if (rfqForm) {
+        rfqForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            clearAllErrors();
+
+            if (rfqSubmitBtn.dataset.submitting === '1') {
+                return false;
+            }
+
+            var isValid = true;
+            var firstInvalid = null;
+
+            // Product name check
+            var prodInput = document.getElementById('rfq-product');
+            if (!prodInput || !prodInput.value.trim() || prodInput.value.trim().length < 2) {
+                showFieldError('product_name', 'Please enter a product or material name (min 2 characters).');
+                isValid = false;
+                if (!firstInvalid) firstInvalid = prodInput;
+            }
+
+            // Quantity check
+            var qtyInput = document.getElementById('rfq-qty');
+            var qtyVal = qtyInput ? parseFloat(qtyInput.value) : 0;
+            if (!qtyInput || isNaN(qtyVal) || qtyVal <= 0) {
+                showFieldError('quantity', 'Please enter a valid quantity greater than zero.');
+                isValid = false;
+                if (!firstInvalid) firstInvalid = qtyInput;
+            }
+
+            // Guest contact check if inputs present
+            var nameInput = document.getElementById('rfq-contact-name');
+            if (nameInput && (!nameInput.value.trim() || nameInput.value.trim().length < 2)) {
+                showFieldError('customer_name', 'Please enter your full name.');
+                isValid = false;
+                if (!firstInvalid) firstInvalid = nameInput;
+            }
+
+            var phoneInput = document.getElementById('rfq-contact-phone');
+            if (phoneInput && !/^[6-9]\d{9}$/.test(phoneInput.value.trim())) {
+                showFieldError('customer_telephone', 'Please enter a valid 10-digit Indian mobile number.');
+                isValid = false;
+                if (!firstInvalid) firstInvalid = phoneInput;
+            }
+
+            var emailInput = document.getElementById('rfq-contact-email');
+            if (emailInput && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
+                showFieldError('customer_email', 'Please enter a valid business email address.');
+                isValid = false;
+                if (!firstInvalid) firstInvalid = emailInput;
+            }
+
+            if (!isValid) {
+                if (firstInvalid) firstInvalid.focus();
+                return false;
+            }
+
+            // Submit via AJAX
+            rfqSubmitBtn.dataset.submitting = '1';
+            rfqSubmitBtn.disabled = true;
+            var origBtnHtml = rfqSubmitBtn.innerHTML;
+            rfqSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i> Submitting Requirement...';
+
+            var formData = new FormData(rfqForm);
+
+            fetch(rfqForm.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error || data.errors) {
+                    rfqSubmitBtn.dataset.submitting = '0';
+                    rfqSubmitBtn.disabled = false;
+                    rfqSubmitBtn.innerHTML = origBtnHtml;
+
+                    if (data.errors) {
+                        var firstErrKey = null;
+                        Object.keys(data.errors).forEach(function(key) {
+                            showFieldError(key, data.errors[key]);
+                            if (!firstErrKey) firstErrKey = key;
+                        });
+                        var inp = rfqForm.querySelector('[name="' + firstErrKey + '"]');
+                        if (inp) inp.focus();
+                    } else if (data.error) {
+                        var alertBox = document.getElementById('pb-rfq-global-alert');
+                        if (alertBox) {
+                            alertBox.textContent = data.error;
+                            alertBox.classList.remove('d-none');
+                        }
+                    }
+                    return;
+                }
+
+                if (data.success) {
+                    rfqForm.classList.add('d-none');
+                    if (rfqSuccessView) {
+                        document.getElementById('pb-rfq-success-ref').textContent = data.reference;
+                        document.getElementById('pb-rfq-success-product').textContent = data.product_name;
+                        document.getElementById('pb-rfq-success-qty').textContent = data.quantity + ' ' + data.unit_type;
+                        var trackBtn = document.getElementById('pb-rfq-success-track-btn');
+                        if (trackBtn) trackBtn.href = data.tracking_url;
+                        rfqSuccessView.classList.remove('d-none');
+                    }
+                }
+            })
+            .catch(function(err) {
+                rfqSubmitBtn.dataset.submitting = '0';
+                rfqSubmitBtn.disabled = false;
+                rfqSubmitBtn.innerHTML = origBtnHtml;
+                var alertBox = document.getElementById('pb-rfq-global-alert');
+                if (alertBox) {
+                    alertBox.textContent = 'A network error occurred. Please try again.';
+                    alertBox.classList.remove('d-none');
+                }
+            });
+        });
+    }
+
+    if (rfqResetBtn && rfqForm && rfqSuccessView) {
+        rfqResetBtn.addEventListener('click', function() {
+            rfqForm.reset();
+            clearAllErrors();
+            if (rfqFileInput) rfqFileInput.value = '';
+            if (rfqFilePreview) {
+                rfqFilePreview.classList.add('d-none');
+                rfqFilePreview.classList.remove('d-flex');
+            }
+            if (rfqSubmitBtn) {
+                rfqSubmitBtn.dataset.submitting = '0';
+                rfqSubmitBtn.disabled = false;
+                rfqSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Get Wholesale Quotes Now';
+            }
+            rfqSuccessView.classList.add('d-none');
+            rfqForm.classList.remove('d-none');
+        });
+    }
+
+})();
+//--></script>

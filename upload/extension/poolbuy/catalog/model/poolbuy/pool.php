@@ -44,15 +44,19 @@ class Pool extends \Opencart\System\Engine\Model {
 	 * @return array<string, mixed>
 	 */
 	public function getPoolByProductId(int $product_id): array {
-		$sql = $this->baseSelect();
-		$sql .= " WHERE p.`product_id` = '" . (int)$product_id . "' AND p.`status` IN (" . self::VISIBLE . ")";
-		// Prefer an open pool, then the most recently created
-		$sql .= " ORDER BY FIELD(p.`status`, 'active', 'reached', 'closed', 'fulfilled', 'expired'), p.`pool_id` DESC";
-		$sql .= " LIMIT 1";
+		$sql = $this->baseSelect() . " WHERE p.product_id=" . (int)$product_id .
+			" AND p.status='active' AND p.date_start <= NOW() AND p.date_end > NOW() ORDER BY p.pool_id DESC LIMIT 1";
+		$row = $this->db->query($sql)->row;
+		if ($row) return $row;
+		$this->autoCreateDefaultPool(['product_id' => $product_id]);
+		return $this->db->query($sql)->row;
+	}
 
-		$query = $this->db->query($sql);
-
-		return $query->row;
+	public function autoCreateDefaultPool(array $product): int {
+		require_once DIR_EXTENSION . 'poolbuy/system/library/default_pool.php';
+		return \Opencart\System\Library\Extension\Poolbuy\DefaultPool::ensure(
+			$this->db, (int)$product['product_id'], (int)$this->config->get('config_language_id')
+		);
 	}
 
 	/**
@@ -128,6 +132,78 @@ class Pool extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Get Trending Pools
+	 *
+	 * Top active open pools with available headroom, ranked by recent commitments
+	 * (last 30 days), then fill ratio, then freshness.
+	 *
+	 * @param int $limit
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function getTrendingPools(int $limit = 8): array {
+		$sql = $this->baseSelect();
+		$sql .= " WHERE p.`status` = 'active'";
+		$sql .= " AND p.`date_end` > NOW()";
+		$sql .= " AND p.`moq_target` > p.`reserved_qty`";
+		$sql .= " AND (p.`moq_target` - p.`reserved_qty`) >= p.`min_qty_per_buyer`";
+		$sql .= " AND pr.`status` = '1'";
+		$sql .= " AND pr.`date_available` <= NOW()";
+		$sql .= " ORDER BY (SELECT COUNT(*) FROM `" . DB_PREFIX . "poolbuy_reservation` r WHERE r.`pool_id` = p.`pool_id` AND r.`status` IN ('pending', 'confirmed', 'converted') AND r.`date_added` >= DATE_SUB(NOW(), INTERVAL 30 DAY)) DESC,";
+		$sql .= " (p.`reserved_qty` / p.`moq_target`) DESC,";
+		$sql .= " p.`date_added` DESC";
+		$sql .= " LIMIT " . (int)$limit;
+
+		$query = $this->db->query($sql);
+
+		return $query->rows;
+	}
+
+	/**
+	 * @var array<int, array<int, array<string, mixed>>>
+	 */
+	protected static array $tiers_cache = [];
+
+	/**
+	 * Prime Tiers
+	 *
+	 * Pre-loads tiers in a single batch query for multiple pool IDs.
+	 *
+	 * @param array<int> $pool_ids
+	 *
+	 * @return void
+	 */
+	public function primeTiers(array $pool_ids): void {
+		$to_fetch = [];
+
+		foreach ($pool_ids as $id) {
+			$id = (int)$id;
+
+			if ($id > 0 && !isset(self::$tiers_cache[$id])) {
+				$to_fetch[$id] = $id;
+				self::$tiers_cache[$id] = [];
+			}
+		}
+
+		if (!$to_fetch) {
+			return;
+		}
+
+		$sql = "SELECT `tier_id`, `pool_id`, `min_qty`, `max_qty`, `price` FROM `" . DB_PREFIX . "poolbuy_pool_tier` WHERE `pool_id` IN (" . implode(',', $to_fetch) . ") ORDER BY `min_qty` ASC";
+		$query = $this->db->query($sql);
+
+		foreach ($query->rows as $row) {
+			$pid = (int)$row['pool_id'];
+			self::$tiers_cache[$pid][] = [
+				'tier_id' => $row['tier_id'],
+				'min_qty' => $row['min_qty'],
+				'max_qty' => $row['max_qty'],
+				'price'   => $row['price']
+			];
+		}
+	}
+
+	/**
 	 * Get Tiers
 	 *
 	 * @param int $pool_id
@@ -135,9 +211,13 @@ class Pool extends \Opencart\System\Engine\Model {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function getTiers(int $pool_id): array {
+		if (isset(self::$tiers_cache[$pool_id])) {
+			return self::$tiers_cache[$pool_id];
+		}
+
 		$query = $this->db->query("SELECT `tier_id`, `min_qty`, `max_qty`, `price` FROM `" . DB_PREFIX . "poolbuy_pool_tier` WHERE `pool_id` = '" . (int)$pool_id . "' ORDER BY `min_qty` ASC");
 
-		return $query->rows;
+		return self::$tiers_cache[$pool_id] = $query->rows;
 	}
 
 	/**
@@ -305,7 +385,16 @@ class Pool extends \Opencart\System\Engine\Model {
 		}
 
 		if (!empty($data['filter_category_id'])) {
-			$conditions[] = "p.`product_id` IN (SELECT `product_id` FROM `" . DB_PREFIX . "product_to_category` WHERE `category_id` = '" . (int)$data['filter_category_id'] . "')";
+			$conditions[] = "p.`product_id` IN (SELECT `p2c`.`product_id` FROM `" . DB_PREFIX . "product_to_category` `p2c` INNER JOIN `" . DB_PREFIX . "category_path` `cp` ON (`p2c`.`category_id` = `cp`.`category_id`) WHERE `cp`.`path_id` = '" . (int)$data['filter_category_id'] . "')";
+		}
+
+		if (!empty($data['filter_filter'])) {
+			$filters = explode(',', (string)$data['filter_filter']);
+			$prepared_filters = array_map(fn($f) => (int)$f, $filters);
+			$prepared_filters = array_filter($prepared_filters, fn($f) => $f > 0);
+			if ($prepared_filters) {
+				$conditions[] = "p.`product_id` IN (SELECT `pf`.`product_id` FROM `" . DB_PREFIX . "product_filter` `pf` WHERE `pf`.`filter_id` IN (" . implode(',', $prepared_filters) . "))";
+			}
 		}
 
 		if (!empty($data['filter_seller_id'])) {

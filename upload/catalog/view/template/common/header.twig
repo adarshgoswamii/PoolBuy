@@ -13,13 +13,17 @@
     <meta name="keywords" content="{{ keywords }}"/>
   {% endif %}
   <script src="{{ jquery }}" type="text/javascript"></script>
-  <link href="{{ bootstrap }}" type="text/css" rel="stylesheet" media="screen"/>
+  <link href="{{ bootstrap }}?v=20261018_poolbuy_brand" type="text/css" rel="stylesheet" media="screen"/>
   <link href="{{ icons }}" rel="stylesheet" type="text/css"/>
-  <link href="{{ stylesheet }}" type="text/css" rel="stylesheet"/>
+  <link href="{{ stylesheet }}?v=20261018_poolbuy_brand" type="text/css" rel="stylesheet"/>
   {# PoolBuy design system. Inter is self hosted, so no external font request is
      made at runtime. Both files load after bootstrap so they win on specificity. #}
-  <link href="catalog/view/stylesheet/poolbuy-fonts.css" type="text/css" rel="stylesheet"/>
-  <link href="catalog/view/stylesheet/poolbuy.css" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/poolbuy-fonts.css?v=20261020_megamenu_hover_fix" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/poolbuy.css?v=20261023_topbar_compact38" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/pb-header-location.css?v=20261026" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/pb-storefront-ui.css?v=20261026" type="text/css" rel="stylesheet"/>
+  <script defer src="catalog/view/javascript/pb-header-location.js?v=20261026"></script>
+  <script defer src="catalog/view/javascript/pb-storefront-ui.js?v=20261026"></script>
   <script src="catalog/view/javascript/common.js" type="text/javascript"></script>
   {% if icon %}
     <link rel="icon" href="{{ icon }}" type="image/png">
@@ -42,65 +46,212 @@
 <div id="container">
   <div id="alert"></div>
 
+  <!-- B2B Top Utility Bar (40px compact navy bar) -->
+  <div class="pb-top-bar pb-topbar" role="region" aria-label="Store contact and quick support">
+    <div class="pb-container pb-topbar__inner">
+      <!-- Left side: Phone & Email -->
+      <div class="pb-topbar__left">
+        {% if topbar_phone_primary %}
+          <div class="pb-topbar__phone-wrap">
+            <a href="tel:{{ topbar_phone_primary.tel|escape }}" class="pb-topbar__link pb-topbar__phone" title="Call {{ topbar_phone_primary.display|escape }}">
+              <i class="fa-solid fa-phone pb-topbar__icon" aria-hidden="true"></i>
+              <span class="pb-topbar__phone-text">{{ topbar_phone_primary.display|escape }}</span>
+            </a>
+            {% if topbar_extra_count > 0 %}
+              <div class="pb-topbar__extra-wrap" id="pb-topbar-extra-wrap">
+                <button type="button" class="pb-topbar__extra-badge" id="pb-topbar-extra-btn" aria-haspopup="true" aria-expanded="false" title="{{ text_topbar_extra_phones|default('Additional Contact Numbers') }}">
+                  +{{ topbar_extra_count }}
+                </button>
+                <div class="pb-topbar__extra-popover" id="pb-topbar-extra-popover" role="menu" aria-labelledby="pb-topbar-extra-btn" hidden>
+                  <div class="pb-topbar__extra-header">{{ text_topbar_extra_phones|default('Additional Numbers') }}</div>
+                  {% for phone in topbar_extra_phones %}
+                    <a href="tel:{{ phone.tel|escape }}" class="pb-topbar__extra-item" role="menuitem">
+                      <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                      <span>{{ phone.display|escape }}</span>
+                    </a>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if topbar_email %}
+          <div class="pb-topbar__email-wrap">
+            <a href="mailto:{{ topbar_email|escape }}" class="pb-topbar__link pb-topbar__email" title="Email: {{ topbar_email|escape }}">
+              <i class="fa-regular fa-envelope pb-topbar__icon" aria-hidden="true"></i>
+              <span class="pb-topbar__email-text">{{ topbar_email|escape }}</span>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Right side: Nav Links & Book a Call Pill -->
+      <div class="pb-topbar__right">
+        <nav class="pb-topbar__nav d-none d-md-flex" aria-label="Store utility links">
+          <a href="{{ topbar_about_url }}" class="pb-topbar__nav-link">{{ text_topbar_about|default('About') }}</a>
+          <a href="{{ topbar_contact_url }}" class="pb-topbar__nav-link">{{ text_topbar_contact|default('Contact') }}</a>
+          <a href="{{ topbar_seller_url }}" class="pb-topbar__nav-link">{{ text_topbar_seller|default('Sell on PoolBuy') }}</a>
+          <a href="{{ topbar_help_url }}" class="pb-topbar__nav-link">{{ text_topbar_help|default('Help') }}</a>
+        </nav>
+
+        <!-- Mobile More Disclosure (< 768px) -->
+        <div class="pb-topbar__more-wrap d-md-none" id="pb-topbar-more-wrap">
+          <button type="button" class="pb-topbar__more-btn" id="pb-topbar-more-btn" aria-haspopup="true" aria-expanded="false" aria-label="{{ text_topbar_more|default('More links') }}">
+            <span>{{ text_topbar_more|default('More') }}</span>
+            <i class="fa-solid fa-chevron-down pb-topbar__more-chevron" aria-hidden="true"></i>
+          </button>
+          <div class="pb-topbar__more-popover" id="pb-topbar-more-popover" role="menu" aria-labelledby="pb-topbar-more-btn" hidden>
+            <a href="{{ topbar_about_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_about|default('About') }}</a>
+            <a href="{{ topbar_contact_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_contact|default('Contact') }}</a>
+            <a href="{{ topbar_seller_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_seller|default('Sell on PoolBuy') }}</a>
+            <a href="{{ topbar_help_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_help|default('Help') }}</a>
+            {% if topbar_email %}
+              <a href="mailto:{{ topbar_email|escape }}" class="pb-topbar__more-item pb-topbar__more-item--email" role="menuitem">
+                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                <span>{{ topbar_email|escape }}</span>
+              </a>
+            {% endif %}
+          </div>
+        </div>
+
+        <a href="{{ topbar_book_call_url }}" class="pb-topbar__btn-book" aria-label="{{ text_topbar_book_call|default('Book a Call') }}">
+          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+          <span>{{ text_topbar_book_call|default('Book a Call') }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <header class="pb-header">
     <div class="pb-container pb-header__inner">
-      <a class="pb-brand" href="{{ home }}">
-        <i class="fa-solid fa-diagram-project pb-brand__mark" aria-hidden="true"></i>
-        <span>{{ name }}</span>
+      <a class="pb-brand" href="{{ home }}" title="{{ name }}">
+        <span class="pb-brand-logo-icon"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></span>
+        <div class="pb-brand-text-group">
+          <span class="pb-brand-text">{{ name }}</span>
+          <span class="pb-brand-tagline">Largest Searchable B2B Marketplace</span>
+        </div>
       </a>
 
-      <nav class="pb-nav" aria-label="Primary">
-        <a class="pb-nav__link{% if pb_active == 'marketplace' %} pb-nav__link--active{% endif %}" href="index.php?route=extension/poolbuy/pool&amp;language={{ lang }}">Marketplace</a>
-        <a class="pb-nav__link{% if pb_active == 'pools' %} pb-nav__link--active{% endif %}" href="index.php?route=extension/poolbuy/account&amp;language={{ lang }}">My Pools</a>
-        <a class="pb-nav__link{% if pb_active == 'orders' %} pb-nav__link--active{% endif %}" href="{{ order }}">Inventory</a>
-        {% if poolbuy_seller %}
-          <a class="pb-nav__link{% if pb_active == 'seller' %} pb-nav__link--active{% endif %}" href="{{ poolbuy_seller }}">Sell</a>
-        {% endif %}
-        <a class="pb-nav__link" href="{{ contact }}">Support</a>
-      </nav>
+      <div class="pb-header-search flex-grow-1 mx-3 mx-xl-4 d-none d-lg-block">
+        {{ search }}
+      </div>
 
       <div class="pb-header__actions">
         {# Currency and language selectors stay available, collapsed on small screens #}
         <div class="d-none d-xl-flex align-items-center gap-2">{{ currency }}{{ language }}</div>
-
-        {# Search lives on the marketplace page in this design; this keeps it
-           reachable from every other page without crowding the bar. #}
-        <a class="pb-icon-btn" href="index.php?route=extension/poolbuy/pool&amp;language={{ lang }}" title="Search products">
-          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-          <span class="pb-visually-hidden">Search products</span>
-        </a>
 
         <a class="pb-icon-btn pb-relative" href="{{ wishlist }}" id="wishlist-total" title="{{ text_wishlist }}">
           <i class="fa-solid fa-heart" aria-hidden="true"></i>
           <span class="pb-visually-hidden">{{ text_wishlist }}</span>
         </a>
 
-        <div class="pb-relative">{{ cart }}</div>
+        <div id="cart" class="pb-relative">{{ cart }}</div>
 
+        {# ExportersIndia-style Sign In / Join Pill Button #}
         <div class="dropdown">
-          <button type="button" class="pb-avatar" data-bs-toggle="dropdown" aria-expanded="false" title="{{ text_account }}">
-            <i class="fa-solid fa-user" aria-hidden="true"></i>
-            <span class="pb-visually-hidden">{{ text_account }}</span>
+          <button type="button" class="pb-signin-pill-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="{{ account_button_title|default(text_account) }}" aria-label="{{ account_button_aria|default(text_account) }}">
+            <i class="fa-regular fa-user" aria-hidden="true"></i>
+            <span class="pb-acct-label">{{ account_button_label|default(text_signin) }}</span>
+            <i class="fa-solid fa-chevron-down ms-1 pb-chevron-mini" aria-hidden="true"></i>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end">
+          <ul class="dropdown-menu dropdown-menu-end pb-account-dropdown">
             {% if not logged %}
-              <li><a href="{{ register }}" class="dropdown-item">{{ text_register }}</a></li>
-              <li><a href="{{ login }}" class="dropdown-item">{{ text_login }}</a></li>
+              <li><a href="{{ login }}" class="dropdown-item"><i class="fa-solid fa-right-to-bracket me-2 text-primary" aria-hidden="true"></i> {{ text_login }}</a></li>
+              <li><a href="{{ register }}" class="dropdown-item"><i class="fa-solid fa-user-plus me-2 text-success" aria-hidden="true"></i> {{ text_register }}</a></li>
             {% else %}
-              <li><a href="index.php?route=extension/poolbuy/account&amp;language={{ lang }}" class="dropdown-item">My Pools</a></li>
+              <li><a href="index.php?route=extension/poolbuy/account&amp;language={{ lang }}" class="dropdown-item"><i class="fa-solid fa-users-rectangle me-2 text-success" aria-hidden="true"></i> My Pools</a></li>
+              <li><a href="index.php?route=extension/poolbuy/rfq&amp;language={{ lang }}" class="dropdown-item"><i class="fa-solid fa-file-invoice me-2 text-primary" aria-hidden="true"></i> My RFQs</a></li>
               {% if poolbuy_seller %}
-                <li><a href="{{ poolbuy_seller }}" class="dropdown-item"><i class="fa-solid fa-store" aria-hidden="true"></i> Seller Portal</a></li>
+                <li><a href="{{ poolbuy_seller }}" class="dropdown-item"><i class="fa-solid fa-store me-2 text-primary" aria-hidden="true"></i> Seller Portal</a></li>
               {% endif %}
-              <li><a href="{{ account }}" class="dropdown-item">{{ text_account }}</a></li>
-              <li><a href="{{ order }}" class="dropdown-item">{{ text_order }}</a></li>
-              <li><a href="{{ transaction }}" class="dropdown-item">{{ text_transaction }}</a></li>
-              <li><a href="{{ logout }}" class="dropdown-item">{{ text_logout }}</a></li>
+              <li><a href="{{ account }}" class="dropdown-item"><i class="fa-solid fa-id-card me-2 text-muted" aria-hidden="true"></i> {{ text_account }}</a></li>
+              <li><a href="{{ order }}" class="dropdown-item"><i class="fa-solid fa-box-archive me-2 text-muted" aria-hidden="true"></i> {{ text_order }}</a></li>
+              <li><a href="{{ transaction }}" class="dropdown-item"><i class="fa-solid fa-receipt me-2 text-muted" aria-hidden="true"></i> {{ text_transaction }}</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a href="{{ logout }}" class="dropdown-item text-danger"><i class="fa-solid fa-power-off me-2" aria-hidden="true"></i> {{ text_logout }}</a></li>
             {% endif %}
           </ul>
         </div>
       </div>
     </div>
+    <div class="pb-container d-lg-none pb-mobile-search-row pb-2">
+      {{ search }}
+    </div>
+
+    {{ menu }}
   </header>
 
+  <!-- PoolBuy Location Popover / Mobile Sheet Dialog -->
+  <div id="pb-loc-backdrop" class="pb-loc-backdrop pb-loc-d-none" aria-hidden="true"></div>
+  <div id="pb-loc-popover" class="pb-loc-popover pb-loc-d-none" role="dialog" aria-modal="true" aria-labelledby="pb-loc-title">
+    <div class="pb-loc-popover__handle d-lg-none" aria-hidden="true"></div>
+
+    <div class="pb-loc-popover__header">
+      <h2 id="pb-loc-title" class="pb-loc-popover__title">
+        <i class="fa-solid fa-location-dot me-2 text-primary" aria-hidden="true"></i>
+        {{ text_location_select|default('Select your location') }}
+      </h2>
+      <button type="button" class="pb-loc-close-btn" id="pb-loc-close-btn" aria-label="Close location selector">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="pb-loc-popover__body">
+      <div class="pb-loc-search-box">
+        <i class="fa-solid fa-magnifying-glass pb-loc-search-icon" aria-hidden="true"></i>
+        <input type="text" id="pb-loc-search-input" class="pb-loc-search-input" role="combobox" aria-autocomplete="list" aria-controls="pb-loc-results" aria-expanded="false" placeholder="Search city, state or 6-digit pincode" autocomplete="off" spellcheck="false"/>
+        <button type="button" id="pb-loc-search-clear" class="pb-loc-clear-btn pb-loc-d-none" aria-label="Clear search">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <button type="button" id="pb-loc-gps-btn" class="pb-loc-gps-btn">
+        <div class="pb-loc-gps-btn__icon">
+          <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+        </div>
+        <div class="pb-loc-gps-btn__content">
+          <span class="pb-loc-gps-btn__label">Use my current location</span>
+          <span class="pb-loc-gps-btn__sub">Detects closest Indian city &bull; Private &amp; offline</span>
+        </div>
+        <span class="pb-loc-gps-spinner pb-loc-d-none" aria-hidden="true">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+        </span>
+      </button>
+      <div id="pb-loc-gps-error" class="pb-loc-gps-error pb-loc-d-none" role="alert"></div>
+
+      <div id="pb-loc-default-view" class="pb-loc-default-view">
+        <div class="pb-loc-current-status">
+          <span class="pb-loc-current-status__label">Currently selected:</span>
+          <span class="pb-loc-current-status__value" id="pb-loc-current-label">{{ pb_location_label|default('India') }}</span>
+          <button type="button" id="pb-loc-reset-all" class="pb-loc-reset-link{% if not pb_location or pb_location.type == 'country' %} pb-loc-d-none{% endif %}">Show all of India</button>
+        </div>
+
+        <div class="pb-loc-popular-section">
+          <span class="pb-loc-section-title">Popular Cities</span>
+          <div class="pb-loc-chips">
+            <button type="button" class="pb-loc-chip" data-type="city" data-name="Delhi" data-state="Delhi">Delhi</button>
+            <button type="button" class="pb-loc-chip" data-type="city" data-name="Mumbai" data-state="Maharashtra">Mumbai</button>
+            <button type="button" class="pb-loc-chip" data-type="city" data-name="Bengaluru" data-state="Karnataka">Bengaluru</button>
+            <button type="button" class="pb-loc-chip" data-type="city" data-name="Chennai" data-state="Tamil Nadu">Chennai</button>
+            <button type="button" class="pb-loc-chip" data-type="city" data-name="Ahmedabad" data-state="Gujarat">Ahmedabad</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pb-loc-results-wrapper" class="pb-loc-results-wrapper pb-loc-d-none">
+        <div id="pb-loc-results" class="pb-loc-results" role="listbox" aria-label="Location suggestions"></div>
+        <div id="pb-loc-no-results" class="pb-loc-no-results pb-loc-d-none">
+          <i class="fa-solid fa-map-location-dot me-2 text-muted" aria-hidden="true"></i>
+          <span>No matching city, state, or postal pincode found</span>
+        </div>
+        <div id="pb-loc-loading" class="pb-loc-loading pb-loc-d-none">
+          <i class="fa-solid fa-circle-notch fa-spin me-2 text-primary"></i>
+          <span>Searching locations...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="pb-loc-config">{{ pb_loc_config_json|raw }}</script>
+
   <main id="pb-main">
-    {{ menu }}

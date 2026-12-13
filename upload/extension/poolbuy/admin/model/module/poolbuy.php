@@ -29,7 +29,9 @@ class Poolbuy extends \Opencart\System\Engine\Model {
 		'poolbuy_promotion',
 		'poolbuy_promotion_redemption',
 		'poolbuy_review',
-		'poolbuy_rate_limit'
+		'poolbuy_rate_limit',
+		'poolbuy_rfq',
+		'poolbuy_rfq_attachment'
 	];
 
 	/**
@@ -404,6 +406,43 @@ class Poolbuy extends \Opencart\System\Engine\Model {
 			`window_start` int(11) NOT NULL DEFAULT '0',
 			PRIMARY KEY (`bucket`),
 			KEY `idx_poolbuy_rate_limit_window` (`window_start`)
+		)" . $suffix;
+
+		$schema[] = "CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "poolbuy_rfq` (
+			`rfq_id` int(11) NOT NULL AUTO_INCREMENT,
+			`reference` varchar(32) NOT NULL,
+			`customer_id` int(11) NOT NULL DEFAULT 0,
+			`customer_name` varchar(128) NOT NULL,
+			`customer_email` varchar(128) NOT NULL,
+			`customer_telephone` varchar(32) NOT NULL,
+			`product_name` varchar(255) NOT NULL,
+			`quantity` decimal(15,2) NOT NULL DEFAULT 1.00,
+			`unit_type` varchar(32) NOT NULL DEFAULT 'pcs',
+			`destination_city` varchar(128) NOT NULL DEFAULT '',
+			`pincode` varchar(16) NOT NULL DEFAULT '',
+			`notes` text DEFAULT NULL,
+			`status` varchar(32) NOT NULL DEFAULT 'Submitted',
+			`access_token` varchar(64) NOT NULL,
+			`ip` varchar(40) NOT NULL,
+			`date_added` datetime NOT NULL,
+			`date_modified` datetime NOT NULL,
+			PRIMARY KEY (`rfq_id`),
+			KEY `customer_id` (`customer_id`),
+			KEY `reference` (`reference`),
+			KEY `access_token` (`access_token`)
+		)" . $suffix;
+
+		$schema[] = "CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "poolbuy_rfq_attachment` (
+			`attachment_id` int(11) NOT NULL AUTO_INCREMENT,
+			`rfq_id` int(11) NOT NULL,
+			`original_filename` varchar(255) NOT NULL,
+			`stored_filename` varchar(255) NOT NULL,
+			`file_path` varchar(255) NOT NULL,
+			`file_size` int(11) NOT NULL DEFAULT 0,
+			`mime_type` varchar(128) NOT NULL,
+			`date_added` datetime NOT NULL,
+			PRIMARY KEY (`attachment_id`),
+			KEY `rfq_id` (`rfq_id`)
 		)" . $suffix;
 
 		return $schema;

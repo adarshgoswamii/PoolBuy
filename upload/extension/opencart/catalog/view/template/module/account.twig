@@ -1,25 +1,36 @@
-<div class="list-group mb-3">
-  {% if not logged %}
-    <a href="{{ login }}" class="list-group-item">{{ text_login }}</a>
-    <a href="{{ register }}" class="list-group-item">{{ text_register }}</a>
-    <a href="{{ forgotten }}" class="list-group-item">{{ text_forgotten }}</a>
-  {% endif %}
-  <a href="{{ account }}" class="list-group-item">{{ text_account }}</a>
-  {% if logged %}
-    <a href="{{ edit }}" class="list-group-item">{{ text_edit }}</a>
-    <a href="{{ password }}" class="list-group-item">{{ text_password }}</a>
-  {% endif %}
-  <a href="{{ payment_method }}" class="list-group-item">{{ text_payment_method }}</a>
-  <a href="{{ address }}" class="list-group-item">{{ text_address }}</a>
-  <a href="{{ wishlist }}" class="list-group-item">{{ text_wishlist }}</a>
-  <a href="{{ order }}" class="list-group-item">{{ text_order }}</a>
-  <a href="{{ download }}" class="list-group-item">{{ text_download }}</a>
-  <a href="{{ subscription }}" class="list-group-item">{{ text_subscription }}</a>
-  <a href="{{ reward }}" class="list-group-item">{{ text_reward }}</a>
-  <a href="{{ return }}" class="list-group-item">{{ text_return }}</a>
-  <a href="{{ transaction }}" class="list-group-item">{{ text_transaction }}</a>
-  <a href="{{ newsletter }}" class="list-group-item">{{ text_newsletter }}</a>
-  {% if logged %}
-    <a href="{{ logout }}" class="list-group-item">{{ text_logout }}</a>
-  {% endif %}
+{% if logged %}
+<div class="list-group mb-3 shadow-sm pb-account-sidebar-menu" style="border-radius: 10px; overflow: hidden; border: 1px solid #E2E8F0;">
+  <a href="{{ account }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/account' or active_route == 'account/edit' or active_route == 'account/password' %}active{% endif %}" style="{% if active_route == 'account/account' or active_route == 'account/edit' or active_route == 'account/password' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-regular fa-user" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_account }}</span>
+  </a>
+  <a href="{{ my_pools }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'extension/poolbuy/account' %}active{% endif %}" style="{% if active_route == 'extension/poolbuy/account' %}background: #2563EB; border-color: #2563EB; color: #FFFFFF; font-weight: 600;{% else %}background: #F0FDF4; color: #166534; font-weight: 600;{% endif %}">
+    <i class="fa-solid fa-cubes-stacked {% if active_route != 'extension/poolbuy/account' %}text-success{% endif %}" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_my_pools ?: 'My Pools' }}</span>
+  </a>
+  <a href="{{ order }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/order' or active_route starts with 'account/order' %}active{% endif %}" style="{% if active_route == 'account/order' or active_route starts with 'account/order' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-solid fa-box-archive" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_order }}</span>
+  </a>
+  <a href="{{ transaction }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/transaction' %}active{% endif %}" style="{% if active_route == 'account/transaction' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-solid fa-receipt" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_transaction }}</span>
+  </a>
+  <a href="{{ address }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/address' or active_route starts with 'account/address' %}active{% endif %}" style="{% if active_route == 'account/address' or active_route starts with 'account/address' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-regular fa-address-book" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_address }}</span>
+  </a>
+  <a href="{{ payment_method }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/payment_method' or active_route starts with 'account/payment_method' %}active{% endif %}" style="{% if active_route == 'account/payment_method' or active_route starts with 'account/payment_method' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-regular fa-credit-card" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_payment_method }}</span>
+  </a>
+  <a href="{{ wishlist }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 {% if active_route == 'account/wishlist' %}active{% endif %}" style="{% if active_route == 'account/wishlist' %}background: #0F294D; border-color: #0F294D; color: #FFFFFF; font-weight: 600;{% endif %}">
+    <i class="fa-regular fa-heart" style="width: 18px; text-align: center;"></i>
+    <span>{{ text_wishlist }}</span>
+  </a>
+  <a href="{{ logout }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2 py-2.5 text-danger border-top" style="background: #FFF5F5;">
+    <i class="fa-solid fa-arrow-right-from-bracket text-danger" style="width: 18px; text-align: center;"></i>
+    <span class="fw-semibold">{{ text_logout }}</span>
+  </a>
 </div>
+{% endif %}

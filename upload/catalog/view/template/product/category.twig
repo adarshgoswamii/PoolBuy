@@ -1,110 +1,426 @@
+{% macro filter_controls(prefix, facets, bounds, clear_url) %}
+  <!-- Sidebar Header -->
+  <div class="pb-cat-sidebar-header">
+    <h2 class="pb-cat-sidebar-title">
+      <i class="fa-solid fa-sliders text-primary"></i>
+      <span>Filters</span>
+    </h2>
+    <a href="{{ clear_url }}" class="pb-cat-clear-btn" data-clear-all>Clear all</a>
+  </div>
+
+  <!-- 1. Pool Status -->
+  <div class="pb-cat-filter-group" data-group="status">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>Pool Status</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      {% for opt in facets.status %}
+        <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}st_{{ opt.key }}">
+          <div class="pb-cat-option-row__label-group">
+            <input type="checkbox" id="{{ prefix }}st_{{ opt.key }}" class="pb-cat-checkbox" data-filter="pb_status" value="{{ opt.key }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+            <span class="pb-cat-option-label">{{ opt.label }}</span>
+          </div>
+          <span class="pb-cat-option-count">({{ opt.count }})</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 2. Wholesale Price Range -->
+  <div class="pb-cat-filter-group" data-group="price">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>Wholesale Price (ex-GST)</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      <div class="pb-cat-price-box" data-price-box>
+        <div class="pb-cat-range-slider">
+          <div class="pb-cat-range-slider__track">
+            <div class="pb-cat-range-slider__fill" id="{{ prefix }}slider_fill"></div>
+          </div>
+          <input type="range" id="{{ prefix }}range_min" data-range-min min="{{ bounds.min }}" max="{{ bounds.max }}" value="{{ bounds.current_min }}" step="1" aria-label="Minimum price slider" />
+          <input type="range" id="{{ prefix }}range_max" data-range-max min="{{ bounds.min }}" max="{{ bounds.max }}" value="{{ bounds.current_max }}" step="1" aria-label="Maximum price slider" />
+        </div>
+        <div class="pb-cat-price-inputs">
+          <div class="pb-cat-price-field">
+            <span class="pb-cat-price-field__prefix">₹</span>
+            <input type="number" id="{{ prefix }}input_price_min" data-price-input-min class="pb-cat-price-input" min="{{ bounds.min }}" max="{{ bounds.max }}" value="{{ bounds.current_min }}" placeholder="Min" aria-label="Minimum price in rupees" />
+          </div>
+          <span class="pb-cat-price-sep">–</span>
+          <div class="pb-cat-price-field">
+            <span class="pb-cat-price-field__prefix">₹</span>
+            <input type="number" id="{{ prefix }}input_price_max" data-price-input-max class="pb-cat-price-input" min="{{ bounds.min }}" max="{{ bounds.max }}" value="{{ bounds.current_max }}" placeholder="Max" aria-label="Maximum price in rupees" />
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary px-2 py-1" data-apply-price id="{{ prefix }}btn_apply_price" style="font-size: 11.5px; border-radius: 6px; font-weight: 600;">Go</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Minimum Order Quantity (MOQ) -->
+  <div class="pb-cat-filter-group" data-group="moq">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>Minimum Order Qty (MOQ)</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      {% for opt in facets.moq %}
+        <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}moq_{{ opt.val }}">
+          <div class="pb-cat-option-row__label-group">
+            <input type="checkbox" id="{{ prefix }}moq_{{ opt.val }}" class="pb-cat-checkbox" data-filter="pb_moq" value="{{ opt.val }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+            <span class="pb-cat-option-label">{{ opt.label }}</span>
+          </div>
+          <span class="pb-cat-option-count">({{ opt.count }})</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 4. Volume Savings % -->
+  <div class="pb-cat-filter-group" data-group="savings">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>Volume Savings</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      {% for opt in facets.savings %}
+        <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}save_{{ opt.val }}">
+          <div class="pb-cat-option-row__label-group">
+            <input type="checkbox" id="{{ prefix }}save_{{ opt.val }}" class="pb-cat-checkbox" data-filter="pb_save" value="{{ opt.val }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+            <span class="pb-cat-option-label">{{ opt.label }}</span>
+          </div>
+          <span class="pb-cat-option-count">({{ opt.count }})</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 5. Supplier Hub (State) -->
+  {% if facets.states %}
+    <div class="pb-cat-filter-group" data-group="state">
+      <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+        <span>Supplier Hub</span>
+        <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+      </button>
+      <div class="pb-cat-filter-group__body">
+        {% for opt in facets.states %}
+          <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}state_{{ opt.code }}">
+            <div class="pb-cat-option-row__label-group">
+              <input type="checkbox" id="{{ prefix }}state_{{ opt.code }}" class="pb-cat-checkbox" data-filter="pb_state" value="{{ opt.code }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+              <span class="pb-cat-option-label">{{ opt.name }}</span>
+            </div>
+            <span class="pb-cat-option-count">({{ opt.count }})</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 6. GST Rate Slab -->
+  <div class="pb-cat-filter-group" data-group="gst">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>GST Rate Slab</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      {% for opt in facets.gst %}
+        <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}gst_{{ opt.rate }}">
+          <div class="pb-cat-option-row__label-group">
+            <input type="checkbox" id="{{ prefix }}gst_{{ opt.rate }}" class="pb-cat-checkbox" data-filter="pb_gst" value="{{ opt.rate }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+            <span class="pb-cat-option-label">{{ opt.label }}</span>
+          </div>
+          <span class="pb-cat-option-count">({{ opt.count }})</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 7. Dispatch Time -->
+  <div class="pb-cat-filter-group" data-group="lead">
+    <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+      <span>Dispatch Time</span>
+      <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+    </button>
+    <div class="pb-cat-filter-group__body">
+      {% for opt in facets.lead %}
+        <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}lead_{{ opt.key }}">
+          <div class="pb-cat-option-row__label-group">
+            <input type="checkbox" id="{{ prefix }}lead_{{ opt.key }}" class="pb-cat-checkbox" data-filter="pb_lead" value="{{ opt.key }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+            <span class="pb-cat-option-label">{{ opt.label }}</span>
+          </div>
+          <span class="pb-cat-option-count">({{ opt.count }})</span>
+        </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 8. Dynamic Attributes / Specifications -->
+  {% for attr in facets.attributes %}
+    <div class="pb-cat-filter-group" data-group="attr" data-attr-id="{{ attr.attribute_id }}">
+      <button type="button" class="pb-cat-filter-group__btn" aria-expanded="true" data-toggle-accordion>
+        <span>{{ attr.name }}</span>
+        <i class="fa-solid fa-chevron-down pb-cat-filter-group__chevron"></i>
+      </button>
+      <div class="pb-cat-filter-group__body">
+        {% for opt in attr.options %}
+          <label class="pb-cat-option-row{% if opt.disabled %} pb-cat-option-row--disabled{% endif %}" for="{{ prefix }}attr_{{ attr.attribute_id }}_{{ loop.index }}">
+            <div class="pb-cat-option-row__label-group">
+              <input type="checkbox" id="{{ prefix }}attr_{{ attr.attribute_id }}_{{ loop.index }}" class="pb-cat-checkbox" data-filter="pb_attr" data-attr-id="{{ attr.attribute_id }}" value="{{ opt.value }}"{% if opt.selected %} checked{% endif %}{% if opt.disabled %} disabled{% endif %} />
+              <span class="pb-cat-option-label">{{ opt.label }}</span>
+            </div>
+            <span class="pb-cat-option-count">({{ opt.count }})</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% endmacro %}
+
 {{ header }}
-<div id="product-category" class="container">
-  <ul class="breadcrumb">
-    {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
-    {% endfor %}
-  </ul>
-  <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
-      {% if image or description %}
-        <div class="row">
-          {% if image %}
-            <div class="col-3"><img src="{{ image }}" alt="{{ heading_title }}" title="{{ heading_title }}" class="img-thumbnail"/></div>
-          {% endif %}
-          {% if description %}
-            <div class="col-9">{{ description }}</div>
-          {% endif %}
-        </div>
-        <hr/>
-      {% endif %}
+<div id="product-category" class="pb-container py-3">
+  <!-- Breadcrumbs -->
+  <nav aria-label="breadcrumb">
+    <ul class="breadcrumb mb-3">
+      {% for breadcrumb in breadcrumbs %}
+        <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
 
-      {% if categories %}
-        <h3>{{ text_refine }}</h3>
-        {% if categories|length <= 5 %}
-          <div class="row">
-            <div class="col-sm-3">
-              <ul>
-                {% for category in categories %}
-                  <li><a href="{{ category.href }}">{{ category.name }}</a></li>
-                {% endfor %}
-              </ul>
-            </div>
+  <!-- Modern Light B2B Category Header Card -->
+  <header class="pb-cathead-card" role="region" aria-label="{{ heading_title }} category overview">
+    <div class="pb-cathead-card__main">
+      <div class="pb-cathead-card__header-row">
+        <h1 class="pb-cathead-card__title">{{ heading_title }}</h1>
+        {% if image %}
+          <div class="pb-cathead-card__thumb-mobile d-md-none">
+            <img src="{{ image }}" alt="{{ heading_title }}" width="56" height="56" class="pb-cathead-card__img" loading="eager" />
           </div>
-        {% else %}
-          <div class="row row-cols-sm-2 row-cols-lg-4">
-            {% set total = category.children|length %}
-            {% if total > 20 %}
-              {% set batch = (total / 4)|round(0, 'ceil') %}
-            {% else %}
-              {% set batch = 5 %}
-            {% endif %}
-            {% for category in categories|batch(batch) %}
-              <div class="col">
-                <ul>
-                  {% for child in category %}
-                    <li><a href="{{ child.href }}">{{ child.name }}</a></li>
-                  {% endfor %}
-                </ul>
-              </div>
-            {% endfor %}
-          </div>
-          <br/>
         {% endif %}
+      </div>
+
+      {% if description %}
+        <p class="pb-cathead-card__desc">{{ description|striptags|trim }}</p>
       {% endif %}
 
-      {% if products %}
-        <div class="row">
-          <div class="col-lg-3">
-            <div class="mb-3">
-              <a href="{{ compare }}" id="compare-total" class="btn btn-primary d-block"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-none d-xl-inline">{{ text_compare }}</span></a>
-            </div>
+      <ul class="pb-cathead-card__chips" aria-label="Category Key Highlights">
+        {% if pb_stats.has_stats and pb_stats.open_pools > 0 %}
+          <li class="pb-cathead-card__chip">
+            <i class="fa-solid fa-layer-group text-primary" aria-hidden="true"></i>
+            <span><strong>{{ pb_stats.open_pools }}</strong> active {{ pb_stats.open_pools == 1 ? 'pool' : 'pools' }}</span>
+          </li>
+        {% else %}
+          <li class="pb-cathead-card__chip">
+            <i class="fa-solid fa-cubes-stacked text-primary" aria-hidden="true"></i>
+            <span>Active Buying Pools</span>
+          </li>
+        {% endif %}
+
+        {% if pb_stats.has_stats and pb_stats.min_price_formatted %}
+          <li class="pb-cathead-card__chip">
+            <i class="fa-solid fa-tag text-primary" aria-hidden="true"></i>
+            <span>From <strong>{{ pb_stats.min_price_formatted }}</strong>/unit</span>
+          </li>
+        {% endif %}
+
+        {% if pb_stats.has_stats and pb_stats.suppliers > 0 %}
+          <li class="pb-cathead-card__chip">
+            <i class="fa-solid fa-building-circle-check text-primary" aria-hidden="true"></i>
+            <span><strong>{{ pb_stats.suppliers }}</strong> verified {{ pb_stats.suppliers == 1 ? 'supplier' : 'suppliers' }}</span>
+          </li>
+        {% else %}
+          <li class="pb-cathead-card__chip">
+            <i class="fa-solid fa-building-circle-check text-primary" aria-hidden="true"></i>
+            <span>Verified Manufacturers</span>
+          </li>
+        {% endif %}
+
+        <li class="pb-cathead-card__chip pb-cathead-card__chip--trust">
+          <i class="fa-solid fa-shield-halved text-success" aria-hidden="true"></i>
+          <span>Direct Factory Pricing</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right-hand Visual Thumbnail (>= 768px / 900px) -->
+    <div class="pb-cathead-card__visual d-none d-md-flex">
+      {% if image %}
+        <img src="{{ image }}" alt="{{ heading_title }}" width="120" height="120" class="pb-cathead-card__img" loading="lazy" />
+      {% else %}
+        <div class="pb-cathead-card__fallback-tile" aria-hidden="true">
+          <span class="pb-cathead-card__fallback-letter">{{ category_initial|default('P') }}</span>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Subcategory Chips Row (All + Children or Siblings) -->
+  {% if subcategory_chips %}
+    <nav class="pb-cat-chips-container" aria-label="Category Subdivisions">
+      <div class="pb-cat-chips-scroll">
+        {% for chip in subcategory_chips %}
+          <a href="{{ chip.href }}" class="pb-cat-chip{% if chip.is_active %} pb-cat-chip--active{% endif %}">
+            <span>{{ chip.name }}</span>
+            <span class="pb-cat-chip__count">{{ chip.count }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </nav>
+  {% endif %}
+
+  <!-- Mobile Sticky Filter Bar (< 1024px) -->
+  <div class="pb-cat-mobile-bar d-lg-none" id="pb-cat-mobile-bar">
+    <button type="button" class="pb-cat-mobile-btn" id="pb-cat-open-sheet-btn">
+      <i class="fa-solid fa-sliders"></i>
+      <span>Filters</span>
+      {% if pb_active_filters|length > 0 %}
+        <span class="pb-cat-badge-count">{{ pb_active_filters|length }}</span>
+      {% endif %}
+    </button>
+    <div class="text-muted small fw-semibold">
+      <span>{{ pb_total_matching }} wholesale pools</span>
+    </div>
+  </div>
+
+  <!-- Main Layout Grid: Desktop Sticky Sidebar + Content Area -->
+  <div class="pb-cat-layout">
+    <!-- Desktop Sticky Sidebar (280px / 240px) -->
+    <aside class="pb-cat-sidebar d-none d-lg-block" id="pb-cat-sidebar" aria-label="Product Filters">
+      {{ _self.filter_controls('d_', pb_facets, pb_price_bounds, clear_filters_url) }}
+    </aside>
+
+    <!-- Main Content -->
+    <main class="pb-cat-main" id="pb-cat-main-content">
+      {{ content_top }}
+
+      <!-- Toolbar Card -->
+      <div class="pb-cat-toolbar-card" id="pb-cat-toolbar-card">
+        <div class="pb-cat-toolbar-row">
+          <div class="pb-cat-toolbar__count" id="pb-cat-count-live" aria-live="polite">
+            <span>Showing {{ pb_total_matching }} wholesale pools</span>
+            {% if pb_active_filters|length > 0 %}
+              <span class="pb-cat-toolbar__count-sub">(filtered)</span>
+            {% endif %}
           </div>
-          <div class="col-lg-1 d-none d-lg-block">
-            <div class="btn-group">
-              <button type="button" id="button-list" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_list }}"><i class="fa-solid fa-table-list"></i></button>
-              <button type="button" id="button-grid" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_grid }}"><i class="fa-solid fa-table-cells"></i></button>
+          <div class="pb-cat-toolbar__controls">
+            <!-- View Mode (Grid / List) -->
+            <div class="pb-cat-control-group d-none d-sm-flex">
+              <span class="pb-cat-control-label">View:</span>
+              <div class="btn-group btn-group-sm">
+                <button type="button" id="button-grid" class="btn btn-outline-primary active" data-bs-toggle="tooltip" title="{{ button_grid }}"><i class="fa-solid fa-table-cells"></i></button>
+                <button type="button" id="button-list" class="btn btn-outline-secondary" data-bs-toggle="tooltip" title="{{ button_list }}"><i class="fa-solid fa-table-list"></i></button>
+              </div>
             </div>
-          </div>
-          <div class="col-lg-4 offset-lg-1 col-6">
-            <div class="input-group mb-3">
-              <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
-              <select id="input-sort" class="form-select" onchange="location = this.value;">
-                {% for sorts in sorts %}
-                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
+
+            <!-- Compare Total -->
+            <a href="{{ compare }}" id="compare-total" class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex align-items-center gap-1" style="font-size: 12.5px; border-color: #CBD5E1;">
+              <i class="fa-solid fa-arrow-right-arrow-left"></i>
+              <span>{{ text_compare }}</span>
+            </a>
+
+            <!-- Sort Select -->
+            <div class="pb-cat-control-group">
+              <label for="input-sort" class="pb-cat-control-label">{{ text_sort }}:</label>
+              <select id="input-sort" class="pb-cat-select" data-filter-sort>
+                {% for s in sorts %}
+                  <option value="{{ s.href }}"{% if s.value == pb_sort %} selected{% endif %}>{{ s.text }}</option>
                 {% endfor %}
               </select>
             </div>
-          </div>
-          <div class="col-lg-3 col-6">
-            <div class="input-group mb-3">
-              <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
-              <select id="input-limit" class="form-select" onchange="location = this.value;">
-                {% for limits in limits %}
-                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
+
+            <!-- Limit Select -->
+            <div class="pb-cat-control-group d-none d-sm-flex">
+              <label for="input-limit" class="pb-cat-control-label">{{ text_limit }}:</label>
+              <select id="input-limit" class="pb-cat-select" data-filter-limit>
+                {% for l in limits %}
+                  <option value="{{ l.href }}"{% if l.value == limit %} selected{% endif %}>{{ l.text }}</option>
                 {% endfor %}
               </select>
             </div>
           </div>
         </div>
 
-        <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-4">
+        <!-- Active Filter Chips Row -->
+        {% if pb_active_filters|length > 0 %}
+          <div class="pb-cat-active-chips" id="pb-cat-active-chips">
+            {% for chip in pb_active_filters %}
+              <span class="pb-cat-active-chip">
+                <span>{{ chip.label }}</span>
+                <button type="button" class="pb-cat-active-chip__remove" data-remove-filter="{{ chip.type }}" data-filter-val="{{ chip.val }}"{% if chip.attr_id %} data-attr-id="{{ chip.attr_id }}"{% endif %} aria-label="Remove {{ chip.label }}">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </span>
+            {% endfor %}
+            <a href="{{ clear_filters_url }}" class="pb-cat-clear-btn ms-2" id="pb-cat-clear-all-link">Clear all</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Grid -->
+      {% if products %}
+        <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-3 mb-4">
           {% for product in products %}
-            <div class="col mb-3">{{ product }}</div>
+            <div class="col pb-cat-product-col">{{ product }}</div>
           {% endfor %}
         </div>
 
-        <div class="row">
-          <div class="col-sm-6 text-start">{{ pagination }}</div>
-          <div class="col-sm-6 text-end">{{ results }}</div>
+        <!-- Pagination & Result Summary -->
+        <div class="pb-cat-pagination-row row align-items-center mb-4">
+          <div class="col-sm-6 text-start pb-cat-pagination-container">{{ pagination }}</div>
+          <div class="col-sm-6 text-end text-muted small pb-cat-results-container">{{ results }}</div>
+        </div>
+      {% else %}
+        <!-- Empty State -->
+        <div class="pb-cat-empty-state" id="pb-cat-empty-state">
+          <div class="pb-cat-empty-state__icon">
+            <i class="fa-solid fa-filter-circle-xmark"></i>
+          </div>
+          <h2 class="pb-cat-empty-state__title">No wholesale pools match your filters</h2>
+          <p class="pb-cat-empty-state__desc">Try adjusting your price range, MOQ, lead time, or removing active filter criteria to discover more wholesale opportunities.</p>
+          <a href="{{ clear_filters_url }}" class="btn btn-primary px-4 py-2" id="pb-cat-empty-clear-btn" style="border-radius: 8px; font-weight: 600;">
+            <i class="fa-solid fa-rotate-left me-2"></i>Clear all filters
+          </a>
         </div>
       {% endif %}
-      {% if not categories and not products %}
-        <p>{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
-      {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+
+      {{ content_bottom }}
+    </main>
+  </div>
 </div>
+
+<!-- Mobile Filter Bottom Sheet Dialog (< 1024px) -->
+<div class="pb-cat-bottom-sheet-container" id="pb-cat-sheet-container" style="display: none;">
+  <div class="pb-cat-backdrop" id="pb-cat-sheet-backdrop"></div>
+  <div class="pb-cat-bottom-sheet" id="pb-cat-sheet-dialog" role="dialog" aria-modal="true" aria-labelledby="pb-cat-sheet-title">
+    <div class="pb-cat-bottom-sheet__handle"></div>
+    <div class="pb-cat-bottom-sheet__header">
+      <h3 class="pb-cat-bottom-sheet__title" id="pb-cat-sheet-title">
+        <i class="fa-solid fa-sliders text-primary"></i>
+        <span>Filters</span>
+        {% if pb_active_filters|length > 0 %}
+          <span class="pb-cat-badge-count">{{ pb_active_filters|length }}</span>
+        {% endif %}
+      </h3>
+      <div class="d-flex align-items-center gap-3">
+        {% if pb_active_filters|length > 0 %}
+          <a href="{{ clear_filters_url }}" class="pb-cat-clear-btn" id="pb-cat-sheet-clear-btn">Reset</a>
+        {% endif %}
+        <button type="button" class="pb-cat-bottom-sheet__close" id="pb-cat-sheet-close-btn" aria-label="Close filters">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    <div class="pb-cat-bottom-sheet__body" id="pb-cat-sheet-body">
+      {{ _self.filter_controls('m_', pb_facets, pb_price_bounds, clear_filters_url) }}
+    </div>
+    <div class="pb-cat-bottom-sheet__footer">
+      <button type="button" class="pb-cat-bottom-sheet__apply-btn" id="pb-cat-sheet-apply-btn">
+        <span>Show {{ pb_total_matching }} Products</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
 {{ footer }}

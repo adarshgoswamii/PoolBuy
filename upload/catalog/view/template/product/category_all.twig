@@ -1,0 +1,159 @@
+{{ header }}
+<div id="product-category-all" class="pb-container py-4">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+
+  <div class="row">
+    {{ column_left }}
+    <div id="content" class="col">
+      {{ content_top }}
+
+      <!-- Category Directory Hero Banner -->
+      <div class="pb-cat-all-hero mb-4 p-4 rounded-3 border" style="background: linear-gradient(135deg, #0F294D 0%, #1E3A8A 100%); color: #FFFFFF; border-color: #1E3A8A !important;">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-8">
+            <span class="badge mb-2 px-3 py-1" style="background: rgba(255, 255, 255, 0.15); color: #FFFFFF; font-weight: 700; font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase;">
+              <i class="fa-solid fa-layer-group me-1"></i> B2B Wholesale Directory
+            </span>
+            <h1 class="display-6 fw-bold mb-2 text-white" style="font-family: var(--font-heading, inherit);">
+              {{ heading_title }}
+            </h1>
+            <p class="mb-0 text-white-50" style="font-size: 1.05rem; max-width: 48rem; line-height: 1.5;">
+              {{ text_subtitle }}
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end text-start">
+            <a href="{{ rfq_action }}" class="btn px-4 py-2 fw-bold rounded-pill shadow-sm" style="background: #FFFFFF; color: #0F294D;">
+              <i class="fa-solid fa-paper-plane me-1" style="color: var(--pb-accent-on-light);"></i> Post Buy Requirement
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Category Jump Strip -->
+      <div class="pb-cat-jump-bar mb-4 p-3 bg-white border rounded-3" style="border-color: #E2E8F0 !important;">
+        <div class="fw-bold text-uppercase small text-muted mb-2" style="font-size: 0.75rem; letter-spacing: 0.05em;">
+          <i class="fa-solid fa-bolt me-1" style="color: var(--pb-accent-on-light);"></i> Quick Jump to Industry:
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for category in categories %}
+            <a href="#cat-{{ category.category_id }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 bg-white text-dark text-decoration-none" style="font-size: 0.82rem; font-weight: 500; border-color: #CBD5E1;">
+              {{ category.name }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 14 Core Category Directory Grid -->
+      <div class="row row-cols-1 row-cols-lg-2 g-4 mb-4">
+        {% for category in categories %}
+          <div class="col" id="cat-{{ category.category_id }}">
+            <div class="card h-100 border shadow-sm rounded-3 pb-cat-all-card" style="border-color: #E2E8F0 !important; background: #FFFFFF; transition: transform 0.2s ease, box-shadow 0.2s ease;">
+
+              <!-- Card Top Header -->
+              <div class="card-header bg-white border-bottom p-3 d-flex align-items-center justify-content-between gap-3" style="border-color: #F1F5F9 !important;">
+                <div class="d-flex align-items-center gap-3">
+                  <a href="{{ category.href }}" class="d-block flex-shrink-0" style="width: 76px; height: 76px; border-radius: 8px; overflow: hidden; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 4px;" aria-label="{{ category.name|escape }}">
+                    <img src="{{ category.image }}" alt="{{ category.name|escape }}" width="76" height="76" style="width: 100%; height: 100%; object-fit: contain;" loading="lazy" onerror="this.onerror=null;this.src='image/placeholder.png';"/>
+                  </a>
+                  <div>
+                    <h2 class="h5 fw-bold mb-1" style="font-size: 1.15rem; color: #0F294D;">
+                      <a href="{{ category.href }}" class="text-decoration-none" style="color: #0F294D;" onmouseover="this.style.color='#2563EB';" onmouseout="this.style.color='#0F294D';">
+                        {{ category.name }}
+                      </a>
+                    </h2>
+                    <div class="d-flex align-items-center gap-2">
+                      {% if category.product_total > 0 %}
+                        <span class="badge rounded-pill" style="background: #EFF6FF; color: #1D4ED8; font-weight: 600; font-size: 0.75rem; border: 1px solid #BFDBFE;">
+                          {{ category.product_total }} Products
+                        </span>
+                      {% else %}
+                        <span class="badge rounded-pill" style="background: #F8FAFC; color: #475569; font-weight: 600; font-size: 0.75rem; border: 1px solid #E2E8F0;">
+                          Wholesale Direct
+                        </span>
+                      {% endif %}
+                      <span class="text-muted small">|</span>
+                      <span class="text-muted small" style="font-size: 0.78rem;">{{ category.subcategories|length }} Specialized Verticals</span>
+                    </div>
+                  </div>
+                </div>
+
+                <a href="{{ category.href }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 flex-shrink-0 text-nowrap" style="font-weight: 600; font-size: 0.8rem;">
+                  Explore <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+              </div>
+
+              <!-- Card Subcategories List -->
+              <div class="card-body p-3">
+                <div class="text-uppercase text-muted fw-semibold small mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                  <i class="fa-solid fa-sitemap me-1 text-primary"></i> Subcategories &amp; Specialized Lines:
+                </div>
+
+                <div class="row row-cols-1 row-cols-sm-2 g-2">
+                  {% for sub in category.subcategories %}
+                    <div class="col">
+                      <a href="{{ sub.href }}" class="d-flex align-items-center py-1 px-2 rounded text-decoration-none pb-cat-sub-link" style="color: #334155; font-size: 0.85rem; font-weight: 500; transition: background 0.15s ease, color 0.15s ease;">
+                        <i class="fa-solid fa-angle-right me-2 text-primary" style="font-size: 0.72rem; flex-shrink: 0;"></i>
+                        <span class="text-truncate" title="{{ sub.name|escape }}">{{ sub.name }}</span>
+                        {% if sub.product_total > 0 %}
+                          <span class="badge rounded-pill bg-light text-muted ms-auto small" style="font-size: 0.68rem;">{{ sub.product_total }}</span>
+                        {% endif %}
+                      </a>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Card Bottom Footer -->
+              <div class="card-footer bg-light border-top p-2 px-3 d-flex align-items-center justify-content-between" style="border-color: #F1F5F9 !important;">
+                <span class="text-muted small" style="font-size: 0.75rem;">
+                  <i class="fa-solid fa-shield-check text-success me-1"></i> Verified Indian Suppliers &amp; Exporters
+                </span>
+                <a href="{{ category.href }}" class="small text-decoration-none fw-semibold" style="color: #2563EB; font-size: 0.78rem;">
+                  View All {{ category.name }} &rsaquo;
+                </a>
+              </div>
+
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Bottom Sourcing Assistance RFQ Strip -->
+      <div class="p-4 rounded-3 border mb-4 text-center text-md-start" style="background: #F8FAFC; border-color: #E2E8F0 !important;">
+        <div class="row align-items-center g-3">
+          <div class="col-md-8">
+            <h3 class="h5 fw-bold mb-1" style="color: #0F294D;">Can't find the exact specification or product?</h3>
+            <p class="text-muted mb-0 small" style="font-size: 0.9rem;">
+              Post your wholesale requirement (RFQ) and get verified quotations directly from Indian manufacturers within 24 hours.
+            </p>
+          </div>
+          <div class="col-md-4 text-md-end text-center">
+            <a href="{{ rfq_action }}" class="btn btn-primary px-4 py-2 rounded-pill fw-bold shadow-sm" style="background: #2563EB; border-color: #2563EB;">
+              <i class="fa-solid fa-paper-plane me-1"></i> Post Buy Requirement
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
+</div>
+
+<style>
+.pb-cat-all-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 41, 77, 0.08) !important;
+}
+.pb-cat-sub-link:hover {
+  background-color: #F1F5F9;
+  color: #2563EB !important;
+}
+</style>
+
+{{ footer }}
