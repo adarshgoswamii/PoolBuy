@@ -97,6 +97,10 @@ class Login extends \Opencart\System\Engine\Controller {
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
+		// Both pages contain the PoolBuy registration wizard. Keep other tabs valid.
+		$this->session->data['pb_register_token'] ??= bin2hex(random_bytes(32));
+		$data['pb_register_token'] = $this->session->data['pb_register_token'];
+
 		$this->response->setOutput($this->load->view('account/login', $data));
 	}
 

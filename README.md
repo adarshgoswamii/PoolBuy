@@ -1,25 +1,22 @@
 # PoolBuy
 
-[Run the restored OpenCart demo](START-HERE.md) · [Product page](docs/storefront/shirt.jpg)
+PoolBuy is a wholesale marketplace. Buyers combine orders to meet a supplier’s minimum quantity and unlock volume prices.
 
-![PoolBuy storefront](docs/storefront/home.jpg)
+[Browse the public demo](https://poolbuy-storefront-adarsh.beneficialdish16.chatgpt.site)
 
-PoolBuy is a wholesale marketplace built on OpenCart. Buyers combine smaller orders to reach a seller’s minimum quantity. When a pool locks, the best unlocked price tier applies to everyone in the pool.
+Open **Browse Categories**, choose **Fashion & Accessories**, then **Footwear**. Select a product to see its price tiers and pool progress. The public preview is read-only and uses sample data.
 
-## My internship work
+## Run locally
 
-At Click Microsystem I worked on the product catalog, category navigation, search filters and cart and checkout flows. My work spanned PHP controllers, MySQL queries and Twig storefront templates.
+With Docker Compose installed, run this from the repository root.
 
-## Explore the implementation
+```sh
+docker compose -f compose.demo.yaml up --build
+```
 
-| Area | Start here |
-| --- | --- |
-| Storefront and buyer flows | [Catalog extension](upload/extension/poolbuy/catalog/) |
-| Marketplace administration | [Admin extension](upload/extension/poolbuy/admin/) |
-| Local setup and checks | [PoolBuy guide](POOLBUY.md) and [verification scripts](tools/poolbuy/) |
+Open [the local store](http://127.0.0.1:8309/). Sign in with `buyer@example.invalid` and `DemoBuyer!42`. This shared account is for sample data only. Stopping the database clears the demo data.
 
-The guide uses Docker Compose and PowerShell to set up a local sample store. Keep the sample credentials and database ports confined to an isolated development environment.
+## Stack and credits
 
-## Attribution
-
-This repository includes the OpenCart platform alongside the PoolBuy extension. See the [original OpenCart documentation](OPENCART.md) and [license](LICENSE.md).
+PoolBuy uses OpenCart 4.1.0.4, PHP 8.4, MariaDB, Twig and JavaScript.
+See the [hosted demo setup](tools/demo/HOSTING.md), [OpenCart documentation](OPENCART.md) and [GNU GPL v3 or later](LICENSE.md). Third-party components retain their own notices.

@@ -1,0 +1,46 @@
+name: poolbuy-hosted-demo
+services:
+  demo-db:
+    image: mariadb:11.8
+    networks: [private]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${PB_ROOT_PASSWORD:?Generate an ephemeral root password}
+      MARIADB_DATABASE: poolbuy_demo
+      MARIADB_USER: poolbuy_preview
+      MARIADB_PASSWORD: ${PB_DEMO_PASSWORD:?Generate an ephemeral database password}
+    tmpfs:
+      - /var/lib/mysql:size=512m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 4s
+      timeout: 5s
+      retries: 30
+  storefront:
+    build:
+      context: .
+      dockerfile: tools/demo/Dockerfile
+      args:
+        PHP_VARIANT: fpm
+    networks: [private]
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    environment:
+      PB_HOST: ${PB_HOST:?Set the demo hostname}
+      PB_DEMO_PASSWORD: ${PB_DEMO_PASSWORD:?Generate an ephemeral database password}
+  edge:
+    image: caddy:2-alpine
+    networks: [public, private]
+    depends_on: [storefront]
+    ports: ["80:80", "443:443"]
+    environment:
+      PB_HOST: ${PB_HOST:?Set the demo hostname}
+    volumes:
+      - ./tools/demo/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+networks:
+  public: {}
+  private:
+    internal: true
+volumes:
+  certificates: {}

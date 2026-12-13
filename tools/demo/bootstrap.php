@@ -1,5 +1,5 @@
 <?php
-// Local demo only. Run once after the OpenCart CLI install, before starting the web server.
+// Disposable demo only. Run once after the OpenCart CLI install, before starting the web server.
 if (PHP_SAPI !== 'cli') exit(1);
 date_default_timezone_set("UTC");
 require __DIR__ . '/../../upload/config.php';
@@ -51,3 +51,18 @@ foreach (['addProduct', 'editProduct'] as $action) {
     $db->query("INSERT INTO oc_event (code,description,`trigger`,action,status,sort_order) VALUES
     ('pb_demo_$action','Ensure a current buying pool','admin/model/catalog/product.$action/after','extension/poolbuy/event/product.autoCreatePool',1,1)");
 }
+
+// No operational admin account or mail handlers in a hosted preview.
+if (getenv('PB_HOST')) {
+    $db->query("UPDATE oc_user SET status=0");
+    $db->query("UPDATE oc_event SET status=0 WHERE action LIKE 'mail/%' OR action LIKE '%/mail/%'");
+    $db->query("UPDATE oc_setting SET value='' WHERE `key` IN ('config_mail_smtp_hostname','config_mail_smtp_username','config_mail_smtp_password','config_mail_alert_email')");
+}
+
+// Public sample credentials, never used for an administrator or database account.
+$hash = password_hash('DemoBuyer!42', PASSWORD_DEFAULT);
+$buyer = $db->prepare("INSERT INTO oc_customer SET customer_group_id=1, store_id=0, language_id=1,
+    firstname='Demo', lastname='Buyer', email='buyer@example.invalid', telephone='',
+    custom_field='{}', password=?, newsletter=0, ip='127.0.0.1', status=1, date_added=NOW()");
+$buyer->bind_param('s', $hash);
+$buyer->execute();

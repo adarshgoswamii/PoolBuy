@@ -166,6 +166,7 @@
         <div id="pb-auth-reg-alert" class="alert alert-danger" style="display: none;"></div>
 
         <form id="pb-auth-form-register" action="index.php?route=extension/poolbuy/auth.register" method="post" novalidate>
+          <input type="hidden" name="pb_register_token" value="{{ pb_register_token }}"/>
           <input type="hidden" name="customer_group_id" id="pb-auth-customer-group-id" value="1"/>
           <input type="hidden" name="country_id" value="99"/>
           {% if redirect %}

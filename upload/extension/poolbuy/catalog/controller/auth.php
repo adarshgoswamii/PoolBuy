@@ -267,6 +267,19 @@ class Auth extends \Opencart\System\Engine\Controller {
 
 		$json = ['error' => []];
 
+		$expected = $this->session->data['pb_register_token'] ?? null;
+		$submitted = $this->request->post['pb_register_token'] ?? null;
+
+		if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' ||
+			!is_string($expected) || $expected === '' || !is_string($submitted) || !hash_equals($expected, $submitted)) {
+			$json['error']['general'] = 'Please reload the page and submit the registration form again.';
+			$this->response->addHeader('HTTP/1.1 403 Forbidden');
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
+
 		// 1. Honeypot check (anti-bot)
 		if (!empty($this->request->post['pb_auth_website'])) {
 			$json['error']['general'] = 'Automated submission rejected.';
@@ -416,6 +429,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 		// Call OpenCart's native model (triggers native events, emails & approvals)
 		$this->load->model('account/customer');
 		$customerId = $this->model_account_customer->addCustomer($customerData);
+		unset($this->session->data['pb_register_token']);
 
 		// Save delivery address to OpenCart's native address book
 		$this->load->model('account/address');
