@@ -15,12 +15,14 @@ class PricingService {
 
 	/**
 	 * Static in-memory cache for product tax class mappings
+	 *
 	 * @var array<int, int> [product_id => tax_class_id]
 	 */
 	private static array $product_tax_classes = [];
 
 	/**
 	 * Static in-memory cache for tax rates
+	 *
 	 * @var array<int, float> [tax_class_id => gst_rate]
 	 */
 	private static array $tax_class_rates = [
@@ -73,6 +75,7 @@ class PricingService {
 		}
 
 		$tax_class_id = self::$product_tax_classes[$product_id] ?? 13;
+
 		return self::getGstRateByTaxClass($tax_class_id);
 	}
 
@@ -106,7 +109,7 @@ class PricingService {
 		}
 
 		// Sort ascending by min_qty
-		usort($normalized, static fn(array $a, array $b): int => $a['min_qty'] <=> $b['min_qty']);
+		usort($normalized, static fn (array $a, array $b): int => $a['min_qty'] <=> $b['min_qty']);
 
 		$result = [];
 		$refBase = $base_price > 0 ? $base_price : ($normalized[0]['price'] ?? 0.0);
@@ -248,6 +251,7 @@ class PricingService {
 				$product_id,
 				implode('; ', $validation['errors'])
 			));
+
 			return [];
 		}
 
@@ -291,8 +295,10 @@ class PricingService {
 		}
 		if (!empty($tiers)) {
 			$ladder = self::normaliseTiers($tiers);
+
 			return $ladder[0]['price'];
 		}
+
 		return round($fallback_price, self::SCALE);
 	}
 
@@ -363,23 +369,23 @@ class PricingService {
 		$savingsPercent = $baseSubtotal > 0 ? (int)round(($savings / $baseSubtotal) * 100) : 0;
 
 		return [
-			'quantity'               => $quantity,
-			'moq'                    => $moq,
-			'is_below_moq'           => $isBelowMoq,
-			'moq_error'              => $moqError,
-			'unit_price'             => $unitPriceClean,
-			'base_price'             => $basePriceClean,
-			'subtotal'               => $subtotal,
-			'gst_rate'               => $gstRateClean,
-			'gst_amount'             => $gstAmount,
-			'total'                  => $total,
-			'savings'                => $savings,
-			'savings_percent'        => $savingsPercent,
-			'unit_price_formatted'   => self::formatMoney($unitPriceClean),
-			'subtotal_formatted'     => self::formatMoney($subtotal),
-			'gst_amount_formatted'   => self::formatMoney($gstAmount),
-			'total_formatted'        => self::formatMoney($total),
-			'savings_formatted'      => self::formatMoney($savings)
+			'quantity'             => $quantity,
+			'moq'                  => $moq,
+			'is_below_moq'         => $isBelowMoq,
+			'moq_error'            => $moqError,
+			'unit_price'           => $unitPriceClean,
+			'base_price'           => $basePriceClean,
+			'subtotal'             => $subtotal,
+			'gst_rate'             => $gstRateClean,
+			'gst_amount'           => $gstAmount,
+			'total'                => $total,
+			'savings'              => $savings,
+			'savings_percent'      => $savingsPercent,
+			'unit_price_formatted' => self::formatMoney($unitPriceClean),
+			'subtotal_formatted'   => self::formatMoney($subtotal),
+			'gst_amount_formatted' => self::formatMoney($gstAmount),
+			'total_formatted'      => self::formatMoney($total),
+			'savings_formatted'    => self::formatMoney($savings)
 		];
 	}
 

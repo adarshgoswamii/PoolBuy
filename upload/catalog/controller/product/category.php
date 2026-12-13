@@ -181,9 +181,9 @@ class Category extends \Opencart\System\Engine\Controller {
 				$cCounts = [];
 				if (!empty($child_ids)) {
 					$cq = $this->db->query("
-						SELECT category_id, COUNT(DISTINCT product_id) as total 
-						FROM `" . DB_PREFIX . "product_to_category` 
-						WHERE category_id IN (" . implode(',', array_map('intval', $child_ids)) . ") 
+						SELECT category_id, COUNT(DISTINCT product_id) as total
+						FROM `" . DB_PREFIX . "product_to_category`
+						WHERE category_id IN (" . implode(',', array_map('intval', $child_ids)) . ")
 						GROUP BY category_id
 					");
 					foreach ($cq->rows as $r) {
@@ -213,9 +213,9 @@ class Category extends \Opencart\System\Engine\Controller {
 					$sCounts = [];
 					if (!empty($sib_ids)) {
 						$sq = $this->db->query("
-							SELECT category_id, COUNT(DISTINCT product_id) as total 
-							FROM `" . DB_PREFIX . "product_to_category` 
-							WHERE category_id IN (" . implode(',', array_map('intval', $sib_ids)) . ") 
+							SELECT category_id, COUNT(DISTINCT product_id) as total
+							FROM `" . DB_PREFIX . "product_to_category`
+							WHERE category_id IN (" . implode(',', array_map('intval', $sib_ids)) . ")
 							GROUP BY category_id
 						");
 						foreach ($sq->rows as $r) {
@@ -225,8 +225,8 @@ class Category extends \Opencart\System\Engine\Controller {
 
 					if ($parent_info) {
 						$pq = $this->db->query("
-							SELECT COUNT(DISTINCT product_id) as total 
-							FROM `" . DB_PREFIX . "product_to_category` 
+							SELECT COUNT(DISTINCT product_id) as total
+							FROM `" . DB_PREFIX . "product_to_category`
 							WHERE category_id = '" . (int)$parent_id . "'
 						");
 						$parent_total = (int)($pq->row['total'] ?? 0);

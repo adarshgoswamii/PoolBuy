@@ -13,9 +13,9 @@ class Product extends \Opencart\System\Engine\Controller {
 	/**
 	 * Auto-create or ensure active pool on product add/edit
 	 *
-	 * @param string $route
+	 * @param string            $route
 	 * @param array<int, mixed> $args
-	 * @param mixed $output
+	 * @param mixed             $output
 	 *
 	 * @return void
 	 */
@@ -32,10 +32,14 @@ class Product extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
-		if (!$this->config->get('module_poolbuy_status')) return;
+		if (!$this->config->get('module_poolbuy_status')) {
+			return;
+		}
 		require_once DIR_EXTENSION . 'poolbuy/system/library/default_pool.php';
 		\Opencart\System\Library\Extension\Poolbuy\DefaultPool::ensure(
-			$this->db, $product_id, (int)$this->config->get('config_language_id')
+			$this->db,
+			$product_id,
+			(int)$this->config->get('config_language_id')
 		);
 	}
 }

@@ -13,6 +13,7 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Add an RFQ
 	 *
 	 * @param array<string, mixed> $data
+	 *
 	 * @return int
 	 */
 	public function addRfq(array $data): int {
@@ -63,6 +64,7 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * @param string $file_path
 	 * @param int    $file_size
 	 * @param string $mime_type
+	 *
 	 * @return int
 	 */
 	public function addAttachment(int $rfq_id, string $original_name, string $stored_name, string $file_path, int $file_size, string $mime_type): int {
@@ -84,10 +86,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get RFQ by ID
 	 *
 	 * @param int $rfq_id
+	 *
 	 * @return array<string, mixed>|null
 	 */
 	public function getRfq(int $rfq_id): ?array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_rfq` WHERE `rfq_id` = '" . (int)$rfq_id . "'");
+
 		return $query->num_rows ? $query->row : null;
 	}
 
@@ -95,10 +99,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get RFQ by Token
 	 *
 	 * @param string $token
+	 *
 	 * @return array<string, mixed>|null
 	 */
 	public function getRfqByToken(string $token): ?array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_rfq` WHERE `access_token` = '" . $this->db->escape($token) . "'");
+
 		return $query->num_rows ? $query->row : null;
 	}
 
@@ -106,10 +112,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get RFQ by Reference
 	 *
 	 * @param string $reference
+	 *
 	 * @return array<string, mixed>|null
 	 */
 	public function getRfqByReference(string $reference): ?array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_rfq` WHERE `reference` = '" . $this->db->escape($reference) . "'");
+
 		return $query->num_rows ? $query->row : null;
 	}
 
@@ -119,6 +127,7 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * @param int $customer_id
 	 * @param int $start
 	 * @param int $limit
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function getRfqsByCustomer(int $customer_id, int $start = 0, int $limit = 20): array {
@@ -139,10 +148,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get Total RFQs by Customer ID
 	 *
 	 * @param int $customer_id
+	 *
 	 * @return int
 	 */
 	public function getTotalRfqsByCustomer(int $customer_id): int {
 		$query = $this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "poolbuy_rfq` WHERE `customer_id` = '" . (int)$customer_id . "'");
+
 		return (int)($query->row['total'] ?? 0);
 	}
 
@@ -150,10 +161,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get Attachments for an RFQ
 	 *
 	 * @param int $rfq_id
+	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	public function getAttachments(int $rfq_id): array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_rfq_attachment` WHERE `rfq_id` = '" . (int)$rfq_id . "' ORDER BY `attachment_id` ASC");
+
 		return $query->rows;
 	}
 
@@ -161,10 +174,12 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 * Get Attachment by ID
 	 *
 	 * @param int $attachment_id
+	 *
 	 * @return array<string, mixed>|null
 	 */
 	public function getAttachment(int $attachment_id): ?array {
 		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_rfq_attachment` WHERE `attachment_id` = '" . (int)$attachment_id . "'");
+
 		return $query->num_rows ? $query->row : null;
 	}
 
@@ -173,6 +188,7 @@ class Rfq extends \Opencart\System\Engine\Model {
 	 *
 	 * @param int    $rfq_id
 	 * @param string $status
+	 *
 	 * @return void
 	 */
 	public function updateStatus(int $rfq_id, string $status): void {

@@ -159,6 +159,7 @@ class Join extends \Opencart\System\Engine\Controller {
 		if (!$this->customer->isLogged()) {
 			$json['error'] = 'Please sign in to save your delivery address.';
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -214,6 +215,7 @@ class Join extends \Opencart\System\Engine\Controller {
 		if ($errors) {
 			$json['errors'] = $errors;
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 

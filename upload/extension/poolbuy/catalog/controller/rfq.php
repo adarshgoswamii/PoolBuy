@@ -43,6 +43,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		if ($this->request->server['REQUEST_METHOD'] !== 'POST') {
 			$json['error'] = 'Invalid request method. POST required.';
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -130,10 +131,10 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		// 6. Attachment Validation (Optional)
 		$file = !empty($_FILES['attachment']) ? $_FILES['attachment'] : ($this->request->files['attachment'] ?? null);
 
-		$has_attachment = is_array($file) &&
-			isset($file['error']) &&
-			((int)$file['error'] === UPLOAD_ERR_OK) &&
-			!empty($file['name']);
+		$has_attachment = is_array($file)
+			&& isset($file['error'])
+			&& ((int)$file['error'] === UPLOAD_ERR_OK)
+			&& !empty($file['name']);
 
 		$attachment_file = null;
 		if ($has_attachment) {
@@ -169,6 +170,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 			$json['error'] = 'Please correct the highlighted fields.';
 			$json['errors'] = $errors;
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -319,6 +321,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 
 		if (!$rfq) {
 			$this->response->redirect($this->url->link('extension/poolbuy/rfq', 'language=' . $language));
+
 			return;
 		}
 
@@ -333,6 +336,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 
 		if (!$is_owner) {
 			$this->response->redirect($this->url->link('account/login', 'language=' . $language));
+
 			return;
 		}
 
@@ -403,6 +407,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		if (!$attachment) {
 			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 404 Not Found');
 			echo 'File not found.';
+
 			return;
 		}
 
@@ -410,6 +415,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		if (!$rfq) {
 			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 404 Not Found');
 			echo 'RFQ not found.';
+
 			return;
 		}
 
@@ -424,6 +430,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		if (!$is_owner) {
 			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 403 Forbidden');
 			echo 'Access denied.';
+
 			return;
 		}
 
@@ -431,6 +438,7 @@ class Rfq extends \Opencart\System\Engine\Controller {
 		if (!file_exists($file_path)) {
 			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 404 Not Found');
 			echo 'Attachment file does not exist on server storage.';
+
 			return;
 		}
 

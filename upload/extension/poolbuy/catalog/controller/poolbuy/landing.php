@@ -151,12 +151,12 @@ class Landing extends \Opencart\System\Engine\Controller {
 			$data['trending_products'] = [];
 
 			// Fetch products, prioritizing those with active pools so live buying pools are front and center
-			$sql = "SELECT p.*, pd.`name` 
-			        FROM `" . DB_PREFIX . "product` p 
+			$sql = "SELECT p.*, pd.`name`
+			        FROM `" . DB_PREFIX . "product` p
 			        LEFT JOIN `" . DB_PREFIX . "product_description` pd ON (p.`product_id` = pd.`product_id` AND pd.`language_id` = '" . (int)$this->config->get('config_language_id') . "')
-			        LEFT JOIN `" . DB_PREFIX . "product_to_store` p2s ON (p.`product_id` = p2s.`product_id`) 
+			        LEFT JOIN `" . DB_PREFIX . "product_to_store` p2s ON (p.`product_id` = p2s.`product_id`)
 			        WHERE p.`status` = '1' AND p.`date_available` <= NOW() AND p2s.`store_id` = '" . (int)$this->config->get('config_store_id') . "'
-			        ORDER BY (p.`image` <> '') DESC, (p.`product_id` IN (SELECT `product_id` FROM `" . DB_PREFIX . "poolbuy_pool` WHERE `status` = 'active' AND `date_end` > NOW())) DESC, p.`date_added` DESC 
+			        ORDER BY (p.`image` <> '') DESC, (p.`product_id` IN (SELECT `product_id` FROM `" . DB_PREFIX . "poolbuy_pool` WHERE `status` = 'active' AND `date_end` > NOW())) DESC, p.`date_added` DESC
 			        LIMIT 8";
 			$prod_query = $this->db->query($sql);
 			$products = $prod_query->rows;
@@ -165,10 +165,10 @@ class Landing extends \Opencart\System\Engine\Controller {
 			$pools_by_pid = [];
 
 			if ($product_ids) {
-				$p_sql = "SELECT p.*, s.`name` AS `seller_name`, s.`location` AS `seller_location` 
-				          FROM `" . DB_PREFIX . "poolbuy_pool` p 
-				          LEFT JOIN `" . DB_PREFIX . "poolbuy_seller` s ON (p.`seller_id` = s.`seller_id`) 
-				          WHERE p.`product_id` IN (" . implode(',', array_map('intval', $product_ids)) . ") 
+				$p_sql = "SELECT p.*, s.`name` AS `seller_name`, s.`location` AS `seller_location`
+				          FROM `" . DB_PREFIX . "poolbuy_pool` p
+				          LEFT JOIN `" . DB_PREFIX . "poolbuy_seller` s ON (p.`seller_id` = s.`seller_id`)
+				          WHERE p.`product_id` IN (" . implode(',', array_map('intval', $product_ids)) . ")
 				            AND p.`status` IN ('active', 'reached', 'closed', 'fulfilled', 'expired')
 				          ORDER BY FIELD(p.`status`, 'active', 'reached', 'closed', 'fulfilled', 'expired'), p.`pool_id` DESC";
 				$p_query = $this->db->query($p_sql);

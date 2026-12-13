@@ -44,18 +44,27 @@ class Pool extends \Opencart\System\Engine\Model {
 	 * @return array<string, mixed>
 	 */
 	public function getPoolByProductId(int $product_id): array {
-		$sql = $this->baseSelect() . " WHERE p.product_id=" . (int)$product_id .
-			" AND p.status='active' AND p.date_start <= NOW() AND p.date_end > NOW() ORDER BY p.pool_id DESC LIMIT 1";
+		$sql = $this->baseSelect() . " WHERE p.product_id=" . (int)$product_id
+			. " AND p.status='active' AND p.date_start <= NOW() AND p.date_end > NOW() ORDER BY p.pool_id DESC LIMIT 1";
 		$row = $this->db->query($sql)->row;
-		if ($row) return $row;
+		if ($row) {
+			return $row;
+		}
 		$this->autoCreateDefaultPool(['product_id' => $product_id]);
+
 		return $this->db->query($sql)->row;
 	}
 
+	/**
+	 * @param array{product_id:int} $product
+	 */
 	public function autoCreateDefaultPool(array $product): int {
 		require_once DIR_EXTENSION . 'poolbuy/system/library/default_pool.php';
+
 		return \Opencart\System\Library\Extension\Poolbuy\DefaultPool::ensure(
-			$this->db, (int)$product['product_id'], (int)$this->config->get('config_language_id')
+			$this->db,
+			(int)$product['product_id'],
+			(int)$this->config->get('config_language_id')
 		);
 	}
 
@@ -390,8 +399,8 @@ class Pool extends \Opencart\System\Engine\Model {
 
 		if (!empty($data['filter_filter'])) {
 			$filters = explode(',', (string)$data['filter_filter']);
-			$prepared_filters = array_map(fn($f) => (int)$f, $filters);
-			$prepared_filters = array_filter($prepared_filters, fn($f) => $f > 0);
+			$prepared_filters = array_map(fn ($f) => (int)$f, $filters);
+			$prepared_filters = array_filter($prepared_filters, fn ($f) => $f > 0);
 			if ($prepared_filters) {
 				$conditions[] = "p.`product_id` IN (SELECT `pf`.`product_id` FROM `" . DB_PREFIX . "product_filter` `pf` WHERE `pf`.`filter_id` IN (" . implode(',', $prepared_filters) . "))";
 			}

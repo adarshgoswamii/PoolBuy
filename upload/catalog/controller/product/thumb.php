@@ -14,7 +14,9 @@ use Opencart\System\Library\Extension\Poolbuy\PricingService;
  * @package Opencart\Catalog\Controller\Product
  */
 class Thumb extends \Opencart\System\Engine\Controller {
-	/** @var array<int|string, array<string, mixed>>|null */
+	/**
+	 * @var array<int|string, array<string, mixed>>|null
+	 */
 	private static ?array $all_pools_by_product = null;
 
 	/**
@@ -29,9 +31,9 @@ class Thumb extends \Opencart\System\Engine\Controller {
 			PricingService::primeProductTaxClasses($this->db);
 
 			if (self::$all_pools_by_product === null) {
-				$sql = "SELECT p.*, s.`gst_verified`, s.`name` AS `seller_name`, s.`location` AS `seller_location` 
-				        FROM `" . DB_PREFIX . "poolbuy_pool` p 
-				        LEFT JOIN `" . DB_PREFIX . "poolbuy_seller` s ON (p.`seller_id` = s.`seller_id`) 
+				$sql = "SELECT p.*, s.`gst_verified`, s.`name` AS `seller_name`, s.`location` AS `seller_location`
+				        FROM `" . DB_PREFIX . "poolbuy_pool` p
+				        LEFT JOIN `" . DB_PREFIX . "poolbuy_seller` s ON (p.`seller_id` = s.`seller_id`)
 				        WHERE p.`status` IN ('active', 'reached', 'closed', 'fulfilled', 'expired')
 				        ORDER BY FIELD(p.`status`, 'active', 'reached', 'closed', 'fulfilled', 'expired'), p.`pool_id` DESC";
 				$query = $this->db->query($sql);

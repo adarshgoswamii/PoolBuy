@@ -308,10 +308,10 @@ class Product extends \Opencart\System\Engine\Controller {
 			$data['reviews'] = (int)$product_info['reviews'];
 			$data['product_schema'] = json_encode([
 				'@context' => 'https://schema.org',
-				'@type' => 'Product',
-				'name' => html_entity_decode($product_info['name'], ENT_QUOTES, 'UTF-8'),
-				'sku' => $product_info['sku'] ?? $product_info['model'],
-				'url' => html_entity_decode($this->url->link('product/product', 'product_id=' . (int)$product_id), ENT_QUOTES, 'UTF-8')
+				'@type'    => 'Product',
+				'name'     => html_entity_decode($product_info['name'], ENT_QUOTES, 'UTF-8'),
+				'sku'      => $product_info['sku'] ?? $product_info['model'],
+				'url'      => html_entity_decode($this->url->link('product/product', 'product_id=' . (int)$product_id), ENT_QUOTES, 'UTF-8')
 			], JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE);
 			$data['rating'] = $product_info['rating'];
 			$data['review_status'] = (int)$this->config->get('config_review_status');
@@ -527,15 +527,15 @@ class Product extends \Opencart\System\Engine\Controller {
 					$moq_buyer = $min_buyer > 0 ? $min_buyer : $moq;
 
 					$data['pool_info'] = [
-						'pool_id'          => (int)$pool['pool_id'],
-						'status'           => $pool['status'],
-						'reference'        => $pool['reference'] ?? '',
-						'reserved_qty'     => (int)$pool['reserved_qty'],
-						'moq_target'       => (int)$pool['moq_target'],
-						'unit_label'       => $pool['unit_label'] ?? 'Units',
-						'moq_buyer'        => $moq_buyer,
-						'fill_percentage'  => $pool['moq_target'] > 0 ? min(100, (int)round(($pool['reserved_qty'] / $pool['moq_target']) * 100)) : 0,
-						'join_url'         => $join_url
+						'pool_id'         => (int)$pool['pool_id'],
+						'status'          => $pool['status'],
+						'reference'       => $pool['reference'] ?? '',
+						'reserved_qty'    => (int)$pool['reserved_qty'],
+						'moq_target'      => (int)$pool['moq_target'],
+						'unit_label'      => $pool['unit_label'] ?? 'Units',
+						'moq_buyer'       => $moq_buyer,
+						'fill_percentage' => $pool['moq_target'] > 0 ? min(100, (int)round(($pool['reserved_qty'] / $pool['moq_target']) * 100)) : 0,
+						'join_url'        => $join_url
 					];
 
 					if ($min_buyer > 0) {
@@ -592,7 +592,7 @@ class Product extends \Opencart\System\Engine\Controller {
 							];
 						}
 					}
-					usort($discount_tiers, static fn(array $a, array $b): int => $a['min_qty'] <=> $b['min_qty']);
+					usort($discount_tiers, static fn (array $a, array $b): int => $a['min_qty'] <=> $b['min_qty']);
 					$tierCount = count($discount_tiers);
 					for ($i = 0; $i < $tierCount; $i++) {
 						if ($i + 1 < $tierCount) {

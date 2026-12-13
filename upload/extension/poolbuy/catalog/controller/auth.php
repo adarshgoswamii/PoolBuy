@@ -19,474 +19,486 @@ use Opencart\System\Library\Extension\Poolbuy\PricingService;
  * @package Opencart\Catalog\Controller\Extension\Poolbuy
  */
 class Auth extends \Opencart\System\Engine\Controller {
+	/**
+	 * Rate-limited duplicate email check
+	 * Endpoint: index.php?route=extension/poolbuy/auth.checkEmail
+	 */
+	public function checkEmail(): void {
+		$json = [];
 
-    /**
-     * Rate-limited duplicate email check
-     * Endpoint: index.php?route=extension/poolbuy/auth.checkEmail
-     */
-    public function checkEmail(): void {
-        $json = [];
+		$email = trim((string)($this->request->post['email'] ?? ($this->request->get['email'] ?? '')));
 
-        $email = trim((string)($this->request->post['email'] ?? ($this->request->get['email'] ?? '')));
+		if (!$this->checkRateLimit('email_check', 30, 60)) {
+			$json['available'] = false;
+			$json['error'] = 'Too many requests. Please wait a moment.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-        if (!$this->checkRateLimit('email_check', 30, 60)) {
-            $json['available'] = false;
-            $json['error'] = 'Too many requests. Please wait a moment.';
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+			return;
+		}
 
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $json['available'] = false;
-            $json['error'] = 'Invalid email address';
-        } else {
-            $this->load->model('account/customer');
-            $total = (int)$this->model_account_customer->getTotalCustomersByEmail($email);
-            $json['available'] = ($total === 0);
-        }
+		if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$json['available'] = false;
+			$json['error'] = 'Invalid email address';
+		} else {
+			$this->load->model('account/customer');
+			$total = (int)$this->model_account_customer->getTotalCustomersByEmail($email);
+			$json['available'] = ($total === 0);
+		}
 
-        $this->response->addHeader('Content-Type: application/json');
-        $this->response->setOutput(json_encode($json));
-    }
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
 
-    /**
-     * Indian postal pincode lookup with city/state auto-fill
-     * Endpoint: index.php?route=extension/poolbuy/auth.pincode
-     */
-    public function pincode(): void {
-        $json = ['success' => false];
+	/**
+	 * Indian postal pincode lookup with city/state auto-fill
+	 * Endpoint: index.php?route=extension/poolbuy/auth.pincode
+	 */
+	public function pincode(): void {
+		$json = ['success' => false];
 
-        $pincode = trim((string)($this->request->get['pincode'] ?? ($this->request->post['pincode'] ?? '')));
+		$pincode = trim((string)($this->request->get['pincode'] ?? ($this->request->post['pincode'] ?? '')));
 
-        $val = AuthValidator::validatePincode($pincode);
-        if (!$val['valid']) {
-            $json['error'] = $val['error'];
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+		$val = AuthValidator::validatePincode($pincode);
+		if (!$val['valid']) {
+			$json['error'] = $val['error'];
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-        if (!$this->checkRateLimit('pincode_' . oc_get_ip(), 30, 60)) {
-            $json['error'] = 'Rate limit exceeded';
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+			return;
+		}
 
-        // Fetch from India Post API with 2.5s strict timeout
-        $apiUrl = 'https://api.postalpincode.in/pincode/' . urlencode($val['pincode']);
-        $ctx = stream_context_create([
-            'http' => [
-                'timeout' => 2.5,
-                'ignore_errors' => true,
-                'header' => "User-Agent: PoolBuy-B2B-Marketplace/1.0\r\n"
-            ]
-        ]);
+		if (!$this->checkRateLimit('pincode_' . oc_get_ip(), 30, 60)) {
+			$json['error'] = 'Rate limit exceeded';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-        $response = @file_get_contents($apiUrl, false, $ctx);
-        if ($response !== false) {
-            $data = json_decode($response, true);
-            if (!empty($data[0]['Status']) && $data[0]['Status'] === 'Success' && !empty($data[0]['PostOffice'][0])) {
-                $po = $data[0]['PostOffice'][0];
-                $city = trim($po['District'] ?? ($po['Block'] ?? ''));
-                $state = trim($po['State'] ?? '');
+			return;
+		}
 
-                // Find matching zone in India (country_id = 99)
-                $zone_id = 0;
-                if (!empty($state)) {
-                    $zoneQuery = $this->db->query("SELECT z.zone_id, zd.name FROM `" . DB_PREFIX . "zone` z JOIN `" . DB_PREFIX . "zone_description` zd ON z.zone_id = zd.zone_id WHERE z.country_id = 99 AND (LOWER(zd.name) = LOWER('" . $this->db->escape($state) . "') OR LOWER(z.code) = LOWER('" . $this->db->escape($state) . "')) LIMIT 1");
-                    if ($zoneQuery->num_rows) {
-                        $zone_id = (int)$zoneQuery->row['zone_id'];
-                    }
-                }
+		// Fetch from India Post API with 2.5s strict timeout
+		$apiUrl = 'https://api.postalpincode.in/pincode/' . urlencode($val['pincode']);
+		$ctx = stream_context_create([
+			'http' => [
+				'timeout'       => 2.5,
+				'ignore_errors' => true,
+				'header'        => "User-Agent: PoolBuy-B2B-Marketplace/1.0\r\n"
+			]
+		]);
 
-                $json = [
-                    'success' => true,
-                    'city'    => $city,
-                    'state'   => $state,
-                    'zone_id' => $zone_id
-                ];
-            }
-        }
+		$response = @file_get_contents($apiUrl, false, $ctx);
+		if ($response !== false) {
+			$data = json_decode($response, true);
+			if (!empty($data[0]['Status']) && $data[0]['Status'] === 'Success' && !empty($data[0]['PostOffice'][0])) {
+				$po = $data[0]['PostOffice'][0];
+				$city = trim($po['District'] ?? ($po['Block'] ?? ''));
+				$state = trim($po['State'] ?? '');
 
-        $this->response->addHeader('Content-Type: application/json');
-        $this->response->setOutput(json_encode($json));
-    }
+				// Find matching zone in India (country_id = 99)
+				$zone_id = 0;
+				if (!empty($state)) {
+					$zoneQuery = $this->db->query("SELECT z.zone_id, zd.name FROM `" . DB_PREFIX . "zone` z JOIN `" . DB_PREFIX . "zone_description` zd ON z.zone_id = zd.zone_id WHERE z.country_id = 99 AND (LOWER(zd.name) = LOWER('" . $this->db->escape($state) . "') OR LOWER(z.code) = LOWER('" . $this->db->escape($state) . "')) LIMIT 1");
+					if ($zoneQuery->num_rows) {
+						$zone_id = (int)$zoneQuery->row['zone_id'];
+					}
+				}
 
-    /**
-     * Returns live pool card data, cached for 10 minutes
-     *
-     * @return array<string, mixed>|null
-     */
-    public function getLivePoolData(): ?array {
-        $cacheKey = 'poolbuy.auth.live_pool_v2';
-        $cached = $this->cache->get($cacheKey);
+				$json = [
+					'success' => true,
+					'city'    => $city,
+					'state'   => $state,
+					'zone_id' => $zone_id
+				];
+			}
+		}
 
-        if (!empty($cached) && is_array($cached)) {
-            return !empty($cached['has_pool']) ? $cached['pool'] : null;
-        }
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
 
-        // Query active pool 40-90% filled closing soonest
-        $sql = "SELECT p.*, (p.reserved_qty / p.moq_target) AS fill_ratio 
-                FROM `" . DB_PREFIX . "poolbuy_pool` p 
-                WHERE p.status = 'active' 
-                  AND p.date_end > NOW() 
-                  AND p.moq_target > 0 
-                  AND (p.reserved_qty / p.moq_target) >= 0.40 
-                  AND (p.reserved_qty / p.moq_target) <= 0.90 
-                ORDER BY p.date_end ASC 
+	/**
+	 * Returns live pool card data, cached for 10 minutes
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function getLivePoolData(): ?array {
+		$cacheKey = 'poolbuy.auth.live_pool_v2';
+		$cached = $this->cache->get($cacheKey);
+
+		if (!empty($cached) && is_array($cached)) {
+			return !empty($cached['has_pool']) ? $cached['pool'] : null;
+		}
+
+		// Query active pool 40-90% filled closing soonest
+		$sql = "SELECT p.*, (p.reserved_qty / p.moq_target) AS fill_ratio
+                FROM `" . DB_PREFIX . "poolbuy_pool` p
+                WHERE p.status = 'active'
+                  AND p.date_end > NOW()
+                  AND p.moq_target > 0
+                  AND (p.reserved_qty / p.moq_target) >= 0.40
+                  AND (p.reserved_qty / p.moq_target) <= 0.90
+                ORDER BY p.date_end ASC
                 LIMIT 1";
 
-        $query = $this->db->query($sql);
+		$query = $this->db->query($sql);
 
-        if (!$query->num_rows) {
-            $this->cache->set($cacheKey, ['has_pool' => false], 600);
-            return null;
-        }
+		if (!$query->num_rows) {
+			$this->cache->set($cacheKey, ['has_pool' => false], 600);
 
-        $row = $query->row;
-        $productId = (int)$row['product_id'];
+			return null;
+		}
 
-        // Load product details
-        $this->load->model('catalog/product');
-        $this->load->model('tool/image');
-        $product = $this->model_catalog_product->getProduct($productId);
+		$row = $query->row;
+		$productId = (int)$row['product_id'];
 
-        if (!$product) {
-            $this->cache->set($cacheKey, ['has_pool' => false], 600);
-            return null;
-        }
+		// Load product details
+		$this->load->model('catalog/product');
+		$this->load->model('tool/image');
+		$product = $this->model_catalog_product->getProduct($productId);
 
-        // Thumbnail image
-        $image = !empty($product['image']) && is_file(DIR_IMAGE . html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'))
-            ? $this->model_tool_image->resize(html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'), 90, 90)
-            : $this->model_tool_image->resize('no_image.png', 90, 90);
+		if (!$product) {
+			$this->cache->set($cacheKey, ['has_pool' => false], 600);
 
-        // Price calculations using PricingService
-        $this->load->model('extension/poolbuy/poolbuy/pool');
-        $poolTiers = $this->model_extension_poolbuy_poolbuy_pool->getTiers((int)$row['pool_id']);
-        $basePrice = (float)$product['price'];
-        $moq = (int)$product['minimum'] > 0 ? (int)$product['minimum'] : 1;
-        $unitLabel = !empty($row['unit_label']) ? $row['unit_label'] : 'Units';
+			return null;
+		}
 
-        $validatedTiers = PricingService::validateAndFilterTiers($poolTiers, $basePrice, $moq, $productId, $unitLabel);
-        $tiers = !empty($validatedTiers) ? $validatedTiers : PricingService::normaliseTiers($poolTiers, $basePrice, $moq, $unitLabel);
+		// Thumbnail image
+		$image = !empty($product['image']) && is_file(DIR_IMAGE . html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'))
+			? $this->model_tool_image->resize(html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'), 90, 90)
+			: $this->model_tool_image->resize('no_image.png', 90, 90);
 
-        $reserved = (int)$row['reserved_qty'];
-        $target = (int)$row['moq_target'];
-        $fillPct = $target > 0 ? min(100, round(($reserved / $target) * 100)) : 0;
+		// Price calculations using PricingService
+		$this->load->model('extension/poolbuy/poolbuy/pool');
+		$poolTiers = $this->model_extension_poolbuy_poolbuy_pool->getTiers((int)$row['pool_id']);
+		$basePrice = (float)$product['price'];
+		$moq = (int)$product['minimum'] > 0 ? (int)$product['minimum'] : 1;
+		$unitLabel = !empty($row['unit_label']) ? $row['unit_label'] : 'Units';
 
-        $currentRate = PricingService::currentUnitPrice($tiers, $reserved, $basePrice);
-        $currentRateFormatted = PricingService::formatMoney($currentRate);
+		$validatedTiers = PricingService::validateAndFilterTiers($poolTiers, $basePrice, $moq, $productId, $unitLabel);
+		$tiers = !empty($validatedTiers) ? $validatedTiers : PricingService::normaliseTiers($poolTiers, $basePrice, $moq, $unitLabel);
 
-        $nextTier = PricingService::nextTier($tiers, $reserved, $currentRate);
-        $nextTierMessage = '';
-        if ($nextTier) {
-            $nextTierMessage = sprintf('%d more %s to unlock %s/unit', $nextTier['units_needed'], $unitLabel, $nextTier['unlock_price_formatted']);
-        }
+		$reserved = (int)$row['reserved_qty'];
+		$target = (int)$row['moq_target'];
+		$fillPct = $target > 0 ? min(100, round(($reserved / $target) * 100)) : 0;
 
-        // Time left calculation
-        $endTime = strtotime($row['date_end']);
-        $now = time();
-        $diff = max(0, $endTime - $now);
-        $days = (int)floor($diff / 86400);
-        $hours = (int)floor(($diff % 86400) / 3600);
+		$currentRate = PricingService::currentUnitPrice($tiers, $reserved, $basePrice);
+		$currentRateFormatted = PricingService::formatMoney($currentRate);
 
-        if ($days > 0) {
-            $timeLeft = $days . 'd ' . $hours . 'h left';
-        } else {
-            $timeLeft = $hours . ' hours left';
-        }
+		$nextTier = PricingService::nextTier($tiers, $reserved, $currentRate);
+		$nextTierMessage = '';
+		if ($nextTier) {
+			$nextTierMessage = sprintf('%d more %s to unlock %s/unit', $nextTier['units_needed'], $unitLabel, $nextTier['unlock_price_formatted']);
+		}
 
-        $joinUrl = $this->url->link('extension/poolbuy/join', 'language=' . $this->config->get('config_language') . '&pool_id=' . (int)$row['pool_id']);
+		// Time left calculation
+		$endTime = strtotime($row['date_end']);
+		$now = time();
+		$diff = max(0, $endTime - $now);
+		$days = (int)floor($diff / 86400);
+		$hours = (int)floor(($diff % 86400) / 3600);
 
-        $poolData = [
-            'pool_id'                => (int)$row['pool_id'],
-            'product_id'             => $productId,
-            'name'                   => $product['name'],
-            'image'                  => $image,
-            'reserved_qty'           => $reserved,
-            'moq_target'             => $target,
-            'fill_pct'               => $fillPct,
-            'unit_label'             => $unitLabel,
-            'current_rate_formatted' => $currentRateFormatted,
-            'next_tier_message'      => $nextTierMessage,
-            'time_left'              => $timeLeft,
-            'join_url'               => $joinUrl
-        ];
+		if ($days > 0) {
+			$timeLeft = $days . 'd ' . $hours . 'h left';
+		} else {
+			$timeLeft = $hours . ' hours left';
+		}
 
-        $this->cache->set($cacheKey, ['has_pool' => true, 'pool' => $poolData], 600);
+		$joinUrl = $this->url->link('extension/poolbuy/join', 'language=' . $this->config->get('config_language') . '&pool_id=' . (int)$row['pool_id']);
 
-        return $poolData;
-    }
+		$poolData = [
+			'pool_id'                => (int)$row['pool_id'],
+			'product_id'             => $productId,
+			'name'                   => $product['name'],
+			'image'                  => $image,
+			'reserved_qty'           => $reserved,
+			'moq_target'             => $target,
+			'fill_pct'               => $fillPct,
+			'unit_label'             => $unitLabel,
+			'current_rate_formatted' => $currentRateFormatted,
+			'next_tier_message'      => $nextTierMessage,
+			'time_left'              => $timeLeft,
+			'join_url'               => $joinUrl
+		];
 
-    /**
-     * Returns platform stats (only numbers >= 10 are qualified)
-     *
-     * @return array<string, int>
-     */
-    public function getLiveStats(): array {
-        $stats = [];
+		$this->cache->set($cacheKey, ['has_pool' => true, 'pool' => $poolData], 600);
 
-        // 1. Open pools
-        $poolQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "poolbuy_pool` WHERE status = 'active' AND date_end > NOW()");
-        $poolCount = (int)($poolQuery->row['total'] ?? 0);
-        if ($poolCount >= 10) {
-            $stats['pools'] = $poolCount;
-        }
+		return $poolData;
+	}
 
-        // 2. Active manufacturers
-        $supplierQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "customer` WHERE customer_group_id = 3 AND status = 1");
-        $supplierCount = (int)($supplierQuery->row['total'] ?? 0);
-        if ($supplierCount >= 10) {
-            $stats['suppliers'] = $supplierCount;
-        }
+	/**
+	 * Returns platform stats (only numbers >= 10 are qualified)
+	 *
+	 * @return array<string, int>
+	 */
+	public function getLiveStats(): array {
+		$stats = [];
 
-        // 3. Top B2B categories
-        $catQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "category` WHERE status = 1");
-        $catCount = (int)($catQuery->row['total'] ?? 0);
-        if ($catCount >= 10) {
-            $stats['categories'] = $catCount;
-        }
+		// 1. Open pools
+		$poolQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "poolbuy_pool` WHERE status = 'active' AND date_end > NOW()");
+		$poolCount = (int)($poolQuery->row['total'] ?? 0);
+		if ($poolCount >= 10) {
+			$stats['pools'] = $poolCount;
+		}
 
-        return $stats;
-    }
+		// 2. Active manufacturers
+		$supplierQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "customer` WHERE customer_group_id = 3 AND status = 1");
+		$supplierCount = (int)($supplierQuery->row['total'] ?? 0);
+		if ($supplierCount >= 10) {
+			$stats['suppliers'] = $supplierCount;
+		}
 
-    /**
-     * Multi-step B2B registration endpoint
-     * Endpoint: index.php?route=extension/poolbuy/auth.register
-     */
-    public function register(): void {
-        $this->load->language('extension/poolbuy/auth');
-        $this->load->language('account/register');
+		// 3. Top B2B categories
+		$catQuery = $this->db->query("SELECT COUNT(*) AS total FROM `" . DB_PREFIX . "category` WHERE status = 1");
+		$catCount = (int)($catQuery->row['total'] ?? 0);
+		if ($catCount >= 10) {
+			$stats['categories'] = $catCount;
+		}
 
-        $json = ['error' => []];
+		return $stats;
+	}
 
-        // 1. Honeypot check (anti-bot)
-        if (!empty($this->request->post['pb_auth_website'])) {
-            $json['error']['general'] = 'Automated submission rejected.';
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+	/**
+	 * Multi-step B2B registration endpoint
+	 * Endpoint: index.php?route=extension/poolbuy/auth.register
+	 */
+	public function register(): void {
+		$this->load->language('extension/poolbuy/auth');
+		$this->load->language('account/register');
 
-        // 2. Step 1: Customer Group & Personal Contact
-        $rawGroup = (int)($this->request->post['customer_group_id'] ?? 1);
-        // Valid group: 1 (Corporate Buyer) or 3 (Manufacturer)
-        $customerGroupId = in_array($rawGroup, [1, 3], true) ? $rawGroup : 1;
+		$json = ['error' => []];
 
-        $firstname = trim((string)($this->request->post['firstname'] ?? ''));
-        $lastname = trim((string)($this->request->post['lastname'] ?? ''));
-        $email = trim((string)($this->request->post['email'] ?? ''));
-        $telephone = trim((string)($this->request->post['telephone'] ?? ''));
+		// 1. Honeypot check (anti-bot)
+		if (!empty($this->request->post['pb_auth_website'])) {
+			$json['error']['general'] = 'Automated submission rejected.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-        if (strlen($firstname) < 1 || strlen($firstname) > 32) {
-            $json['error']['firstname'] = $this->language->get('error_firstname');
-        }
+			return;
+		}
 
-        if (strlen($lastname) < 1 || strlen($lastname) > 32) {
-            $json['error']['lastname'] = $this->language->get('error_lastname');
-        }
+		// 2. Step 1: Customer Group & Personal Contact
+		$rawGroup = (int)($this->request->post['customer_group_id'] ?? 1);
+		// Valid group: 1 (Corporate Buyer) or 3 (Manufacturer)
+		$customerGroupId = in_array($rawGroup, [1, 3], true) ? $rawGroup : 1;
 
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $json['error']['email'] = $this->language->get('error_email');
-        } else {
-            $this->load->model('account/customer');
-            if ($this->model_account_customer->getTotalCustomersByEmail($email)) {
-                $json['error']['email'] = $this->language->get('error_email_exists');
-            }
-        }
+		$firstname = trim((string)($this->request->post['firstname'] ?? ''));
+		$lastname = trim((string)($this->request->post['lastname'] ?? ''));
+		$email = trim((string)($this->request->post['email'] ?? ''));
+		$telephone = trim((string)($this->request->post['telephone'] ?? ''));
 
-        $mobVal = AuthValidator::validateMobile($telephone);
-        if (!$mobVal['valid']) {
-            $json['error']['telephone'] = $this->language->get('error_mobile');
-        } else {
-            $telephone = $mobVal['mobile'];
-        }
+		if ($firstname === '' || strlen($firstname) > 32) {
+			$json['error']['firstname'] = $this->language->get('error_firstname');
+		}
 
-        // 3. Step 2: Business Information (Custom Fields 29, 30, 31, 32)
-        $customFields = (array)($this->request->post['custom_field'] ?? []);
+		if ($lastname === '' || strlen($lastname) > 32) {
+			$json['error']['lastname'] = $this->language->get('error_lastname');
+		}
 
-        $company = trim((string)($customFields[29] ?? ''));
-        $businessType = trim((string)($customFields[30] ?? ''));
-        $gstin = strtoupper(trim((string)($customFields[31] ?? '')));
-        $pan = strtoupper(trim((string)($customFields[32] ?? '')));
+		if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+			$json['error']['email'] = $this->language->get('error_email');
+		} else {
+			$this->load->model('account/customer');
+			if ($this->model_account_customer->getTotalCustomersByEmail($email)) {
+				$json['error']['email'] = $this->language->get('error_email_exists');
+			}
+		}
 
-        if (empty($company)) {
-            $json['error']['custom_field_29'] = $this->language->get('error_company');
-        }
+		$mobVal = AuthValidator::validateMobile($telephone);
+		if (!$mobVal['valid']) {
+			$json['error']['telephone'] = $this->language->get('error_mobile');
+		} else {
+			$telephone = $mobVal['mobile'];
+		}
 
-        if (empty($businessType)) {
-            $json['error']['custom_field_30'] = $this->language->get('error_business_type');
-        }
+		// 3. Step 2: Business Information (Custom Fields 29, 30, 31, 32)
+		$customFields = (array)($this->request->post['custom_field'] ?? []);
 
-        // GSTIN is mandatory for Manufacturers (group 3), optional for Buyers (group 1)
-        if ($customerGroupId === 3 && empty($gstin)) {
-            $json['error']['custom_field_31'] = $this->language->get('error_gstin_required');
-        } elseif (!empty($gstin)) {
-            $gstVal = AuthValidator::validateGstin($gstin);
-            if (!$gstVal['valid']) {
-                $json['error']['custom_field_31'] = $this->language->get('error_gstin_format');
-            } else {
-                $gstin = $gstVal['gstin'];
-            }
-        }
+		$company = trim((string)($customFields[29] ?? ''));
+		$businessType = trim((string)($customFields[30] ?? ''));
+		$gstin = strtoupper(trim((string)($customFields[31] ?? '')));
+		$pan = strtoupper(trim((string)($customFields[32] ?? '')));
 
-        // Optional PAN validation
-        if (!empty($pan) && !preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/', $pan)) {
-            $json['error']['custom_field_32'] = 'Invalid PAN format (expected 5 letters + 4 digits + 1 letter)';
-        }
+		if (empty($company)) {
+			$json['error']['custom_field_29'] = $this->language->get('error_company');
+		}
 
-        // 4. Step 3: Delivery Address
-        $address1 = trim((string)($this->request->post['address_1'] ?? ''));
-        $address2 = trim((string)($this->request->post['address_2'] ?? ''));
-        $postcode = trim((string)($this->request->post['postcode'] ?? ''));
-        $city = trim((string)($this->request->post['city'] ?? ''));
-        $zoneId = (int)($this->request->post['zone_id'] ?? 0);
+		if (empty($businessType)) {
+			$json['error']['custom_field_30'] = $this->language->get('error_business_type');
+		}
 
-        if (strlen($address1) < 3) {
-            $json['error']['address_1'] = $this->language->get('error_address_1');
-        }
+		// GSTIN is mandatory for Manufacturers (group 3), optional for Buyers (group 1)
+		if ($customerGroupId === 3 && empty($gstin)) {
+			$json['error']['custom_field_31'] = $this->language->get('error_gstin_required');
+		} elseif (!empty($gstin)) {
+			$gstVal = AuthValidator::validateGstin($gstin);
+			if (!$gstVal['valid']) {
+				$json['error']['custom_field_31'] = $this->language->get('error_gstin_format');
+			} else {
+				$gstin = $gstVal['gstin'];
+			}
+		}
 
-        $pinVal = AuthValidator::validatePincode($postcode);
-        if (!$pinVal['valid']) {
-            $json['error']['postcode'] = $this->language->get('error_postcode');
-        }
+		// Optional PAN validation
+		if (!empty($pan) && !preg_match('/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/', $pan)) {
+			$json['error']['custom_field_32'] = 'Invalid PAN format (expected 5 letters + 4 digits + 1 letter)';
+		}
 
-        if (strlen($city) < 2) {
-            $json['error']['city'] = $this->language->get('error_city');
-        }
+		// 4. Step 3: Delivery Address
+		$address1 = trim((string)($this->request->post['address_1'] ?? ''));
+		$address2 = trim((string)($this->request->post['address_2'] ?? ''));
+		$postcode = trim((string)($this->request->post['postcode'] ?? ''));
+		$city = trim((string)($this->request->post['city'] ?? ''));
+		$zoneId = (int)($this->request->post['zone_id'] ?? 0);
 
-        if ($zoneId <= 0) {
-            $json['error']['zone_id'] = $this->language->get('error_zone');
-        }
+		if (strlen($address1) < 3) {
+			$json['error']['address_1'] = $this->language->get('error_address_1');
+		}
 
-        // 5. Step 4: Security & Agreements
-        $password = (string)($this->request->post['password'] ?? '');
-        $confirmPassword = (string)($this->request->post['confirm_password'] ?? '');
-        $agree = !empty($this->request->post['agree']);
-        $newsletter = !empty($this->request->post['newsletter']) ? 1 : 0;
+		$pinVal = AuthValidator::validatePincode($postcode);
+		if (!$pinVal['valid']) {
+			$json['error']['postcode'] = $this->language->get('error_postcode');
+		}
 
-        if (strlen($password) < 8) {
-            $json['error']['password'] = $this->language->get('error_password_length');
-        } elseif (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $json['error']['password'] = $this->language->get('error_password_strength');
-        }
+		if (strlen($city) < 2) {
+			$json['error']['city'] = $this->language->get('error_city');
+		}
 
-        if ($password !== $confirmPassword) {
-            $json['error']['confirm_password'] = $this->language->get('error_password_match');
-        }
+		if ($zoneId <= 0) {
+			$json['error']['zone_id'] = $this->language->get('error_zone');
+		}
 
-        if (!$agree) {
-            $json['error']['agree'] = $this->language->get('error_agree');
-        }
+		// 5. Step 4: Security & Agreements
+		$password = (string)($this->request->post['password'] ?? '');
+		$confirmPassword = (string)($this->request->post['confirm_password'] ?? '');
+		$agree = !empty($this->request->post['agree']);
+		$newsletter = !empty($this->request->post['newsletter']) ? 1 : 0;
 
-        // If validation errors exist, halt and return them
-        if (!empty($json['error'])) {
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+		if (strlen($password) < 8) {
+			$json['error']['password'] = $this->language->get('error_password_length');
+		} elseif (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+			$json['error']['password'] = $this->language->get('error_password_strength');
+		}
 
-        // Build customer payload for OpenCart's native model
-        $customerData = [
-            'customer_group_id' => $customerGroupId,
-            'firstname'         => $firstname,
-            'lastname'          => $lastname,
-            'email'             => $email,
-            'telephone'         => $telephone,
-            'custom_field'      => [
-                29 => $company,
-                30 => $businessType,
-                31 => $gstin,
-                32 => $pan
-            ],
-            'password'          => $password,
-            'newsletter'        => $newsletter,
-            'status'            => 1
-        ];
+		if ($password !== $confirmPassword) {
+			$json['error']['confirm_password'] = $this->language->get('error_password_match');
+		}
 
-        // Call OpenCart's native model (triggers native events, emails & approvals)
-        $this->load->model('account/customer');
-        $customerId = $this->model_account_customer->addCustomer($customerData);
+		if (!$agree) {
+			$json['error']['agree'] = $this->language->get('error_agree');
+		}
 
-        // Save delivery address to OpenCart's native address book
-        $this->load->model('account/address');
-        $this->model_account_address->addAddress($customerId, [
-            'firstname'    => $firstname,
-            'lastname'     => $lastname,
-            'company'      => $company,
-            'address_1'    => $address1,
-            'address_2'    => $address2,
-            'postcode'     => $postcode,
-            'city'         => $city,
-            'zone_id'      => $zoneId,
-            'country_id'   => 99, // India
-            'custom_field' => [],
-            'default'      => 1
-        ]);
+		// If validation errors exist, halt and return them
+		if (!empty($json['error'])) {
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-        // Check if customer group requires admin approval
-        $this->load->model('account/customer_group');
-        $groupInfo = $this->model_account_customer_group->getCustomerGroup($customerGroupId);
+			return;
+		}
 
-        if (!empty($groupInfo['approval'])) {
-            $json['approval_pending'] = true;
-            $json['message'] = $this->language->get('text_approval_desc');
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
+		// Build customer payload for OpenCart's native model
+		$customerData = [
+			'customer_group_id' => $customerGroupId,
+			'firstname'         => $firstname,
+			'lastname'          => $lastname,
+			'email'             => $email,
+			'telephone'         => $telephone,
+			'custom_field'      => [
+				29 => $company,
+				30 => $businessType,
+				31 => $gstin,
+				32 => $pan
+			],
+			'password'   => $password,
+			'newsletter' => $newsletter,
+			'status'     => 1
+		];
 
-        // Auto-login newly registered customer
-        $this->customer->login($email, $password);
-        $this->session->data['customer'] = [
-            'customer_id'       => $customerId,
-            'customer_group_id' => $customerGroupId,
-            'firstname'         => $firstname,
-            'lastname'          => $lastname,
-            'email'             => $email,
-            'telephone'         => $telephone,
-            'custom_field'      => $customerData['custom_field'] ?? []
-        ];
-        $this->model_account_customer->addLogin($this->customer->getId(), oc_get_ip());
-        $this->session->data['customer_token'] = oc_token(26);
+		// Call OpenCart's native model (triggers native events, emails & approvals)
+		$this->load->model('account/customer');
+		$customerId = $this->model_account_customer->addCustomer($customerData);
 
-        // Safe redirect resolution
-        $rawRedirect = trim((string)($this->request->post['redirect'] ?? ($this->request->get['redirect'] ?? '')));
-        $baseUrl = $this->config->get('config_url') ?: 'http://localhost/';
+		// Save delivery address to OpenCart's native address book
+		$this->load->model('account/address');
+		$this->model_account_address->addAddress($customerId, [
+			'firstname'    => $firstname,
+			'lastname'     => $lastname,
+			'company'      => $company,
+			'address_1'    => $address1,
+			'address_2'    => $address2,
+			'postcode'     => $postcode,
+			'city'         => $city,
+			'zone_id'      => $zoneId,
+			'country_id'   => 99, // India
+			'custom_field' => [],
+			'default'      => 1
+		]);
 
-        if (!empty($rawRedirect) && AuthValidator::isSafeRedirect($rawRedirect, $baseUrl)) {
-            // Check if full URL or relative
-            if (str_starts_with($rawRedirect, 'http://') || str_starts_with($rawRedirect, 'https://')) {
-                $target = $rawRedirect;
-            } else {
-                $target = rtrim($baseUrl, '/') . '/' . ltrim($rawRedirect, '/');
-            }
-            $separator = (strpos($target, '?') !== false) ? '&' : '?';
-            $json['redirect'] = $target . $separator . 'customer_token=' . $this->session->data['customer_token'];
-        } else {
-            $json['redirect'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'], true);
-        }
+		// Check if customer group requires admin approval
+		$this->load->model('account/customer_group');
+		$groupInfo = $this->model_account_customer_group->getCustomerGroup($customerGroupId);
 
-        $this->response->addHeader('Content-Type: application/json');
-        $this->response->setOutput(json_encode($json));
-    }
+		if (!empty($groupInfo['approval'])) {
+			$json['approval_pending'] = true;
+			$json['message'] = $this->language->get('text_approval_desc');
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
 
-    /**
-     * Rate limiting helper
-     */
-    protected function checkRateLimit(string $key, int $maxAttempts = 30, int $periodSeconds = 60): bool {
-        $ip = oc_get_ip();
-        $cacheKey = 'rl_' . md5($key . '_' . $ip);
-        $attempts = (int)$this->cache->get($cacheKey);
+			return;
+		}
 
-        if ($attempts >= $maxAttempts) {
-            return false;
-        }
+		// Auto-login newly registered customer
+		$this->customer->login($email, $password);
+		$this->session->data['customer'] = [
+			'customer_id'       => $customerId,
+			'customer_group_id' => $customerGroupId,
+			'firstname'         => $firstname,
+			'lastname'          => $lastname,
+			'email'             => $email,
+			'telephone'         => $telephone,
+			'custom_field'      => $customerData['custom_field'] ?? []
+		];
+		$this->model_account_customer->addLogin($this->customer->getId(), oc_get_ip());
+		$this->session->data['customer_token'] = oc_token(26);
 
-        $this->cache->set($cacheKey, $attempts + 1, $periodSeconds);
-        return true;
-    }
+		// Safe redirect resolution
+		$rawRedirect = trim((string)($this->request->post['redirect'] ?? ($this->request->get['redirect'] ?? '')));
+		$baseUrl = $this->config->get('config_url') ?: 'http://localhost/';
+
+		if (!empty($rawRedirect) && AuthValidator::isSafeRedirect($rawRedirect, $baseUrl)) {
+			// Check if full URL or relative
+			if (str_starts_with($rawRedirect, 'http://') || str_starts_with($rawRedirect, 'https://')) {
+				$target = $rawRedirect;
+			} else {
+				$target = rtrim($baseUrl, '/') . '/' . ltrim($rawRedirect, '/');
+			}
+			$separator = (strpos($target, '?') !== false) ? '&' : '?';
+			$json['redirect'] = $target . $separator . 'customer_token=' . $this->session->data['customer_token'];
+		} else {
+			$json['redirect'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token'], true);
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	/**
+	 * Rate limiting helper
+	 *
+	 * @param string $key
+	 * @param int    $maxAttempts
+	 * @param int    $periodSeconds
+	 */
+	protected function checkRateLimit(string $key, int $maxAttempts = 30, int $periodSeconds = 60): bool {
+		$ip = oc_get_ip();
+		$cacheKey = 'rl_' . md5($key . '_' . $ip);
+		$attempts = (int)$this->cache->get($cacheKey);
+
+		if ($attempts >= $maxAttempts) {
+			return false;
+		}
+
+		$this->cache->set($cacheKey, $attempts + 1, $periodSeconds);
+
+		return true;
+	}
 }
