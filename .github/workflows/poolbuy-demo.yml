@@ -1,0 +1,62 @@
+name: PoolBuy demo acceptance
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'upload/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'phpunit.xml'
+      - 'compose.demo.yaml'
+      - '.github/workflows/poolbuy-demo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poolbuy-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      POOLBUY_URL: http://127.0.0.1:8309/
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build and start disposable store
+        run: |
+          docker compose -f compose.demo.yaml up -d --build
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent --max-time 5 "$POOLBUY_URL" >/dev/null; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Demo did not start"
+          exit 1
+      - name: Run domain unit tests in the demo PHP image
+        run: |
+          docker compose -f compose.demo.yaml run --rm --no-deps -v "$PWD:/repo:ro" -w /repo preview php tools/phpunit.phar --do-not-cache-result
+      - name: Install isolated browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/poolbuy-browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          "$RUNNER_TEMP/poolbuy-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/poolbuy-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Verify registration, catalogue and product flows
+        run: |
+          node tools/demo/verify-registration.js
+          node tools/verify_entire_catalogue_suite.js
+          node tools/verify_product_options_suite.js
+          node tools/verify_pdp_redesign.js
+          node tools/verify_auth_overlap.js
+      - name: Show demo logs
+        if: failure()
+        run: docker compose -f compose.demo.yaml logs --tail=100
+      - name: Remove disposable database and containers
+        if: always()
+        run: docker compose -f compose.demo.yaml down -v --remove-orphans
