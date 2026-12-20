@@ -16,6 +16,10 @@ docker compose -f compose.demo.yaml up --build
 
 Stop with Ctrl+C and run `docker compose -f compose.demo.yaml down`. This preview uses disposable data. Stopping the database removes demo edits. Start both services together. To reset a partial startup, run the down command before starting again.
 
+## Release scope
+
+This is a localhost-only portfolio preview, not a live marketplace. All suppliers, stock, contact details, prices, GST claims, terms and policies are demonstration content. Do not publicly deploy this PHP demo, enable real payment or mail services, or collect customer data. Photos with unverified rights must be removed or replaced before public distribution. The separate Next.js preview is not evidence that the OpenCart demo works.
+
 ## What is included
 
 - The store uses a separate, temporary database. No Windows database, tunnel, paid hosting or real payment provider is required. The web server only binds to local port 8309 on the host. Avoid entering real customer or payment data.
@@ -26,7 +30,7 @@ Stop with Ctrl+C and run `docker compose -f compose.demo.yaml down`. This previe
 
 ## Verification
 
-Startup validates every active pool and tier ladder, then checks historical pool preservation in a rolled-back transaction. The PHP suite runs with `php tools/phpunit.phar` using PHP 8.4. Browser checks need Node.js and Playwright with Chromium. With the server running, set `POOLBUY_URL` to `http://127.0.0.1:8309/` and run the four scripts below. Auth layout checks simulate the postal lookup.
+Startup validates every active pool and tier ladder, then checks historical pool preservation in a rolled-back transaction. The PHP suite runs with `php tools/phpunit.phar` using PHP 8.4. Browser checks need Node.js and Playwright with Chromium. With the server running, set `POOLBUY_URL` to `http://127.0.0.1:8309/` and run the five scripts below. Auth layout checks simulate the postal lookup.
 
 ```powershell
 $env:POOLBUY_URL = "http://127.0.0.1:8309/"
@@ -34,6 +38,7 @@ node tools/verify_entire_catalogue_suite.js
 node tools/verify_product_options_suite.js
 node tools/verify_pdp_redesign.js
 node tools/verify_auth_overlap.js
+node tools/demo/verify-registration.js
 ```
 
 ## Preview

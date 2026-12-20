@@ -711,6 +711,7 @@
             if (spinner) spinner.style.display = 'inline-block';
 
             var formData = new URLSearchParams();
+            formData.append('join_token', '{{ join_token|e('js') }}');
             formData.append('fullname', inputFullname.value.trim());
             formData.append('phone', inputPhone.value.trim());
             formData.append('company', inputCompany ? inputCompany.value.trim() : '');

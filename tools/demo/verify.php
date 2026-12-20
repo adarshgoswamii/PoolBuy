@@ -23,6 +23,10 @@ try {
         if (!$result['valid']) throw new RuntimeException('Invalid tiers for '.$row['product_id']);
     }
     echo "PASS all tier ladders\n";
+    $fields = $db->query("SELECT custom_field_id FROM oc_custom_field WHERE custom_field_id BETWEEN 29 AND 32 AND status=1");
+    checkDemo($fields->num_rows === 4, 'B2B registration fields initialized');
+    $types = $db->query("SELECT custom_field_value_id FROM oc_custom_field_value WHERE custom_field_id=30");
+    checkDemo($types->num_rows === 6, 'Business type choices initialized');
     $prior=$db->query("SELECT * FROM oc_poolbuy_pool WHERE product_id=42 AND status='active'")->row;
     $db->query("UPDATE oc_poolbuy_pool SET status='fulfilled' WHERE product_id=42");
     $ensure=fn()=>Opencart\System\Library\Extension\Poolbuy\DefaultPool::ensure($db,42,1);

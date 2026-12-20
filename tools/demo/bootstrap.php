@@ -42,6 +42,22 @@ foreach (['login'=>'beforeLogin','register'=>'beforeRegister','forgotten'=>'befo
     $db->query("INSERT INTO oc_event (code,description,`trigger`,action,status,sort_order) VALUES
     ('pb_demo_$route','PoolBuy sign-in pages','catalog/controller/account/$route/before','extension/poolbuy/event/auth.$method',1,1)");
 }
+// The restored registration wizard expects these fields in a fresh demo.
+$fields = [29 => ['Company', 'text'], 30 => ['Business type', 'select'], 31 => ['GSTIN', 'text'], 32 => ['PAN', 'text']];
+foreach ($fields as $id => [$name, $type]) {
+    $db->execute_query("INSERT INTO oc_custom_field (custom_field_id,type,value,validation,location,status,sort_order) VALUES (?,?,'','','account',1,?)", [$id,$type,$id]);
+    $db->execute_query("INSERT INTO oc_custom_field_description (custom_field_id,language_id,name) SELECT ?,language_id,? FROM oc_language WHERE code='en-gb'", [$id,$name]);
+    foreach ([1,3] as $group) {
+        $required = (int)($id === 29 || $id === 30 || ($id === 31 && $group === 3));
+        $db->execute_query("INSERT INTO oc_custom_field_customer_group (custom_field_id,customer_group_id,required) VALUES (?,?,?)", [$id,$group,$required]);
+    }
+}
+foreach (['Manufacturer','Trader','Wholesaler','Retailer','Service provider','Other'] as $index => $label) {
+    $db->execute_query("INSERT INTO oc_custom_field_value (custom_field_id,sort_order) VALUES (30,?)", [$index]);
+    $valueId = $db->insert_id;
+    $db->execute_query("INSERT INTO oc_custom_field_value_description (custom_field_value_id,language_id,custom_field_id,name) SELECT ?,language_id,30,? FROM oc_language WHERE code='en-gb'", [$valueId,$label]);
+}
+
 define('POOLBUY_DEMO_SEED', true);
 date_default_timezone_set("UTC");
 require __DIR__.'/seed-catalog.php';

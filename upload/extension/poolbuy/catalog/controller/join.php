@@ -163,6 +163,12 @@ class Join extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
+		if (!$this->hasValidJoinToken()) {
+			$json['error'] = 'Invalid or expired reservation session. Reload the page and try again.';
+			$this->response->setOutput(json_encode($json));
+			return;
+		}
+
 		$customer_id = (int)$this->customer->getId();
 
 		$fullname = trim((string)($this->request->post['fullname'] ?? ''));
@@ -307,6 +313,13 @@ class Join extends \Opencart\System\Engine\Controller {
 	 *
 	 * @return void
 	 */
+	private function hasValidJoinToken(): bool {
+		$token = $this->request->post['join_token'] ?? null;
+		$expected = $this->session->data['pb_join_token'] ?? '';
+		return ($this->request->server['REQUEST_METHOD'] ?? '') === 'POST'
+			&& is_string($token) && $expected !== '' && hash_equals($expected, $token);
+	}
+
 	private function runFlow(array &$data, array $pool, array $view, array $tiers, float $gst_rate, float $fee_rate, string $symbol): void {
 		$pool_id = (int)$pool['pool_id'];
 		$customer_id = (int)$this->customer->getId();
@@ -521,6 +534,11 @@ class Join extends \Opencart\System\Engine\Controller {
 				break;
 
 			case self::STEP_SHIPPING:
+				if (!$this->hasValidJoinToken()) {
+					$data['step'] = self::STEP_SHIPPING;
+					$data['error'] = 'Invalid or expired reservation session. Reload the page and try again.';
+					break;
+				}
 				// Confirming. Check idempotency: if already confirmed for this buyer, show confirmed state
 				$existing_on_confirm = $this->model_extension_poolbuy_poolbuy_reservation->getActiveReservation($pool_id, $customer_id);
 				if ($existing_on_confirm) {

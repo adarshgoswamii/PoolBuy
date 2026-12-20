@@ -267,6 +267,22 @@ class Auth extends \Opencart\System\Engine\Controller {
 
 		$json = ['error' => []];
 
+		$token = $this->request->post['pb_register_token'] ?? null;
+		$expected = $this->session->data['pb_register_token'] ?? '';
+		if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' ||
+			!is_string($token) || $expected === '' || !hash_equals($expected, $token)) {
+			$json['error']['general'] = 'Invalid or expired registration session. Reload the page and try again.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+			return;
+		}
+		if (!$this->checkRateLimit('registration', 10, 300)) {
+			$json['error']['general'] = 'Too many registration attempts. Please try again later.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+			return;
+		}
+
 		// 1. Honeypot check (anti-bot)
 		if (!empty($this->request->post['pb_auth_website'])) {
 			$json['error']['general'] = 'Automated submission rejected.';
