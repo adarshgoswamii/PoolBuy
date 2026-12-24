@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   demo:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.56.1 has Chromium builds for this image.
     timeout-minutes: 25
     env:
       POOLBUY_URL: http://127.0.0.1:8309/

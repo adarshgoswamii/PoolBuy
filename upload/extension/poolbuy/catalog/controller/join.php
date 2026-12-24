@@ -298,6 +298,13 @@ class Join extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput(json_encode($json));
 	}
 
+	private function hasValidJoinToken(): bool {
+		$token = $this->request->post['join_token'] ?? null;
+		$expected = $this->session->data['pb_join_token'] ?? '';
+		return ($this->request->server['REQUEST_METHOD'] ?? '') === 'POST'
+			&& is_string($token) && $expected !== '' && hash_equals($expected, $token);
+	}
+
 	/**
 	 * Run Flow
 	 *
@@ -313,13 +320,6 @@ class Join extends \Opencart\System\Engine\Controller {
 	 *
 	 * @return void
 	 */
-	private function hasValidJoinToken(): bool {
-		$token = $this->request->post['join_token'] ?? null;
-		$expected = $this->session->data['pb_join_token'] ?? '';
-		return ($this->request->server['REQUEST_METHOD'] ?? '') === 'POST'
-			&& is_string($token) && $expected !== '' && hash_equals($expected, $token);
-	}
-
 	private function runFlow(array &$data, array $pool, array $view, array $tiers, float $gst_rate, float $fee_rate, string $symbol): void {
 		$pool_id = (int)$pool['pool_id'];
 		$customer_id = (int)$this->customer->getId();
