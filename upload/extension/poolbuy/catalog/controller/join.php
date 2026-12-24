@@ -166,6 +166,7 @@ class Join extends \Opencart\System\Engine\Controller {
 		if (!$this->hasValidJoinToken()) {
 			$json['error'] = 'Invalid or expired reservation session. Reload the page and try again.';
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -301,6 +302,7 @@ class Join extends \Opencart\System\Engine\Controller {
 	private function hasValidJoinToken(): bool {
 		$token = $this->request->post['join_token'] ?? null;
 		$expected = $this->session->data['pb_join_token'] ?? '';
+
 		return ($this->request->server['REQUEST_METHOD'] ?? '') === 'POST'
 			&& is_string($token) && $expected !== '' && hash_equals($expected, $token);
 	}
