@@ -7,7 +7,7 @@ import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'PoolBuy | Wholesale B2B Co-Buying Marketplace',
-  description: 'Decentralized group-buying wholesale marketplace unlocking factory-direct tiered volume pricing with automated repricing ladders and escrow safety.',
+  description: 'Explore wholesale group buying, compare offers with AI and simulate local deals.',
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-[#FAF8F5] text-slate-900 antialiased">
+      <body className="min-h-screen flex flex-col bg-[#F8FAFF] text-slate-900 antialiased">
         <AuthProvider>
           <MarketplaceProvider>
             <Navbar />

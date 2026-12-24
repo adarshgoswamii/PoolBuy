@@ -1,143 +1,27 @@
-'use client';
-
-import React from 'react';
-import Link from 'next/link';
-import { useAuth } from '@/context/AuthContext';
-import { useMarketplace } from '@/context/MarketplaceContext';
-
-export default function Navbar() {
-  const { user, role, switchRole } = useAuth();
-  const { commitments } = useMarketplace();
-
-  return (
-    <header className="sticky top-0 z-50 w-full shadow-md">
-      {/* Top Protocol Status Notice */}
-      <div className="bg-[#091224] text-slate-200 text-xs py-1.5 px-4 sm:px-8 border-b border-white/10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Protocol Active: Tiered MOQ Aggregation
-          </span>
-          <span className="hidden md:inline text-slate-400">|</span>
-          <span className="hidden md:inline text-slate-200 font-medium">
-            Escrow Custody &amp; Repricing Ladder Enabled
-          </span>
-        </div>
-
-        {/* 1-Click Interactive Role Switcher for Testing RBAC */}
-        <div className="flex items-center gap-2">
-          <span className="text-slate-300 font-medium hidden sm:inline">Active Role:</span>
-          <div className="inline-flex rounded-lg bg-slate-800/80 p-0.5 border border-slate-700 text-[11px]">
-            <button
-              onClick={() => switchRole('buyer')}
-              className={`px-2.5 py-0.5 rounded-md transition font-semibold ${
-                role === 'buyer' ? 'bg-accent text-white shadow-sm' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Buyer
-            </button>
-            <button
-              onClick={() => switchRole('seller')}
-              className={`px-2.5 py-0.5 rounded-md transition font-semibold ${
-                role === 'seller' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Seller
-            </button>
-            <button
-              onClick={() => switchRole('admin')}
-              className={`px-2.5 py-0.5 rounded-md transition font-semibold ${
-                role === 'admin' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              Super Admin
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Luxury Executive Navbar */}
-      <nav className="bg-white text-slate-900 px-4 sm:px-8 py-3.5 flex items-center justify-between border-b border-[#E2E6ED] shadow-[0_1px_4px_rgba(15,29,54,0.04)]">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="h-10 w-10 rounded-xl bg-[#0F1D36] flex items-center justify-center font-black text-white text-base shadow-sm group-hover:scale-105 transition">
-              PB
-            </div>
-            <div>
-              <span className="text-xl font-bold tracking-tight text-[#0F172A] flex items-center gap-1.5 font-display">
-                Pool<span className="text-accent">Buy</span> <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent-light text-accent border border-accent/20 font-sans font-semibold">B2B Wholesale</span>
-              </span>
-              <p className="text-[10px] text-slate-600 tracking-wider uppercase font-bold">Tiered Co-Buying Protocol</p>
-            </div>
-          </Link>
-
-          {/* Primary Navigation Links */}
-          <div className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700">
-            <Link href="/marketplace" className="hover:text-accent transition flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px]">storefront</span>
-              Marketplace
-            </Link>
-            <Link href="/protocol" className="hover:text-accent transition flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px]">gavel</span>
-              Protocol
-            </Link>
-            <Link href="/marketplace?category=apparel-fashion" className="hover:text-accent transition">
-              Apparel Blanks
-            </Link>
-            <Link href="/marketplace?category=durable-electronics" className="hover:text-accent transition flex items-center gap-1.5">
-              <span>Durable Electronics</span>
-              <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">Safe</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* Right Action Icons & Role Links */}
-        <div className="flex items-center gap-3.5">
-          {role === 'admin' && (
-            <Link
-              href="/admin"
-              className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-600 hover:text-white transition flex items-center gap-1.5"
-            >
-              <span className="material-symbols-outlined text-[16px]">admin_panel_settings</span>
-              Super Admin
-            </Link>
-          )}
-
-          {role === 'seller' && (
-            <Link
-              href="/seller/pools"
-              className="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-600 hover:text-white transition flex items-center gap-1.5"
-            >
-              <span className="material-symbols-outlined text-[16px]">factory</span>
-              Seller Management
-            </Link>
-          )}
-
-          <Link
-            href="/buyer/dashboard"
-            className="px-3.5 py-2 rounded-full bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold hover:bg-slate-100 hover:border-slate-300 transition flex items-center gap-2 relative shadow-sm"
-          >
-            <span className="material-symbols-outlined text-[16px] text-slate-600">shopping_bag</span>
-            <span className="hidden sm:inline">My Commitments</span>
-            {commitments.length > 0 && (
-              <span className="w-5 h-5 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
-                {commitments.length}
-              </span>
-            )}
-          </Link>
-
-          {/* User Profile Pill */}
-          <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-            <div className="w-8 h-8 rounded-full bg-[#0F1D36] text-amber-300 font-bold flex items-center justify-center text-xs shadow-sm">
-              {user?.contact_name?.charAt(0) || 'U'}
-            </div>
-            <div className="hidden xl:block text-left text-xs">
-              <div className="font-semibold text-slate-900 leading-tight">{user?.contact_name || 'Guest'}</div>
-              <div className="text-[11px] text-slate-600 capitalize font-medium">{role} Account</div>
-            </div>
-          </div>
-        </div>
-      </nav>
-    </header>
-  );
+'use client'
+import Link from 'next/link'
+import {Boxes, Search, MapPin, Sparkles, ShoppingBag} from 'lucide-react'
+import {useAuth} from '@/context/AuthContext'
+import {useMarketplace} from '@/context/MarketplaceContext'
+export default function Navbar(){
+ const {role,switchRole}=useAuth()
+ const {categories,commitments}=useMarketplace()
+ return <header className="bg-white border-b">
+  <div className="bg-blue-700 text-white text-xs"><div className="wrap flex items-center justify-between gap-2 py-2">
+   <Link href="/groups" className="flex items-center gap-1"><MapPin size={15}/> Find nearby buyers</Link>
+   <label>Demo role <select className="bg-blue-700 font-bold" value={role} onChange={e=>switchRole(e.target.value as typeof role)}><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="admin">Admin</option></select></label>
+  </div></div>
+  <div className="wrap flex flex-wrap items-center justify-between gap-4 py-4">
+   <Link href="/" className="flex items-center text-2xl font-extrabold tracking-tight"><Boxes className="mr-2 text-blue-600" size={34}/>Pool<span className="text-blue-600">Buy</span></Link>
+   <form action="/marketplace" className="flex border-2 border-blue-600 rounded-lg w-full order-last lg:order-none lg:flex-1 lg:max-w-2xl overflow-hidden">
+    <select name="category" aria-label="Search department" className="hidden sm:block w-40 border-r bg-white px-2 text-sm"><option value="">All categories</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
+    <input name="q" aria-label="Search products" className="flex-1 min-w-0 px-3 py-2" placeholder="Search products or SKU"/>
+    <button className="bg-blue-600 px-4 text-white" aria-label="Search"><Search size={21}/></button>
+   </form>
+   <Link href={role==='buyer'?'/buyer/dashboard':role==='seller'?'/seller/pools':'/admin'} className="flex items-center gap-1 text-sm font-bold"><ShoppingBag size={18}/>{role==='buyer'?'Orders ('+commitments.length+')':role==='seller'?'Seller desk':'Admin desk'}</Link>
+  </div>
+  <nav className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold pb-4">
+   <Link href="/marketplace">All products</Link><Link href="/source" className="flex items-center gap-1 text-blue-700"><Sparkles size={16}/>AI sourcing</Link><Link href="/groups">Local deals</Link><Link href="/groups#mine">My PoolBuy</Link><Link href="/protocol">How it works</Link>
+  </nav>
+ </header>
 }

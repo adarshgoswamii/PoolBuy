@@ -7,12 +7,12 @@
     --primary: #0F1D36;
     --primary-dark: #091224;
     --primary-light: #EEF3F9;
-    --accent: #DC2626;
-    --accent-dark: #B91C1C;
-    --accent-light: #FEF2F2;
-    --gold: #C89D46;
-    --gold-dark: #B98A32;
-    --bg-page: #FAF8F5;
+    --accent: #2563EB;
+    --accent-dark: #1D4ED8;
+    --accent-light: #EFF6FF;
+    --gold: #2563EB;
+    --gold-dark: #1D4ED8;
+    --bg-page: #F8FAFF;
   }
 
   body {
@@ -100,7 +100,7 @@
 
 /* Luxury Shop Hero */
 .shop-hero-bg {
-  background: linear-gradient(110deg, #F5EFEB 0%, #ECE5DC 60%, #FAF5EE 100%);
+  background: linear-gradient(110deg, #EFF6FF 0%, #DBEAFE 60%, #FAF5EE 100%);
 }
 
 .btn-pill {
@@ -120,3 +120,16 @@
   scrollbar-width: none;
 }
 
+.wrap {width:min(1232px,92%);margin-inline:auto;color:inherit;overflow-wrap:anywhere}
+.wrap :is(input,select,textarea),.wrap>* {min-width:0;max-width:100%}
+.wrap nav a:hover,nav.wrap a:hover {color:#2563eb}
+.field,.cta,.outlineBtn {display:block;border:1px solid #cfdae9;background:white;border-radius:9px;padding:.72rem .9rem;font-size:.92rem;color:#102f58;width:100%}
+.cta,.outlineBtn {display:inline-flex;gap:.5rem;align-items:center;justify-content:center;width:auto;font-weight:700;text-align:center}
+.cta {background:#2563eb;color:white;border-color:#2563eb}
+.cta:hover {background:#174bc1}
+.outlineBtn:hover {background:#eff6ff}
+button:disabled {opacity:.55;cursor:not-allowed}
+.panel {background:white;border:1px solid #dbe5f3;border-radius:16px;padding:clamp(16px,2vw,28px);box-shadow:0 5px 20px #21487708}
+.kicker {color:#1d4ed8;font-size:.74rem;letter-spacing:.1em;font-weight:800;text-transform:uppercase}
+.headline {font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;letter-spacing:-.035em;color:#102f58;line-height:1.2}
+.heroBlue {background:radial-gradient(ellipse at right,#d6e9ff,transparent 65%),linear-gradient(110deg,#fff,#eef6ff);border-bottom:1px solid #dce8f8}
