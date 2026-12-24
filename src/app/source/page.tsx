@@ -1,0 +1,115 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { useMarketplace } from '@/context/MarketplaceContext';
+import { compareOffers, validRanking } from '@/lib/sourcing';
+
+const examples = [
+  ['Print shop','Heavy black cotton T-shirts for screen printing','50','25000'],
+  ['Electronics','Braided USB-C cables for high-power charging','60','30000'],
+  ['Boutique','Navy blue cotton blanks for a clothing boutique','30','15000'],
+];
+const money = (amount:number) => '₹' + amount.toLocaleString('en-IN');
+
+export default function Sourcing() {
+  const { pools } = useMarketplace();
+  const [brief,setBrief] = useState(examples[0][1]);
+  const [qty,setQty] = useState('50');
+  const [limit,setLimit] = useState('25000');
+  const [status,setStatus] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [ranking,setRanking] = useState<{key:string,ids:string[]}>();
+  const worker = useRef<Worker|null>(null);
+  const timer = useRef<number|undefined>(undefined);
+  const rows = compareOffers(pools, Number(qty), Number(limit));
+  const items = rows.filter(row=>!row.reasons.length).map(row=>({id:row.pool.id,passage:row.passage}));
+  const key = JSON.stringify({brief,items,qty,limit});
+  const ids = ranking?.key === key ? ranking.ids : undefined;
+  const order = (id:string) => ids?.includes(id) ? ids.indexOf(id) : 100;
+  if (ids) rows.sort((a,b)=>order(a.pool.id)-order(b.pool.id));
+
+  function stop() {
+    window.clearTimeout(timer.current);
+    worker.current?.terminate();
+    worker.current = null;
+  }
+  useEffect(()=>()=>stop(),[]);
+  function reset() {
+    if (busy) stop();
+    setBusy(false); setRanking(undefined); setStatus('');
+  }
+  function run() {
+    if (busy || items.length < 2 || !brief.trim()) return;
+    setRanking(undefined); setBusy(true); setStatus('Starting SmolLM2 in your browser…');
+    const fail = (message:string) => {
+      stop(); setBusy(false); setStatus(message + ' Showing the price comparison.');
+    };
+    try {
+      const w = worker.current ?? new Worker('/poolbuy-ranker.js',{type:'module'});
+      worker.current = w;
+      timer.current = window.setTimeout(()=>fail('Model timed out.'),180000);
+      w.onerror = ()=>fail('Could not start the browser model.');
+      w.onmessage = ({data})=>{
+        if (worker.current !== w) return;
+        if (data.status) return setStatus(data.status);
+        if (data.error) return fail(data.error);
+        if (!validRanking(items.map(item=>item.id),data.ids)) return fail('Invalid model response.');
+        window.clearTimeout(timer.current);
+        setRanking({key,ids:data.ids}); setBusy(false);
+        setStatus('Ranked by SmolLM2. Review the product details before choosing.');
+      };
+      w.postMessage({brief,items});
+    } catch { fail('This browser could not run the model.'); }
+  }
+  const input = 'block w-full mt-2 rounded-xl border border-slate-300 p-3 text-base font-normal text-slate-900';
+  return <div className="mx-auto max-w-6xl px-4 py-10 text-slate-900">
+    <Link href="/marketplace" className="text-sm font-semibold">← Marketplace</Link>
+    <p className="mt-8 text-xs tracking-widest uppercase font-bold text-amber-800">PoolBuy / Sourcing lab</p>
+    <h1 className="mt-2 text-4xl font-bold tracking-tight">Find a pool for your order</h1>
+    <p className="mt-3 max-w-2xl text-slate-600">Check the total cost first. Then use a language model to rank the eligible sample offers by product fit.</p>
+    <div className="mt-7 grid items-start gap-6 lg:grid-cols-5">
+      <section className="rounded-2xl bg-white border border-slate-200 p-5 lg:col-span-2 space-y-5">
+        <div className="flex flex-wrap gap-2">{examples.map(([label,text,count,amount])=>
+          <button key={label} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-amber-100"
+            onClick={()=>{reset();setBrief(text);setQty(count);setLimit(amount);}}>{label}</button>)}</div>
+        <label className="block text-sm font-bold">What are you buying?
+          <textarea className={input} value={brief} rows={3} maxLength={220}
+            onChange={e=>{reset();setBrief(e.target.value);}} /></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="text-sm font-bold">Units<input type="number" min="1" max="100000" className={input}
+            value={qty} onChange={e=>{reset();setQty(e.target.value);}}/></label>
+          <label className="text-sm font-bold">Budget (₹)<input type="number" min="1" className={input}
+            value={limit} onChange={e=>{reset();setLimit(e.target.value);}}/></label>
+        </div>
+        <p className="text-sm text-slate-600">Optional AI runs on this device. The first use downloads about 150 MB of model and runtime files. Your brief stays in the browser.</p>
+        <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:run}
+          className="w-full rounded-xl bg-slate-900 p-4 text-white font-semibold disabled:opacity-50">
+          {busy?'Cancel AI ranking':'Rank with AI'}</button>
+        <p role="status" className="text-sm text-slate-600">{status || (!rows.length?'Enter positive whole numbers.':
+          !items.length?'No eligible pools. Check the limits below.':items.length===1?'One eligible offer. No model comparison needed.':
+          'Sorted by total price. AI compares descriptions and can miss requirements.')}</p>
+      </section>
+      <section className="lg:col-span-3 space-y-4">
+        <h2 className="text-lg font-bold">{items.length} eligible · {rows.length} listings</h2>
+        {rows.map(({pool,product,reasons,amounts,details})=>
+          <article key={pool.id} className={'rounded-2xl border p-5 '+(reasons.length?'bg-slate-50 border-slate-200':'bg-white border-emerald-200')}>
+            <div className="flex justify-between gap-3 text-sm font-semibold">
+              <span className={reasons.length?'text-amber-800':'text-emerald-800'}>{reasons.length?reasons.join(' · '):
+                ids?'AI rank '+(order(pool.id)+1):'Within budget'}</span>
+              <span className="whitespace-nowrap">{money(amounts.totalAmount)}</span>
+            </div>
+            <h3 className="mt-2 font-bold text-lg">{product.title}</h3>
+            <p className="mt-1 text-sm text-slate-600">{details}</p>
+            <p className="mt-2 text-sm">{qty} × {money(pool.current_tier_price)} + {money(amounts.platformFee)} fee + {money(amounts.gst)} GST</p>
+            <details className="mt-3 text-sm"><summary className="cursor-pointer font-semibold">Check listing evidence</summary>
+              <p className="mt-2">{product.description}</p>
+              <p className="mt-2">{pool.pool_code} · {pool.reserved_qty} of {pool.moq} reserved · Minimum {pool.min_per_buyer}</p>
+            </details>
+            <Link className="inline-block mt-4 font-semibold text-sm underline underline-offset-4" href={'/product/'+product.id}>Inspect product →</Link>
+          </article>)}
+        <p className="text-xs text-slate-600">Estimates use the demo’s current prices, 2% fee and 18% GST. Shipping and future tier discounts are excluded. A high rank is relative and does not guarantee a match.</p>
+      </section>
+    </div>
+  </div>;
+}

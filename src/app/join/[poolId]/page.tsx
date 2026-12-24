@@ -1,6 +1,7 @@
 'use client';
 
 import React, { use, useState } from 'react';
+import { quote } from '@/lib/sourcing';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -40,10 +41,7 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
 
   // Price Calculation Breakdown
   const unitPrice = pool.current_tier_price;
-  const subtotal = Math.round(quantity * unitPrice);
-  const platformFee = Math.round(subtotal * 0.02); // 2% platform fee
-  const gst = Math.round(subtotal * 0.18);         // 18% GST
-  const totalAmount = subtotal + platformFee + gst;
+  const {subtotal,platformFee,gst,totalAmount} = quote(quantity,unitPrice);
 
   // Potential savings if next tier is unlocked
   const nextTier = pool.tiers?.find((t) => t.min_qty > pool.reserved_qty);
