@@ -73,8 +73,43 @@
     return [...accepted].map(([id,evidence]) => ({id,evidence}));
   }
 
+  async function reviewOffers(brief, rows, request = fetch) {
+    const candidates = rows.filter(r => !r.reasons.length).slice(0,12)
+      .map(({id,title,unit}) => ({id,title,unit}));
+    const response = await request('http://127.0.0.1:8012/review', {
+      method:'POST', headers:{'Content-Type':'application/json'}, credentials:'omit',
+      referrerPolicy:'no-referrer', redirect:'error', signal:AbortSignal.timeout(145000),
+      body:JSON.stringify({brief,candidates})
+    });
+    if (response.status === 429) throw Error('busy');
+    if (!response.ok) throw Error('Review unavailable');
+    const {decisions,ballots} = await response.json();
+    const labels = new Map();
+    const matches = [];
+    for (const candidate of candidates) {
+      const verdict = decisions.find(d => d.id === candidate.id);
+      if (!verdict) throw Error('Missing decision');
+      const evidence = new Map();
+      for (const {model,evidence:quote} of verdict.support) {
+        if (typeof quote === 'string' && quote.trim() && candidate.title.includes(quote) &&
+            ballots.some(b => b.model === model && b.status === 'ok' && b.matches.includes(candidate.id))) {
+          evidence.set(model,quote);
+        }
+      }
+      if (verdict.decision === 'suggest' && evidence.size >= 2) {
+        matches.push({id:candidate.id,evidence:evidence.values().next().value});
+        labels.set(candidate.id,'Supported by ' + [...evidence.keys()].join(' and '));
+      } else {
+        labels.set(candidate.id,verdict.decision === 'no_match' ? 'No model match' : 'Needs buyer review');
+      }
+    }
+    const summary = ballots.map(b => b.model + ' · ' +
+      (b.status === 'ok' ? b.matches.length + ' of ' + b.reviewed.length + ' selected in ' + b.ms + ' ms' : b.status)).join(' / ');
+    return {labels,matches,summary};
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { cost, compare, shortlist };
+    module.exports = { cost, compare, shortlist, reviewOffers };
     return;
   }
   const host = document.getElementById('pb-sourcing');
@@ -105,7 +140,7 @@
         <label>Quantity per offer<input type="number" min="1" max="1000000" required value="20"></label>
         <label>Total budget (₹)<input type="number" min="0.01" max="9999999999" step="0.01" required value="5000"></label>
         <label><input type="checkbox"> Verified sellers only</label>
-        <div class="row"><button type="submit">Check limits only</button><button type="submit" value="ai">Find with local AI</button></div>
+        <div class="row"><button type="submit">Check limits only</button><button type="submit" value="ai">Find with local AI</button><button type="submit" value="review">Get a second opinion</button></div>
       </form>
       <small></small><div role="status" aria-live="polite"></div><div id="offers"></div>
     </details>`;
@@ -114,12 +149,14 @@
   const [brief, qty, budget, verified] = form.elements;
   const status = get('[role=status]');
   const output = get('#offers');
+  const reviewButton = get('[value=review]');
+  reviewButton.hidden = !local || !['','8012'].includes(location.port);
   if (!local) {
     get('[value=ai]').hidden = true;
     brief.parentElement.hidden = true;
   }
   get('small').textContent = local
-    ? 'AI sends the brief and eligible product titles, units and temporary IDs to local Ollama (qwen2.5:3b). Omit personal details. Verify suggested matches.'
+    ? 'AI sends the brief and eligible product titles, units and temporary IDs to local Qwen. Second opinion uses the local review server with Qwen, Llama and optional Gemma. Omit personal details. Verify suggested matches.'
     : 'AI matching is available on localhost with Ollama. Limit checks work here.';
   const money = paise => (paise / 100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
   let version = 0;
@@ -127,11 +164,11 @@
     version++;
     output.replaceChildren();
     status.textContent = '';
-    get('[value=ai]').disabled = false;
+    reviewButton.disabled = get('[value=ai]').disabled = false;
   }
   form.oninput = invalidate;
   new MutationObserver(invalidate).observe(list,{childList:true});
-  function draw(rows, matches) {
+  function draw(rows, matches, labels = new Map()) {
     output.replaceChildren();
     const add = (parent, tag, text) => {
       const el = document.createElement(tag);
@@ -142,6 +179,7 @@
     for (const row of rows) {
       const card = add(output,'section',row.title);
       if (matches.has(row.id)) add(card,'strong','AI suggestion · “' + matches.get(row.id) + '”');
+      if (labels.has(row.id)) add(card,'small',labels.get(row.id));
       add(card,'div',qty.value + ' × ₹' + row.price + ' (' + row.unit + ') · ' +
         (row.total ? money(row.total) : 'Price unavailable'));
       add(card,'small',row.reasons.join(' · ') || 'Within selected limits');
@@ -156,6 +194,7 @@
     event.preventDefault();
     invalidate();
     const current = version;
+    const review = !reviewButton.hidden && event.submitter?.value === 'review';
     const ai = local && event.submitter?.value === 'ai';
     const entries = [...list.querySelectorAll('[data-pb-title]')].map(card => {
       const d = card.dataset;
@@ -166,25 +205,29 @@
     const count = rows.filter(r => !r.reasons.length).length;
     draw(rows,new Map());
     status.textContent = count + ' of ' + rows.length + ' open INR offers meet the limits. Product fit unchecked.';
-    if (!ai || !count) return;
+    if ((!ai && !review) || !count) return;
     if (!brief.value.trim()) {
       status.textContent = 'Enter a product brief for AI matching.';
       brief.focus();
       return;
     }
     status.textContent = 'Comparing eligible titles with your brief…';
-    get('[value=ai]').disabled = true;
+    reviewButton.disabled = get('[value=ai]').disabled = true;
     try {
-      const matches = await shortlist(brief.value,rows);
+      const {matches,labels,summary} = review ? await reviewOffers(brief.value,rows)
+        : {matches:await shortlist(brief.value,rows)};
       if (current !== version) return;
       const quotes = new Map(matches.map(m => [m.id,m.evidence]));
       const ranked = matches.map(m => rows.find(r => r.id === m.id));
-      draw([...ranked,...rows.filter(r => !quotes.has(r.id))],quotes);
-      status.textContent = matches.length + ' AI suggestions from ' + count + ' eligible offers. All offers shown for review.';
-    } catch {
-      if (current === version) status.textContent = 'AI unavailable. Showing limit checks only. Start Ollama and install qwen2.5:3b to retry.';
+      draw([...ranked,...rows.filter(r => !quotes.has(r.id))],quotes,labels);
+      status.textContent = matches.length + ' AI suggestions from ' + count + ' eligible offers. All offers shown for review. ' + (summary || '');
+    } catch (error) {
+      if (current !== version) return;
+      if (error.message === 'busy') status.textContent = 'Another review is running. Retry shortly.';
+      else if (review) status.textContent = 'Showing limit checks only. Start the PoolBuy review server on port 8012 and retry.';
+      else status.textContent = 'AI unavailable. Showing limit checks only. Start Ollama and install qwen2.5:3b to retry.';
     } finally {
-      if (current === version) get('[value=ai]').disabled = false;
+      if (current === version) reviewButton.disabled = get('[value=ai]').disabled = false;
     }
   };
   if (host.hasAttribute('data-example')) {
