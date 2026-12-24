@@ -45,6 +45,7 @@ async function main() {
       console.log({brief,ids,expected,ms:Date.now()-start});
     }
     console.log('First choice matches:',correct,'/',cases.length);
+    assert.ok(correct >= 5,'Fewer than five of six expected products ranked first');
   } finally {await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

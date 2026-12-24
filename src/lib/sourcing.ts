@@ -31,3 +31,16 @@ export function validRanking(ids: string[], result: unknown): result is string[]
   return Array.isArray(result) && ids.length === result.length && new Set(result).size === ids.length
     && result.every(id => ids.includes(id));
 }
+
+// Independent of the model score. Display only literal catalog terms, never invented attributes.
+export function evidence(brief: string, passage: string) {
+  const words = (s:string) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const stop = new Set('the for and with from bulk need want looking like would units pieces some please any about order under over only'.split(' '));
+  const available = new Set(words(passage));
+  const terms = Array.from(new Set(words(brief).filter(w=>w.length>2 && !stop.has(w))));
+  return {
+    shared:terms.filter(t=>available.has(t)),
+    absent:terms.filter(t=>!available.has(t)),
+    negative:/\b(no|without|except|avoid|exclude|not|excluding)\b/i.test(brief)
+  };
+}
