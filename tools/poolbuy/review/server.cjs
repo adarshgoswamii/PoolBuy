@@ -24,7 +24,7 @@ function createServer(engine=createEngine()) {
     res.setHeader('X-Frame-Options','DENY');
     if (!local.some(name=>host === name+':'+port)) return reply(403,{error:'host'});
     if (origin) {
-      const allowed = local.flatMap(name=>['http://'+name,'http://'+name+':'+port]);
+      const allowed = local.flatMap(name=>['http://'+name,'http://'+name+':3000','http://'+name+':'+port]);
       if (!allowed.includes(origin)) return reply(403,{error:'origin'});
       res.setHeader('Access-Control-Allow-Origin',origin);
       res.setHeader('Vary','Origin');

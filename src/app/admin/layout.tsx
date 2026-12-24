@@ -19,13 +19,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Top Admin Security Notice */}
-      <div className="bg-[#091224] text-white px-6 py-2 border-b border-white/10 flex items-center justify-between text-xs">
+      <div className="bg-[#091224] text-white px-6 py-2 border-b border-white/10 flex flex-wrap gap-2 items-center justify-between text-xs">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="font-bold text-amber-300">SUPER ADMIN CONTROL CENTER</span>
-          <span className="text-slate-200 font-medium hidden sm:inline">&bull; Role-Based Governance Active</span>
+          <span className="font-bold text-blue-300">ADMIN DEMO</span>
+          <span className="text-slate-200 font-medium hidden sm:inline">&bull; Simulated accounts</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-slate-200 font-medium">Current Role: <strong className="text-emerald-400 uppercase font-bold">{role}</strong></span>
@@ -40,17 +40,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </div>
 
+      <nav className="md:hidden flex flex-wrap gap-3 text-sm p-4">{navItems.map(i=><Link key={i.href} href={i.href}>{i.label}</Link>)}</nav>
       <div className="flex-1 flex">
         {/* Admin Sidebar Navigation */}
         <aside className="w-64 bg-[#0F1D36] text-slate-200 border-r border-slate-800 p-5 hidden md:flex flex-col justify-between">
           <div className="space-y-6">
             <div className="flex items-center gap-3 px-2">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black flex items-center justify-center text-sm shadow-md">
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-slate-950 font-black flex items-center justify-center text-sm shadow-md">
                 PB
               </div>
               <div>
                 <div className="text-sm font-bold text-white leading-tight">PoolBuy Admin</div>
-                <div className="text-[10px] text-amber-400 font-mono">EXECUTIVE PROTOCOL</div>
+                <div className="text-[10px] text-blue-400 font-mono">EXECUTIVE PROTOCOL</div>
               </div>
             </div>
 
@@ -84,10 +85,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </aside>
 
         {/* Content Viewport */}
-        <main className="flex-1 p-6 md:p-10 overflow-y-auto">
+        <main className="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
           {children}
         </main>
       </div>
     </div>
   );
 }
+

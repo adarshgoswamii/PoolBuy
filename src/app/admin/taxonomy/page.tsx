@@ -6,7 +6,7 @@ import { useMarketplace } from '@/context/MarketplaceContext';
 export default function AdminTaxonomyPage() {
   const { categories, addCategory, updateSubcategoryFilterSchema } = useMarketplace();
 
-  const [selectedSubcategory, setSelectedSubcategory] = useState<string>('sub-1');
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string>(categories[0]?.subcategories?.[0]?.id||'');
   const [jsonSchemaText, setJsonSchemaText] = useState<string>('');
   const [isSaved, setIsSaved] = useState(false);
 
@@ -30,6 +30,7 @@ export default function AdminTaxonomyPage() {
   const handleSaveSchema = () => {
     try {
       const parsed = JSON.parse(jsonSchemaText);
+      if(!activeSubcategory || !Array.isArray(parsed.filters)||!parsed.filters.every((x:any)=>typeof x.key==='string'&&typeof x.label==='string'&&Array.isArray(x.options)&&x.options.every((o:any)=>typeof o==='string')))throw Error()
       updateSubcategoryFilterSchema(selectedSubcategory, parsed);
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 2500);
@@ -193,3 +194,4 @@ export default function AdminTaxonomyPage() {
     </div>
   );
 }
+

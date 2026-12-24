@@ -1,5 +1,6 @@
 'use client';
 
+import {quote} from '@/lib/sourcing';
 import React from 'react';
 import Link from 'next/link';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -15,9 +16,11 @@ export default function AdminOverviewPage() {
 
   // Financial Calculations
   const totalVolumeUnits = commitments.reduce((acc, c) => acc + c.quantity, 0);
-  const totalGMV = commitments.reduce((acc, c) => acc + c.quantity * (c.final_unit_price || c.locked_unit_price), 0);
-  const platformFees = Math.round(totalGMV * 0.02);
-  const gstTotal = Math.round(totalGMV * 0.18);
+  const invoices=commitments.map(c=>quote(c.quantity,c.final_unit_price??c.locked_unit_price,pools.find(p=>p.id===c.pool_id)?.gstRate))
+  const totalGMV=invoices.reduce((sum,x)=>sum+x.subtotal,0)
+  const platformFees=invoices.reduce((sum,x)=>sum+x.platformFee,0)
+  const gstTotal=invoices.reduce((sum,x)=>sum+x.gst,0)
+
 
   return (
     <div className="space-y-8">
@@ -26,7 +29,7 @@ export default function AdminOverviewPage() {
         <div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight font-display">Executive Platform Overview</h1>
           <p className="text-xs text-slate-700 font-semibold mt-1">
-            Real-time pool state machine monitoring, escrow liquidity, seller KYC status, and settlement ledgers.
+            Demo pool status, simulated seller verification and settlement estimates.
           </p>
         </div>
 
@@ -72,7 +75,7 @@ export default function AdminOverviewPage() {
           </div>
           <div className="text-2xl font-black text-emerald-600 font-mono">₹{platformFees.toLocaleString()}</div>
           <div className="text-[11px] text-slate-700 font-semibold mt-1">
-            GST Collected: ₹{gstTotal.toLocaleString()} (18%)
+            GST Collected: ₹{gstTotal.toLocaleString()}
           </div>
         </div>
 
@@ -103,7 +106,7 @@ export default function AdminOverviewPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {pools.map((pool) => {
+          {pools.slice(0,9).map((pool) => {
             const pct = Math.min(100, Math.round((pool.reserved_qty / pool.moq) * 100));
             return (
               <div key={pool.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">

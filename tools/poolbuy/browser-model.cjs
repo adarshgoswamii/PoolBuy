@@ -46,6 +46,18 @@ async function main() {
     }
     console.log('First choice matches:',correct,'/',cases.length);
     assert.ok(correct >= 5,'Fewer than five of six expected products ranked first');
+    const {catalogPools}=require('../../src/lib/catalog.ts')
+    const {shortlist}=require('../../src/lib/sourcing.ts')
+    for(const [brief,expected] of [['Heavy black cotton T-shirts for screen printing','pool-42'],['Lightweight mesh running shoes','pool-2009']]){
+      const items=shortlist(catalogPools,brief,50,50000).filter(x=>!x.reasons.length).map(x=>({id:x.pool.id,passage:x.passage}))
+      assert.ok(items.some(x=>x.id===expected))
+      const ids=await page.evaluate(input=>new Promise((resolve,reject)=>{
+        window.worker.onmessage=({data})=>{if(data.error)reject(Error(data.error)); if(data.ids)resolve(data.ids)}
+        window.worker.postMessage(input)
+      }),{brief,items})
+      assert.deepEqual([...ids].sort(),items.map(x=>x.id).sort())
+      console.log('Full catalog',brief,ids,'expected',expected,'rank',ids.indexOf(expected)+1)
+    }
   } finally {await browser.close();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

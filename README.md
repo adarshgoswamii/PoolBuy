@@ -1,16 +1,20 @@
 # PoolBuy
 
-**[Try AI sourcing](https://poolbuy-six.vercel.app/source)** · [Marketplace demo](https://poolbuy-six.vercel.app/marketplace) · [Real-model test run](https://github.com/adarshgoswamii/PoolBuy/actions/runs/51642753954)
+[Storefront](https://poolbuy-six.vercel.app/) · [351 products](https://poolbuy-six.vercel.app/marketplace) · [AI sourcing](https://poolbuy-six.vercel.app/source) · [Local groups](https://poolbuy-six.vercel.app/groups) · [Checks](https://github.com/adarshgoswamii/PoolBuy/actions/workflows/poolbuy-sourcing.yml)
 
-**[Explore the live storefront](https://poolbuy-storefront-adarsh.beneficialdish16.chatgpt.site)**
+PoolBuy lets buyers pool wholesale orders, compare order costs and unlock lower prices together. The Next.js demo brings the OpenCart sample catalog into the buyer, seller and admin workflows. It includes 14 departments, 185 subcategories and 35 sample illustrations. The remaining listings use labeled category cards.
 
-Browse categories and product pages in the read-only demo. Some product images are AI-generated illustrations. Sign-in, checkout and payments are disabled.
+## Try a two-minute walkthrough
 
-PoolBuy is a wholesale marketplace built on OpenCart. Buyers combine smaller orders to reach a seller’s minimum quantity. When a pool locks, the best unlocked price tier applies to everyone in the pool.
+1. Search for `TX-240-TSHIRT`. Select a size and reserve 25 units. The sample pool crosses 50 units, triggering the next price tier. Check Orders and switch to Admin to export the settlement CSV.
+2. In Local deals, enter a model and register. Switch to seller, submit a discount and switch back to book. Choose a simulated refund or complete the purchase and download a sample receipt.
+3. Run locally with Node 24, `npm ci` and `npm run dev`. For optional model voting, also start the [review service](tools/poolbuy/review/) on port 8012. The extra review button appears at [localhost](http://localhost:3000/source).
+
+The public demo stores transactions in the current browser tab. Closing it resets the simulation. The role selector is for demonstrations. Local groups use four sample buyers per area and brand. Invitations prefill a scenario and do not sync sessions. No live location tracking, dealer onboarding, delivery, messaging, credit approval, escrow or payment processing is connected. Use fictional details.
 
 ## Public AI sourcing demo
 
-A print shop needs 50 black T-shirts for ₹25,000. Sorting by cost puts a USB-C cable first. Open the [sourcing lab](https://poolbuy-six.vercel.app/source), choose **Print shop** and select **Rank with AI**. Compare the top offer with its original listing. Lower the budget to ₹20,399 and the ₹20,400 offer drops out regardless of its model score.
+Choose **Print shop** and select **Rank with AI**. Search first scores product keywords across the catalog. At most four eligible offers reach the model, with up to two exclusions shown separately. A 50-unit quote for the oversized blank totals ₹22,872 at its starting tier including 5% GST and a 2% fee, rounded to whole rupees. Lower the budget by one rupee to remove it from consideration.
 
 The public Next.js app uses sample data. The first AI run downloads roughly 150 MB from Hugging Face and jsDelivr. A browser worker runs quantized SmolLM2-135M-Instruct locally via Transformers.js and WebAssembly. No API key, account or Ollama installation is required for this demo. The app sends no brief to a hosted inference endpoint. Price comparison works independently if inference is cancelled or unavailable.
 
@@ -20,7 +24,7 @@ The public Next.js app uses sample data. The first AI run downloads roughly 150 
 2. [The worker](public/poolbuy-ranker.js) scores the same buyer request after each eligible catalog passage. It averages the log probability assigned by the causal language model to each request token. Higher scores place a product earlier. Using the model as a ranker keeps product IDs and commercial terms under application control.
 3. [The interface](src/app/source/page.tsx) rejects duplicate, unknown or missing IDs, shows literal catalog evidence and flags unsupported wording. A relative ranking cannot certify suitability. Exclusions and missing specifications need buyer review.
 
-### Measured behavior
+### Historical four-listing benchmark
 
 In [this Chrome run](https://github.com/adarshgoswamii/PoolBuy/actions/runs/51642753954/job/159629209319), the expected item ranked first on 6 of 6 hand-labelled requests. Sorting the same eligible offers by lowest price would have placed the expected item first on 2 of 6. The first model request took 8.17 seconds including setup. Subsequent requests took 1.43–2.37 seconds on that runner. These are small regression fixtures across three eligible products, not a production accuracy estimate. Browser speed, networking and cache state vary.
 
@@ -48,7 +52,7 @@ Use the same local lab and choose **Find with local AI**. Four fictional offers 
 
 For semantic matching, start [Ollama](https://ollama.com/), run `ollama pull qwen2.5:3b` and choose **Find with local AI**. Try changing the brief to “स्कूल के लिए स्टील की पानी की बोतलें चाहिए, प्लास्टिक नहीं”. Then lower the budget to ₹4,000 and check why none of the steel offers qualify.
 
-For the integrated version, follow [local store setup](POOLBUY.md) and expand **Compare wholesale offers** on the marketplace. AI runs only from localhost or 127.0.0.1. The linked hosted storefront is a separate read-only demo. This feature was added independently after the internship.
+For the integrated version, follow [local store setup](POOLBUY.md) and expand **Compare wholesale offers** on the marketplace. AI runs only from localhost or 127.0.0.1. The Next.js demo uses the same local voting service when run on port 3000. This feature was added independently after the internship.
 
 Estimates exclude freight, taxes and possible future tier changes. Each offer is evaluated individually. This tool never reserves inventory, changes a price or places an order. Server-side checks at commitment remain authoritative.
 
