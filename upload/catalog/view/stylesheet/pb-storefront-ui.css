@@ -1,0 +1,532 @@
+/**
+ * PoolBuy Storefront UI Overhauls (B2B Redesign 2026)
+ * Scoped components: Top Utility Bar & Breadcrumbs
+ */
+
+/* ==========================================================================
+   1. TOP UTILITY BAR (Solid Navy 40px Header Strip)
+   ========================================================================== */
+.pb-topbar {
+  background: #0B1E36 !important;
+  color: #E2E8F0;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  line-height: 40px !important;
+  box-sizing: border-box !important;
+  position: relative;
+  z-index: 1010;
+  font-family: var(--font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none !important;
+}
+
+.pb-topbar__inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 100% !important;
+  box-sizing: border-box;
+}
+
+/* --- Left Group: Phone & Email --- */
+.pb-topbar__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.pb-topbar__phone-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.pb-topbar__link {
+  color: #E2E8F0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.pb-topbar__link:hover,
+.pb-topbar__link:focus-visible {
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.pb-topbar__icon {
+  font-size: 12.5px;
+  color: #94A3B8;
+  transition: color 0.15s ease;
+}
+
+.pb-topbar__link:hover .pb-topbar__icon {
+  color: #FFFFFF;
+}
+
+.pb-topbar__phone-text {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* Secondary phone "+N" badge & popover */
+.pb-topbar__extra-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pb-topbar__extra-badge {
+  background: #1E293B;
+  border: 1px solid #334155;
+  color: #94A3B8;
+  font-size: 11px;
+  font-weight: 600;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.pb-topbar__extra-badge:hover,
+.pb-topbar__extra-badge[aria-expanded="true"] {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #FFFFFF;
+}
+
+.pb-topbar__extra-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  background: #0F172A;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  padding: 8px 0;
+  min-width: 190px;
+  z-index: 1020;
+}
+
+.pb-topbar__extra-popover[hidden] {
+  display: none !important;
+}
+
+.pb-topbar__extra-header {
+  padding: 4px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+  border-bottom: 1px solid #1E293B;
+  margin-bottom: 4px;
+}
+
+.pb-topbar__extra-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: #E2E8F0;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pb-topbar__extra-item:hover {
+  background: #1E293B;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+/* Email text overflow control */
+.pb-topbar__email-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.pb-topbar__email-text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* --- Right Group: Nav Links & Book a Call --- */
+.pb-topbar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  height: 100%;
+}
+
+.pb-topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.pb-topbar__nav-link {
+  color: #E2E8F0;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.pb-topbar__nav-link:hover,
+.pb-topbar__nav-link:focus-visible {
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+/* Ghost / Pill Book a Call Button */
+.pb-topbar__btn-book {
+  height: 28px !important;
+  line-height: 26px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: transparent !important;
+  color: #F8FAFC !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  transition: all 0.15s ease !important;
+}
+
+.pb-topbar__btn-book:hover,
+.pb-topbar__btn-book:focus-visible {
+  background: #2563EB !important;
+  border-color: #2563EB !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35) !important;
+}
+
+.pb-topbar__btn-book i {
+  font-size: 12px;
+}
+
+/* Mobile "More" disclosure dropdown */
+.pb-topbar__more-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pb-topbar__more-btn {
+  background: transparent;
+  border: none;
+  color: #E2E8F0;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.pb-topbar__more-btn:hover,
+.pb-topbar__more-btn[aria-expanded="true"] {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pb-topbar__more-chevron {
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+
+.pb-topbar__more-btn[aria-expanded="true"] .pb-topbar__more-chevron {
+  transform: rotate(180deg);
+}
+
+.pb-topbar__more-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  background: #0F172A;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  padding: 6px 0;
+  min-width: 170px;
+  z-index: 1020;
+}
+
+.pb-topbar__more-popover[hidden] {
+  display: none !important;
+}
+
+.pb-topbar__more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  color: #E2E8F0;
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pb-topbar__more-item:hover {
+  background: #1E293B;
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.pb-topbar__more-item--email {
+  border-top: 1px solid #1E293B;
+  margin-top: 4px;
+  padding-top: 8px;
+  color: #94A3B8;
+  font-size: 12px;
+}
+
+/* --- Responsive Adaptations for Top Bar --- */
+@media (max-width: 1279.98px) {
+  .pb-topbar__left {
+    gap: 14px;
+  }
+  .pb-topbar__right {
+    gap: 14px;
+  }
+  .pb-topbar__nav {
+    gap: 12px;
+  }
+  .pb-topbar__email-text {
+    max-width: 170px;
+  }
+}
+
+@media (max-width: 1023.98px) {
+  .pb-topbar__email-text {
+    display: none;
+  }
+  .pb-topbar__email {
+    gap: 0;
+  }
+  .pb-topbar__email .pb-topbar__icon {
+    font-size: 14px;
+  }
+  .pb-topbar__nav {
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .pb-topbar__btn-book {
+    padding: 0 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pb-topbar {
+    height: 40px !important;
+    min-height: 40px !important;
+    max-height: 40px !important;
+    line-height: 40px !important;
+    overflow: visible !important;
+  }
+  .pb-topbar__inner {
+    flex-wrap: nowrap !important;
+    gap: 8px;
+  }
+  .pb-topbar__left {
+    gap: 8px;
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+  }
+  .pb-topbar__phone-text {
+    font-size: 12px;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pb-topbar__email-wrap {
+    display: none !important;
+  }
+  .pb-topbar__right {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .pb-topbar__btn-book {
+    height: 26px !important;
+    line-height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 11.5px !important;
+  }
+  .pb-topbar__btn-book span {
+    display: inline;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .pb-topbar__phone-text {
+    display: none; /* Icon-only on sub-375px if needed */
+  }
+}
+
+
+/* ==========================================================================
+   2. STOREFRONT BREADCRUMBS
+   Neutralizes OpenCart square rotated arrows & grey boxes
+   ========================================================================== */
+.breadcrumb {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important; /* Firefox */
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 16px 0 12px 0 !important;
+  min-height: 24px !important;
+  line-height: 1.4 !important;
+  list-style: none !important;
+}
+
+.breadcrumb::-webkit-scrollbar {
+  display: none !important; /* Chrome / Safari / Edge */
+}
+
+/* Neutralize OpenCart's legacy rotated square box arrows */
+.breadcrumb > li.breadcrumb-item::after,
+.breadcrumb-item::after {
+  display: none !important;
+  content: none !important;
+  border: none !important;
+}
+
+/* Modern subtle chevron separator (rotated 45deg 5px border) */
+.breadcrumb-item + .breadcrumb-item::before {
+  content: '' !important;
+  display: inline-block !important;
+  width: 5px !important;
+  height: 5px !important;
+  border-top: 1.5px solid #94A3B8 !important;
+  border-right: 1.5px solid #94A3B8 !important;
+  transform: rotate(45deg) !important;
+  margin: 0 10px !important;
+  vertical-align: middle !important;
+  padding: 0 !important;
+  float: none !important;
+  opacity: 0.8 !important;
+}
+
+.breadcrumb-item {
+  display: inline-flex !important;
+  align-items: center !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  color: #64748B !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+}
+
+.breadcrumb-item a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  color: #475569 !important; /* >= 4.5:1 contrast against #F8FAFC and #FFFFFF */
+  text-decoration: none !important;
+  font-weight: 500 !important;
+  max-width: 200px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  transition: color 0.15s ease !important;
+}
+
+.breadcrumb-item a:hover {
+  color: #2563EB !important;
+  text-decoration: underline !important;
+}
+
+/* First item: Home icon */
+.breadcrumb-item:first-child a {
+  color: #475569 !important;
+}
+
+.breadcrumb-item:first-child a i {
+  font-size: 13px !important;
+  color: #64748B !important;
+}
+
+.breadcrumb-item:first-child a:hover i {
+  color: #2563EB !important;
+}
+
+/* Current / Active Page item */
+.breadcrumb-item:last-child,
+.breadcrumb-item.active,
+.breadcrumb-item[aria-current="page"] {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+  pointer-events: none !important;
+  max-width: 280px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.breadcrumb-item:last-child a,
+.breadcrumb-item.active a,
+.breadcrumb-item[aria-current="page"] a {
+  color: #0F172A !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  cursor: default !important;
+  pointer-events: none !important;
+}
+
+/* Mobile Horizontal Scroll Fade Mask */
+@media (max-width: 767.98px) {
+  .breadcrumb {
+    padding: 3px 0 !important;
+    mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 24px), transparent 100%);
+  }
+
+  .breadcrumb-item a {
+    max-width: 140px !important;
+    padding: 4px 1px !important; /* comfortable touch target */
+  }
+
+  .breadcrumb-item:last-child {
+    max-width: 200px !important;
+  }
+}

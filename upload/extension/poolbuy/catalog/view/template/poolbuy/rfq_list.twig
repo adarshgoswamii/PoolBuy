@@ -1,0 +1,139 @@
+{{ header }}
+<div class="pb-container pb-section">
+  <nav aria-label="Breadcrumb" class="pb-mb-lg">
+    <ol class="pb-flex pb-wrap pb-gap-sm pb-label-md pb-muted" style="list-style: none; padding: 0; margin: 0;">
+      {% for breadcrumb in breadcrumbs %}
+        <li>
+          {% if not loop.last %}
+            <a class="pb-link" href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+            <i class="fa-solid fa-chevron-right" style="font-size: 9px; margin-inline: 4px;" aria-hidden="true"></i>
+          {% else %}
+            <span aria-current="page">{{ breadcrumb.text }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <div class="pb-flex pb-justify-between pb-items-end pb-wrap pb-gap-md pb-mb-xl">
+    <div>
+      <span class="pb-badge pb-badge--soft pb-mb-xs">
+        <i class="fa-solid fa-file-invoice text-primary me-1"></i> B2B SOURCING
+      </span>
+      <h1 class="pb-display-lg pb-mb-xs" style="color: #102747;">My Wholesale Requirements (RFQ)</h1>
+      <p class="pb-body-lg pb-muted pb-mb-0">Track quotations, supplier responses, and technical specifications for your procurement requests.</p>
+    </div>
+    <div class="pb-flex pb-gap-sm pb-wrap">
+      <a class="pb-btn pb-btn--primary" href="{{ new_rfq_url }}" style="background: #2563EB; border-color: #2563EB;">
+        <i class="fa-solid fa-plus me-1"></i> Post New Requirement
+      </a>
+      <a class="pb-btn pb-btn--outline" href="{{ my_pools_url }}">
+        <i class="fa-solid fa-users me-1"></i> My Pool Commitments
+      </a>
+    </div>
+  </div>
+
+  {% if not is_logged %}
+    <div class="pb-card text-center p-5">
+      <div class="mb-3">
+        <i class="fa-solid fa-lock text-muted" style="font-size: 48px;"></i>
+      </div>
+      <h2 class="h4 fw-bold mb-2" style="color: #102747;">Sign in to view your submitted RFQs</h2>
+      <p class="text-muted mb-4" style="max-width: 480px; margin-inline: auto;">
+        Sign in to your registered PoolBuy buyer account to track your submitted wholesale quotation requests and receive direct manufacturer proposals.
+      </p>
+      <div>
+        <a href="{{ login_url }}" class="pb-btn pb-btn--primary px-4 py-2" style="background: #2563EB; border-color: #2563EB;">
+          <i class="fa-solid fa-arrow-right-to-bracket me-2"></i> Sign In to Account
+        </a>
+      </div>
+    </div>
+  {% elseif rfqs %}
+    <div class="pb-card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.92rem;">
+          <thead style="background: #F8FAFC; border-bottom: 2px solid #E2E8F0;">
+            <tr>
+              <th scope="col" class="py-3 px-4 text-uppercase small fw-bold" style="color: #64748B;">Reference</th>
+              <th scope="col" class="py-3 px-3 text-uppercase small fw-bold" style="color: #64748B;">Product / Requirement</th>
+              <th scope="col" class="py-3 px-3 text-uppercase small fw-bold" style="color: #64748B;">Quantity</th>
+              <th scope="col" class="py-3 px-3 text-uppercase small fw-bold" style="color: #64748B;">Destination</th>
+              <th scope="col" class="py-3 px-3 text-uppercase small fw-bold" style="color: #64748B;">Submitted On</th>
+              <th scope="col" class="py-3 px-3 text-uppercase small fw-bold" style="color: #64748B;">Status</th>
+              <th scope="col" class="py-3 px-4 text-uppercase small fw-bold text-end" style="color: #64748B;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rfq in rfqs %}
+              <tr style="border-bottom: 1px solid #F1F5F9;">
+                <td class="py-3 px-4">
+                  <span class="fw-bold text-primary font-monospace" style="font-size: 0.9rem;">{{ rfq.reference }}</span>
+                </td>
+                <td class="py-3 px-3">
+                  <strong style="color: #1F2937;">{{ rfq.product_name }}</strong>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.82rem;">{{ rfq.quantity_text }}</span>
+                </td>
+                <td class="py-3 px-3 text-muted">
+                  <i class="fa-solid fa-location-dot me-1 text-secondary" style="font-size: 0.8rem;"></i> {{ rfq.destination_city }}
+                </td>
+                <td class="py-3 px-3 text-muted" style="font-size: 0.82rem;">
+                  {{ rfq.date_added }}
+                </td>
+                <td class="py-3 px-3">
+                  {% if rfq.status == 'Submitted' %}
+                    <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">
+                      <i class="fa-solid fa-paper-plane me-1"></i> Submitted
+                    </span>
+                  {% elseif rfq.status == 'Under Review' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                      <i class="fa-solid fa-magnifying-glass me-1"></i> Under Review
+                    </span>
+                  {% elseif rfq.status == 'Sent to Suppliers' %}
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                      <i class="fa-solid fa-industry me-1"></i> Sent to Suppliers
+                    </span>
+                  {% elseif rfq.status == 'Quotes Received' %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                      <i class="fa-solid fa-file-invoice me-1"></i> Quotes Received
+                    </span>
+                  {% elseif rfq.status == 'Completed' %}
+                    <span class="badge bg-success text-white px-2 py-1">
+                      <i class="fa-solid fa-circle-check me-1"></i> Completed
+                    </span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
+                      {{ rfq.status }}
+                    </span>
+                  {% endif %}
+                </td>
+                <td class="py-3 px-4 text-end">
+                  <a href="{{ rfq.view_href }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius: 6px; font-size: 0.82rem;">
+                    View Details <i class="fa-solid fa-chevron-right ms-1" style="font-size: 9px;"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="pb-card text-center p-5">
+      <div class="mb-3">
+        <i class="fa-solid fa-file-circle-question text-muted" style="font-size: 48px;"></i>
+      </div>
+      <h2 class="h4 fw-bold mb-2" style="color: #102747;">No wholesale requirements yet</h2>
+      <p class="text-muted mb-4" style="max-width: 480px; margin-inline: auto;">
+        You haven't posted any custom wholesale requirements yet. Post your bulk specifications to get tailored factory quotations directly from verified Indian manufacturers.
+      </p>
+      <div>
+        <a href="{{ new_rfq_url }}" class="pb-btn pb-btn--primary px-4 py-2" style="background: #2563EB; border-color: #2563EB;">
+          <i class="fa-solid fa-paper-plane me-2"></i> Post Your Requirement (RFQ)
+        </a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{{ footer }}

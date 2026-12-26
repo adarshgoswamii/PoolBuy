@@ -1,4 +1,19 @@
-<form action="{{ action }}" method="post" class="input-group mb-3">
-	<input type="text" name="search" value="{{ search }}" placeholder="{{ text_search }}" class="form-control form-control-lg"/>
-	<button type="submit" class="btn btn-light btn-lg"><i class="fa-solid fa-magnifying-glass"></i></button>
+<form action="{{ action }}" method="post" class="pb-search-form">
+  <div class="pb-ei-search-box">
+    <!-- PoolBuy Location Selector Trigger (Pill Left Segment) -->
+    <button type="button" class="pb-loc-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pb-loc-popover" aria-label="{{ pb_location_aria|default('Select location. Current: India') }}" title="{{ pb_location_title|default('Select location. Current: India') }}">
+      <i class="fa-solid fa-location-dot pb-loc-btn__icon" aria-hidden="true"></i>
+      <span class="pb-loc-btn__label">{{ pb_location_label|default('India') }}</span>
+      <i class="fa-solid fa-chevron-down pb-loc-btn__chevron" aria-hidden="true"></i>
+    </button>
+    <div class="pb-ei-search-divider pb-loc-divider" aria-hidden="true"></div>
+
+    <input type="text" name="search" value="{{ search }}" placeholder="Enter product / service to search" class="pb-ei-search-input" autocomplete="off" aria-label="Search wholesale products and services"/>
+    <button type="button" class="pb-ei-mic-btn" aria-label="Voice Search" title="Search by Voice">
+      <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+    </button>
+    <button type="submit" class="pb-ei-search-btn" aria-label="Search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    </button>
+  </div>
 </form>

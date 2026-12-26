@@ -204,7 +204,7 @@
 
               {# ---- Step 3: shipping and confirm ---- #}
               {% if step == 3 %}
-                <form action="{{ action }}" method="post">
+                <form action="{{ action }}" method="post" id="pb-form-step3">
                   <div class="pb-note pb-mb-md">
                     <i class="fa-solid fa-truck" aria-hidden="true"></i>
                     <div>
@@ -232,23 +232,153 @@
                     </div>
                   </div>
 
-                  <div class="pb-field">
-                    <label class="pb-label" for="pb-address">{{ text_destination }}</label>
-                    {% if addresses %}
-                      <select class="pb-select{% if errors.address %} pb-input--invalid{% endif %}" id="pb-address" name="address_id" required>
-                        {% for address in addresses %}
-                          <option value="{{ address.address_id }}"{% if address.selected %} selected{% endif %}>{{ address.label|escape }}</option>
-                        {% endfor %}
-                      </select>
-                      {% if errors.address %}<p class="pb-error-text">{{ errors.address }}</p>{% endif %}
-                      <p class="pb-body-md pb-mt-sm pb-mb-0"><a class="pb-link" href="{{ address_add }}">{{ text_add_address }}</a></p>
-                    {% else %}
-                      <div class="pb-alert pb-alert--warning" role="alert">
-                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                        <span>{{ error_no_address }}</span>
+                  <div class="pb-field pb-address-section">
+                    <label class="pb-label">{{ text_destination }}</label>
+
+                    {# 1. Friendly prompt if no addresses exist yet #}
+                    <div id="pb-address-empty-prompt" class="pb-mb-md"{% if addresses %} style="display: none;"{% endif %}>
+                      <div class="pb-alert pb-alert--info" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF; padding: 12px 16px; border-radius: 8px;">
+                        <i class="fa-solid fa-location-dot text-primary me-2" aria-hidden="true"></i>
+                        <strong>Where should we deliver this order?</strong> Add your verified delivery address below to reserve units.
                       </div>
-                      <p class="pb-mt-sm pb-mb-0"><a class="pb-btn pb-btn--ghost pb-btn--sm" href="{{ address_add }}">{{ text_add_address }}</a></p>
-                    {% endif %}
+                    </div>
+
+                    {# 2. Radio Card List of Existing Addresses #}
+                    <div id="pb-address-list" class="pb-address-grid">
+                      {% for address in addresses %}
+                        <label class="pb-address-card{% if address.selected %} pb-address-card--selected{% endif %}" id="pb-addr-card-{{ address.address_id }}">
+                          <input type="radio" name="address_id" value="{{ address.address_id }}" class="pb-address-card__radio" aria-label="Delivery address: {{ address.name|escape }}"{% if address.selected %} checked{% endif %} required/>
+                          <div class="pb-address-card__content">
+                            <div class="pb-address-card__header">
+                              <span class="pb-address-card__name">{{ address.name|escape }}</span>
+                              {% if address.is_default %}
+                                <span class="pb-address-card__badge-default">Default</span>
+                              {% endif %}
+                            </div>
+                            {% if address.company %}
+                              <div class="pb-address-card__company">{{ address.company|escape }}</div>
+                            {% endif %}
+                            <div class="pb-address-card__text">
+                              {{ address.address_1|escape }}{% if address.address_2 %}, {{ address.address_2|escape }}{% endif %}, {{ address.city|escape }}, {{ address.zone|escape }} - <strong>{{ address.postcode|escape }}</strong>
+                            </div>
+                            <div class="pb-address-card__meta">
+                              {% if address.phone %}
+                                <span><i class="fa-solid fa-phone me-1 text-muted" aria-hidden="true"></i> {{ address.phone|escape }}</span>
+                              {% endif %}
+                              {% if address.gstin %}
+                                <span><i class="fa-solid fa-file-invoice me-1 text-muted" aria-hidden="true"></i> GSTIN: {{ address.gstin|escape }}</span>
+                              {% endif %}
+                            </div>
+                          </div>
+                        </label>
+                      {% endfor %}
+                    </div>
+
+                    {% if errors.address %}<p class="pb-error-text">{{ errors.address }}</p>{% endif %}
+
+                    {# 3. Add New Address Button (visible when addresses already exist) #}
+                    <div id="pb-address-add-btn-wrap" class="pb-mt-sm pb-mb-sm"{% if not addresses %} style="display: none;"{% endif %}>
+                      <button type="button" class="pb-btn pb-btn--light pb-btn--sm" id="pb-btn-show-add-address">
+                        <i class="fa-solid fa-plus-circle me-1 text-primary" aria-hidden="true"></i> Add a new address
+                      </button>
+                    </div>
+
+                    {# 4. Inline Delivery Address Form #}
+                    <div id="pb-inline-address-form" class="pb-address-form-box"{% if addresses %} style="display: none;"{% endif %}>
+                      <div class="pb-address-form-title">
+                        <i class="fa-solid fa-truck-ramp-box text-primary" aria-hidden="true"></i>
+                        <span>Add New Delivery Address</span>
+                      </div>
+
+                      <div id="pb-addr-alert" style="display: none;" class="pb-alert pb-alert--danger pb-mb-md"></div>
+
+                      <div class="pb-address-form-grid">
+                        <div class="pb-address-field">
+                          <label for="pb-addr-fullname">Full Name <span class="text-danger">*</span></label>
+                          <input type="text" id="pb-addr-fullname" name="fullname" class="pb-input" placeholder="e.g. Rahul Sharma" autocomplete="name"/>
+                          <div class="invalid-feedback" id="err-fullname"></div>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-phone">Mobile Phone (10 digits) <span class="text-danger">*</span></label>
+                          <input type="tel" id="pb-addr-phone" name="phone" class="pb-input" placeholder="e.g. 9876543210" inputmode="numeric" maxlength="10" autocomplete="tel"/>
+                          <div class="invalid-feedback" id="err-phone"></div>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-company">Company Name <span class="text-muted">(Optional)</span></label>
+                          <input type="text" id="pb-addr-company" name="company" class="pb-input" placeholder="e.g. Sharma Enterprises Ltd." autocomplete="organization"/>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-gstin">GSTIN <span class="text-muted">(Optional)</span></label>
+                          <input type="text" id="pb-addr-gstin" name="gstin" class="pb-input" placeholder="15-digit GSTIN" maxlength="15" style="text-transform: uppercase;"/>
+                          <div class="invalid-feedback" id="err-gstin"></div>
+                        </div>
+
+                        <div class="pb-address-field pb-address-col-full">
+                          <label for="pb-addr-line1">Address Line 1 (Building, Street, Area) <span class="text-danger">*</span></label>
+                          <input type="text" id="pb-addr-line1" name="address_1" class="pb-input" placeholder="e.g. Plot No. 42, GIDC Industrial Estate" autocomplete="address-line1"/>
+                          <div class="invalid-feedback" id="err-address_1"></div>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-line2">Address Line 2 (Unit / Floor / Shed) <span class="text-muted">(Optional)</span></label>
+                          <input type="text" id="pb-addr-line2" name="address_2" class="pb-input" placeholder="e.g. Phase 2, Shed C" autocomplete="address-line2"/>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-landmark">Landmark <span class="text-muted">(Optional)</span></label>
+                          <input type="text" id="pb-addr-landmark" name="landmark" class="pb-input" placeholder="e.g. Near Water Tank"/>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-pincode">Pincode (6 digits) <span class="text-danger">*</span></label>
+                          <input type="text" id="pb-addr-pincode" name="postcode" class="pb-input" placeholder="e.g. 395003" inputmode="numeric" maxlength="6" autocomplete="postal-code"/>
+                          <div class="invalid-feedback" id="err-postcode"></div>
+                        </div>
+
+                        <div class="pb-address-field">
+                          <label for="pb-addr-city">City / District <span class="text-danger">*</span></label>
+                          <input type="text" id="pb-addr-city" name="city" class="pb-input" placeholder="e.g. Surat"/>
+                          <div class="invalid-feedback" id="err-city"></div>
+                        </div>
+
+                        <div class="pb-address-field pb-address-col-full">
+                          <label for="pb-addr-zone">State <span class="text-danger">*</span></label>
+                          <select id="pb-addr-zone" name="zone_id" class="pb-select">
+                            <option value="">Select State</option>
+                            {% for z in zones %}
+                              <option value="{{ z.zone_id }}">{{ z.name }}</option>
+                            {% endfor %}
+                          </select>
+                          <div class="invalid-feedback" id="err-zone_id"></div>
+                        </div>
+
+                        <div class="pb-address-col-full pb-address-checkbox-row">
+                          <label>
+                            <input type="checkbox" checked disabled/>
+                            <span>Save to my address book</span>
+                          </label>
+                          <label>
+                            <input type="checkbox" id="pb-addr-default" name="is_default" value="1" checked/>
+                            <span>Make this my default delivery address</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div class="pb-address-actions">
+                        <button type="button" class="pb-btn pb-btn--primary" id="pb-btn-save-address">
+                          <i class="fa-solid fa-check me-1" aria-hidden="true"></i> Deliver to this Address
+                        </button>
+                        <button type="button" class="pb-btn pb-btn--light" id="pb-btn-cancel-address"{% if not addresses %} style="display: none;"{% endif %}>
+                          Cancel
+                        </button>
+                        <span id="pb-addr-spinner" class="ms-2" style="display: none; font-size: 13px; color: #2563EB;">
+                          <i class="fa-solid fa-spinner fa-spin me-1"></i> Saving address...
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   <div class="pb-summary-row pb-summary-row--total">
@@ -258,6 +388,8 @@
 
                   <p class="pb-body-md pb-muted pb-mt-sm">{{ text_commit_note }}</p>
 
+                  <input type="hidden" name="step" value="3"/>
+                  <input type="hidden" name="join_token" value="{{ join_token }}"/>
                   <input type="hidden" name="quantity" value="{{ quantity }}"/>
                   {# Carried forward so a refresh or a back-and-forward does not
                      silently drop the discount. The code is re-resolved from the
@@ -265,7 +397,7 @@
                   <input type="hidden" name="promo_code" value="{{ promo.code|escape }}"/>
                   <div class="pb-flex pb-justify-between pb-items-center">
                     <button class="pb-btn pb-btn--light" type="submit" name="step" value="1">{{ button_back }}</button>
-                    <button class="pb-btn pb-btn--primary" type="submit" name="step" value="3"{% if not addresses %} disabled{% endif %}>{{ button_confirm }}</button>
+                    <button class="pb-btn pb-btn--primary" type="submit" name="step" value="3" id="pb-btn-join-continue"{% if not addresses %} disabled{% endif %}>{{ button_confirm }}</button>
                   </div>
                 </form>
               {% endif %}
@@ -273,14 +405,40 @@
               {# ---- Step 4: confirmed ---- #}
               {% if step == 4 %}
                 <div class="pb-text-center">
-                  <div class="pb-empty__icon" style="font-size: 44px;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
-                  <h3 class="pb-headline-lg pb-mb-sm">{{ text_confirmed }}</h3>
-                  <p class="pb-body-lg pb-muted pb-mb-lg">{{ text_confirmed_body|format(confirmed_quantity, pool.unit_label|escape) }}</p>
+                  <div class="pb-empty__icon" style="font-size: 48px; color: #16A34A; margin-bottom: 0.75rem;"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                  <h3 class="pb-headline-lg pb-mb-xs" style="color: #0F172A; font-weight: 800;">{{ text_confirmed }}</h3>
+                  <p class="pb-body-lg pb-muted pb-mb-md" style="font-size: 0.95rem;">{{ text_confirmed_body|format(confirmed_quantity, pool.unit_label|escape) }}</p>
 
-                  <div class="pb-card pb-card--tinted pb-mb-lg" style="text-align: left;">
-                    <div class="pb-card__body">
-                      <p class="pb-label-md pb-mb-xs"><i class="fa-solid fa-box-open" aria-hidden="true"></i> {{ text_transaction }}: {{ reference|escape }}</p>
-                      <p class="pb-muted pb-mb-0" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">{{ text_waiting }}</p>
+                  <div class="pb-card pb-card--tinted pb-mb-lg" style="text-align: left; max-width: 520px; margin: 0 auto 1.5rem auto; border: 1px solid #DBEAFE; background: #F8FAFC; border-radius: 12px; padding: 1.25rem;">
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2" style="border-bottom: 1px solid #E2E8F0;">
+                      <span class="text-muted small fw-semibold">Reservation Reference</span>
+                      <strong class="font-monospace text-primary fs-6">{{ reference|escape }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2" style="border-bottom: 1px solid #E2E8F0;">
+                      <span class="text-muted small fw-semibold">Quantity Reserved</span>
+                      <strong class="text-dark">{{ confirmed_quantity }} {{ pool.unit_label|escape }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2" style="border-bottom: 1px solid #E2E8F0;">
+                      <span class="text-muted small fw-semibold">Current Unit Price</span>
+                      <strong class="text-success">{{ breakdown.unit_price_text }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2" style="border-bottom: 1px solid #E2E8F0;">
+                      <span class="text-muted small fw-semibold">Estimated Total (incl. GST &amp; Fee)</span>
+                      <strong class="text-dark fs-5">{{ breakdown.total_text }}</strong>
+                    </div>
+                    <div class="mt-3 p-2 rounded" style="background: #EFF6FF; border: 1px solid #BFDBFE;">
+                      <div class="d-flex gap-2">
+                        <i class="fa-solid fa-circle-info text-primary mt-1" aria-hidden="true"></i>
+                        <div class="small text-primary-emphasis">
+                          <strong>What happens next:</strong>
+                          <p class="mb-0 mt-1" style="font-size: 0.8rem; line-height: 1.4;">
+                            1. Other buyers pool with your order until the <strong>{{ pool.moq_target }} {{ pool.unit_label|escape }}</strong> target is filled.<br/>
+                            2. If higher volume tiers unlock, your locked unit price drops automatically.<br/>
+                            3. When MOQ is locked, you receive an official proforma invoice and payment link.<br/>
+                            4. Track real-time progress anytime in <strong>My Account &gt; My Pools</strong>.
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -328,5 +486,399 @@
         });
     });
 }());
+//--></script>
+
+<script type="text/javascript"><!--
+// Inline Address Selection, Pincode Lookup, and AJAX Add Address
+(function() {
+    var addressSection = document.querySelector('.pb-address-section');
+    if (!addressSection) return;
+
+    var addressList = document.getElementById('pb-address-list');
+    var emptyPrompt = document.getElementById('pb-address-empty-prompt');
+    var addBtnWrap = document.getElementById('pb-address-add-btn-wrap');
+    var showAddBtn = document.getElementById('pb-btn-show-add-address');
+    var formBox = document.getElementById('pb-inline-address-form');
+    var cancelBtn = document.getElementById('pb-btn-cancel-address');
+    var saveBtn = document.getElementById('pb-btn-save-address');
+    var spinner = document.getElementById('pb-addr-spinner');
+    var alertBox = document.getElementById('pb-addr-alert');
+    var continueBtn = document.getElementById('pb-btn-join-continue');
+
+    var inputFullname = document.getElementById('pb-addr-fullname');
+    var inputPhone = document.getElementById('pb-addr-phone');
+    var inputCompany = document.getElementById('pb-addr-company');
+    var inputGstin = document.getElementById('pb-addr-gstin');
+    var inputLine1 = document.getElementById('pb-addr-line1');
+    var inputLine2 = document.getElementById('pb-addr-line2');
+    var inputLandmark = document.getElementById('pb-addr-landmark');
+    var inputPincode = document.getElementById('pb-addr-pincode');
+    var inputCity = document.getElementById('pb-addr-city');
+    var selectZone = document.getElementById('pb-addr-zone');
+    var checkDefault = document.getElementById('pb-addr-default');
+
+    // Handle Radio Card selection
+    function updateCardSelection() {
+        if (!addressList) return;
+        var radios = addressList.querySelectorAll('input[type="radio"][name="address_id"]');
+        var anyChecked = false;
+        radios.forEach(function(radio) {
+            var card = radio.closest('.pb-address-card');
+            if (card) {
+                if (radio.checked) {
+                    card.classList.add('pb-address-card--selected');
+                    anyChecked = true;
+                } else {
+                    card.classList.remove('pb-address-card--selected');
+                }
+            }
+        });
+
+        if (continueBtn) {
+            continueBtn.disabled = !anyChecked;
+        }
+    }
+
+    if (addressList) {
+        addressList.addEventListener('change', function(e) {
+            if (e.target && e.target.name === 'address_id') {
+                updateCardSelection();
+            }
+        });
+    }
+
+    // Toggle Show Add Form
+    if (showAddBtn && formBox) {
+        showAddBtn.addEventListener('click', function() {
+            formBox.style.display = 'block';
+            if (addBtnWrap) addBtnWrap.style.display = 'none';
+            if (inputFullname) inputFullname.focus();
+        });
+    }
+
+    // Cancel Button
+    if (cancelBtn && formBox) {
+        cancelBtn.addEventListener('click', function() {
+            var count = addressList ? addressList.querySelectorAll('.pb-address-card').length : 0;
+            if (count > 0) {
+                formBox.style.display = 'none';
+                if (addBtnWrap) addBtnWrap.style.display = 'block';
+                clearErrors();
+            }
+        });
+    }
+
+    // Auto Pincode Lookup
+    var lastLookupPincode = '';
+    if (inputPincode) {
+        inputPincode.addEventListener('input', function() {
+            var val = inputPincode.value.trim().replace(/\D/g, '');
+            inputPincode.value = val;
+            if (val.length === 6 && val !== lastLookupPincode) {
+                lastLookupPincode = val;
+                lookupPincode(val);
+            }
+        });
+    }
+
+    function lookupPincode(pincode) {
+        if (!inputCity) return;
+        var originalPlaceholder = inputCity.placeholder;
+        inputCity.placeholder = 'Searching pincode...';
+
+        fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pincode))
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                inputCity.placeholder = originalPlaceholder;
+                if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && Array.isArray(data[0].PostOffice) && data[0].PostOffice.length > 0) {
+                    var po = data[0].PostOffice[0];
+                    if (!inputCity.value || inputCity.value === '') {
+                        inputCity.value = po.District || po.Division || po.Name || '';
+                    }
+                    if (po.State && selectZone) {
+                        var stateName = po.State.toLowerCase().trim();
+                        for (var i = 0; i < selectZone.options.length; i++) {
+                            var optText = selectZone.options[i].text.toLowerCase().trim();
+                            if (optText === stateName || optText.indexOf(stateName) !== -1 || stateName.indexOf(optText) !== -1) {
+                                selectZone.selectedIndex = i;
+                                break;
+                            }
+                        }
+                    }
+                    clearFieldError('postcode');
+                }
+            })
+            .catch(function() {
+                inputCity.placeholder = originalPlaceholder;
+            });
+    }
+
+    function clearErrors() {
+        if (alertBox) {
+            alertBox.style.display = 'none';
+            alertBox.textContent = '';
+        }
+        var fields = ['fullname', 'phone', 'company', 'gstin', 'address_1', 'postcode', 'city', 'zone_id'];
+        fields.forEach(function(f) { clearFieldError(f); });
+    }
+
+    function setFieldError(field, msg) {
+        var el = document.getElementById('pb-addr-' + (field === 'postcode' ? 'pincode' : (field === 'address_1' ? 'line1' : (field === 'zone_id' ? 'zone' : field))));
+        var errEl = document.getElementById('err-' + field);
+        if (el) el.classList.add('is-invalid');
+        if (errEl) {
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        }
+    }
+
+    function clearFieldError(field) {
+        var el = document.getElementById('pb-addr-' + (field === 'postcode' ? 'pincode' : (field === 'address_1' ? 'line1' : (field === 'zone_id' ? 'zone' : field))));
+        var errEl = document.getElementById('err-' + field);
+        if (el) el.classList.remove('is-invalid');
+        if (errEl) {
+            errEl.textContent = '';
+            errEl.style.display = 'none';
+        }
+    }
+
+    ['fullname', 'phone', 'line1', 'pincode', 'city', 'zone', 'gstin'].forEach(function(id) {
+        var el = document.getElementById('pb-addr-' + id);
+        if (el) {
+            var field = (id === 'line1' ? 'address_1' : (id === 'pincode' ? 'postcode' : (id === 'zone' ? 'zone_id' : id)));
+            el.addEventListener('input', function() { clearFieldError(field); });
+            el.addEventListener('change', function() { clearFieldError(field); });
+        }
+    });
+
+    // Client-side validation
+    function validateForm() {
+        clearErrors();
+        var hasError = false;
+
+        var nameVal = inputFullname ? inputFullname.value.trim() : '';
+        if (!nameVal || nameVal.length < 2) {
+            setFieldError('fullname', 'Please enter your full name (at least 2 characters).');
+            hasError = true;
+        }
+
+        var phoneVal = inputPhone ? inputPhone.value.trim() : '';
+        if (!/^[6-9]\d{9}$/.test(phoneVal)) {
+            setFieldError('phone', 'Please enter a valid 10-digit Indian mobile number starting with 6-9.');
+            hasError = true;
+        }
+
+        var line1Val = inputLine1 ? inputLine1.value.trim() : '';
+        if (!line1Val || line1Val.length < 3) {
+            setFieldError('address_1', 'Please enter your address (at least 3 characters).');
+            hasError = true;
+        }
+
+        var pinVal = inputPincode ? inputPincode.value.trim() : '';
+        if (!/^[1-9][0-9]{5}$/.test(pinVal)) {
+            setFieldError('postcode', 'Please enter a valid 6-digit Indian pincode.');
+            hasError = true;
+        }
+
+        var cityVal = inputCity ? inputCity.value.trim() : '';
+        if (!cityVal) {
+            setFieldError('city', 'Please enter city or district.');
+            hasError = true;
+        }
+
+        var zoneVal = selectZone ? selectZone.value : '';
+        if (!zoneVal || zoneVal === '0') {
+            setFieldError('zone_id', 'Please select a state.');
+            hasError = true;
+        }
+
+        var gstinVal = inputGstin ? inputGstin.value.trim().toUpperCase() : '';
+        if (gstinVal && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(gstinVal)) {
+            setFieldError('gstin', 'Please enter a valid 15-character Indian GSTIN format.');
+            hasError = true;
+        }
+
+        return !hasError;
+    }
+
+    // Submit via AJAX
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!validateForm()) return;
+
+            saveBtn.disabled = true;
+            if (spinner) spinner.style.display = 'inline-block';
+
+            var formData = new URLSearchParams();
+            formData.append('join_token', '{{ join_token|e('js') }}');
+            formData.append('fullname', inputFullname.value.trim());
+            formData.append('phone', inputPhone.value.trim());
+            formData.append('company', inputCompany ? inputCompany.value.trim() : '');
+            formData.append('gstin', inputGstin ? inputGstin.value.trim().toUpperCase() : '');
+            formData.append('address_1', inputLine1.value.trim());
+            formData.append('address_2', inputLine2 ? inputLine2.value.trim() : '');
+            formData.append('landmark', inputLandmark ? inputLandmark.value.trim() : '');
+            formData.append('postcode', inputPincode.value.trim());
+            formData.append('city', inputCity.value.trim());
+            formData.append('zone_id', selectZone.value);
+            if (checkDefault && checkDefault.checked) {
+                formData.append('is_default', '1');
+            }
+
+            fetch('{{ add_address_ajax|raw }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData.toString()
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(json) {
+                saveBtn.disabled = false;
+                if (spinner) spinner.style.display = 'none';
+
+                if (json.error) {
+                    if (alertBox) {
+                        alertBox.textContent = json.error;
+                        alertBox.style.display = 'block';
+                    }
+                    return;
+                }
+
+                if (json.errors) {
+                    Object.keys(json.errors).forEach(function(key) {
+                        setFieldError(key, json.errors[key]);
+                    });
+                    return;
+                }
+
+                if (json.success && (json.address || json.address_id)) {
+                    var addr = json.address || json;
+
+                    // Deselect existing
+                    if (addressList) {
+                        var existingRadios = addressList.querySelectorAll('input[type="radio"][name="address_id"]');
+                        existingRadios.forEach(function(r) { r.checked = false; });
+                        addressList.querySelectorAll('.pb-address-card').forEach(function(c) {
+                            c.classList.remove('pb-address-card--selected');
+                        });
+                    }
+
+                    // Build new card DOM
+                    var newCard = document.createElement('label');
+                    newCard.className = 'pb-address-card pb-address-card--selected';
+                    newCard.id = 'pb-addr-card-' + addr.address_id;
+
+                    var html = '<input type="radio" name="address_id" value="' + addr.address_id + '" class="pb-address-card__radio" aria-label="Delivery address: ' + escapeHtml(addr.name) + '" checked required/>' +
+                        '<div class="pb-address-card__content">' +
+                            '<div class="pb-address-card__header">' +
+                                '<span class="pb-address-card__name">' + escapeHtml(addr.name) + '</span>' +
+                                (addr.is_default ? '<span class="pb-address-card__badge-default">Default</span>' : '') +
+                            '</div>';
+
+                    if (addr.company) {
+                        html += '<div class="pb-address-card__company">' + escapeHtml(addr.company) + '</div>';
+                    }
+
+                    html += '<div class="pb-address-card__text">' +
+                        escapeHtml(addr.address_1) + (addr.address_2 ? ', ' + escapeHtml(addr.address_2) : '') + ', ' +
+                        escapeHtml(addr.city) + ', ' + escapeHtml(addr.zone) + ' - <strong>' + escapeHtml(addr.postcode) + '</strong>' +
+                    '</div>';
+
+                    var metaItems = [];
+                    if (addr.phone) {
+                        metaItems.push('<span><i class="fa-solid fa-phone me-1 text-muted" aria-hidden="true"></i> ' + escapeHtml(addr.phone) + '</span>');
+                    }
+                    if (addr.gstin) {
+                        metaItems.push('<span><i class="fa-solid fa-file-invoice me-1 text-muted" aria-hidden="true"></i> GSTIN: ' + escapeHtml(addr.gstin) + '</span>');
+                    }
+                    if (metaItems.length > 0) {
+                        html += '<div class="pb-address-card__meta">' + metaItems.join(' ') + '</div>';
+                    }
+
+                    html += '</div>';
+                    newCard.innerHTML = html;
+
+                    // Append card
+                    if (addressList) {
+                        addressList.appendChild(newCard);
+                    }
+
+                    // Update UI state
+                    if (emptyPrompt) emptyPrompt.style.display = 'none';
+                    if (formBox) formBox.style.display = 'none';
+                    if (addBtnWrap) addBtnWrap.style.display = 'block';
+                    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+                    if (continueBtn) continueBtn.disabled = false;
+
+                    // Reset inputs
+                    if (inputFullname) inputFullname.value = '';
+                    if (inputPhone) inputPhone.value = '';
+                    if (inputCompany) inputCompany.value = '';
+                    if (inputGstin) inputGstin.value = '';
+                    if (inputLine1) inputLine1.value = '';
+                    if (inputLine2) inputLine2.value = '';
+                    if (inputLandmark) inputLandmark.value = '';
+                    if (inputPincode) inputPincode.value = '';
+                    if (inputCity) inputCity.value = '';
+                    if (selectZone) selectZone.selectedIndex = 0;
+
+                    // Show success toast
+                    showToast('Delivery address saved and selected successfully!');
+                }
+            })
+            .catch(function() {
+                saveBtn.disabled = false;
+                if (spinner) spinner.style.display = 'none';
+                if (alertBox) {
+                    alertBox.textContent = 'A network error occurred while saving your address. Please try again.';
+                    alertBox.style.display = 'block';
+                }
+            });
+        });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+        return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+    function showToast(msg) {
+        var toast = document.createElement('div');
+        toast.className = 'pb-toast-notification';
+        toast.innerHTML = '<i class="fa-solid fa-circle-check text-success me-2"></i><span>' + escapeHtml(msg) + '</span>';
+        document.body.appendChild(toast);
+        setTimeout(function() { toast.classList.add('pb-toast-notification--show'); }, 10);
+        setTimeout(function() {
+            toast.classList.remove('pb-toast-notification--show');
+            setTimeout(function() { toast.remove(); }, 300);
+        }, 4000);
+    }
+
+    // Double-click idempotency guard on Step 3 confirmation
+    var formStep3 = document.getElementById('pb-form-step3');
+    if (formStep3) {
+        formStep3.addEventListener('submit', function(e) {
+            if (formStep3.dataset.submitting === '1') {
+                e.preventDefault();
+                return false;
+            }
+            formStep3.dataset.submitting = '1';
+            var btn = document.getElementById('pb-btn-join-continue');
+            if (btn) {
+                setTimeout(function() {
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2" aria-hidden="true"></i> Reserving...';
+                }, 0);
+            }
+        });
+    }
+
+    // Initial card selection sync
+    updateCardSelection();
+})();
 //--></script>
 {{ footer }}

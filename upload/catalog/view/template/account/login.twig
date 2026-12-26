@@ -1,58 +1,676 @@
-{{ header }}
-<div id="account-login" class="container">
-  <ul class="breadcrumb">
-    {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
-    {% endfor %}
-  </ul>
-  {% if success %}
-    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-  {% endif %}
-  {% if error_warning %}
-    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-  {% endif %}
-  <div class="row">
-    {{ column_left }}
-    <div id="content" class="col">
-      {{ content_top }}
-      <div class="row">
-        <div class="col mb-3">
-          <div class="border rounded p-3 d-flex flex-column h-100">
-            <h2>{{ text_new_customer }}</h2>
-            <p><strong>{{ text_register }}</strong></p>
-            <p>{{ text_register_account }}</p>
-            <div class="text-end">
-              <a href="{{ register }}" class="btn btn-primary">{{ button_continue }}</a>
+<!DOCTYPE html>
+<html class="pb-auth-html" lang="{{ lang ?: 'en' }}" dir="{{ direction ?: 'ltr' }}">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ heading_title ?: 'Log In' }} - PoolBuy B2B Wholesale</title>
+  <base href="{{ base }}"/>
+  <link href="catalog/view/stylesheet/bootstrap.css?v=20261018_poolbuy_brand" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/fonts/fontawesome/css/all.min.css" rel="stylesheet" type="text/css"/>
+  <link href="catalog/view/stylesheet/poolbuy-fonts.css" type="text/css" rel="stylesheet"/>
+  <link href="catalog/view/stylesheet/poolbuy.css" type="text/css" rel="stylesheet"/>
+  <link href="extension/poolbuy/catalog/view/stylesheet/pb-auth.css" type="text/css" rel="stylesheet"/>
+  <script src="catalog/view/javascript/jquery/jquery-3.7.1.min.js" type="text/javascript"></script>
+  <script src="catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js" type="text/javascript"></script>
+  <script src="extension/poolbuy/catalog/view/javascript/pb-auth.js" defer type="text/javascript"></script>
+  <noscript>
+    <style>
+      html.pb-auth-html, body.pb-auth-body, .pb-auth-wrapper, .pb-auth-left, .pb-auth-card, .pb-auth-step-body {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .pb-auth-wizard-step {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        transform: none !important;
+        position: static !important;
+        margin-bottom: 1.5rem !important;
+      }
+      .pb-auth-panel {
+        display: flex !important;
+        opacity: 1 !important;
+      }
+    </style>
+  </noscript>
+</head>
+<body class="pb-auth-body">
+
+<div class="pb-auth-wrapper">
+  <!-- ========================================================================
+       LEFT COLUMN (~45%): Compact Header, Auth Card & Mobile Trust Strip
+       ======================================================================== -->
+  <div class="pb-auth-left">
+    <!-- Compact Top Row: Back Pill on Left, Brand on Right (Max 50px Height) -->
+    <div class="pb-auth-header-row">
+      <a href="{{ base }}" class="pb-auth-back-pill" title="Return to Marketplace">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+        <span>Back to store</span>
+      </a>
+      <a href="{{ base }}" class="pb-auth-header-brand" title="PoolBuy B2B Wholesale">
+        <span class="pb-auth-brand-icon">
+          <i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i>
+        </span>
+        <div class="text-start">
+          <span class="pb-auth-brand-name">PoolBuy</span>
+          <span class="pb-auth-brand-sub">B2B Wholesale</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Standalone Card (Fixed Header, Flexible Body, Fixed Footer) -->
+    <div class="pb-auth-card">
+      <!-- Compact Tabs & Step Progress Strip -->
+      <div class="pb-auth-strip">
+        <div class="pb-auth-tabs" role="tablist" aria-label="Authentication Options">
+          <button type="button" class="pb-auth-tab-btn pb-auth-tab--active" role="tab" id="tab-login" aria-selected="true" aria-controls="pb-auth-panel-login" data-tab="login">
+            Log in
+          </button>
+          <button type="button" class="pb-auth-tab-btn" role="tab" id="tab-register" aria-selected="false" aria-controls="pb-auth-panel-register" data-tab="register">
+            Create account
+          </button>
+          <div class="pb-auth-tab-slider" aria-hidden="true"></div>
+        </div>
+
+        <div class="pb-auth-wizard-progress-bar" id="pb-auth-wizard-progress-wrap" style="display: none;">
+          <div class="pb-auth-wizard-progress-fill" style="width: 25%;"></div>
+        </div>
+        <div class="pb-auth-wizard-step-label" id="pb-auth-wizard-step-label" style="display: none;">
+          <span>Step 1 of 4 &bull; Account Setup</span>
+        </div>
+      </div>
+
+      <!-- General Server Alerts -->
+      <div id="pb-auth-login-alert" class="alert alert-danger" style="display: {% if error_warning %}block{% else %}none{% endif %};">
+        {{ error_warning }}
+      </div>
+      {% if success %}
+        <div class="alert alert-success" style="font-size: 0.8rem; padding: 0.45rem 0.75rem; border-radius: 8px; margin-bottom: 0.5rem;">
+          {{ success }}
+        </div>
+      {% endif %}
+
+      <!-- ====================================================================
+           TAB PANEL 1: LOG IN (Active on account/login)
+           ==================================================================== -->
+      <div id="pb-auth-panel-login" class="pb-auth-panel pb-auth-panel--active" role="tabpanel" aria-labelledby="tab-login">
+        <h1 class="pb-auth-panel-heading">Welcome back</h1>
+        <p class="pb-auth-panel-subtext">Sign in to access B2B factory pricing and collaborative pool orders</p>
+
+        <form id="pb-auth-form-login" action="{{ login }}" method="post" novalidate>
+          <div class="pb-auth-step-body pb-auth-card-body-login">
+            <!-- Email Field with Floating Label -->
+            <div class="pb-auth-field">
+              <div class="pb-auth-input-group">
+                <span class="pb-auth-field-icon" aria-hidden="true">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+                <div class="pb-auth-floating-wrap">
+                  <input type="email" name="email" id="input-login-email" class="pb-auth-input" placeholder=" " value="{{ email }}" autocomplete="email"/>
+                  <label for="input-login-email" class="pb-auth-label">Work email address</label>
+                </div>
+              </div>
+              <div id="error-login-email" class="pb-auth-inline-error"></div>
+            </div>
+
+            <!-- Password Field with Floating Label & Show/Hide -->
+            <div class="pb-auth-field">
+              <div class="pb-auth-input-group">
+                <span class="pb-auth-field-icon" aria-hidden="true">
+                  <i class="fa-solid fa-lock"></i>
+                </span>
+                <div class="pb-auth-floating-wrap">
+                  <input type="password" name="password" id="input-login-password" class="pb-auth-input" placeholder=" " autocomplete="current-password"/>
+                  <label for="input-login-password" class="pb-auth-label">Password</label>
+                </div>
+                <button type="button" class="pb-auth-toggle-pwd" data-target="input-login-password" aria-label="Show password">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div id="error-login-password" class="pb-auth-inline-error"></div>
+            </div>
+
+            <!-- Forgotten Password Link -->
+            <div class="pb-auth-row-links">
+              <a href="{{ forgotten }}" class="pb-auth-link">Forgotten password?</a>
+            </div>
+
+            {% if redirect %}
+              <input type="hidden" name="redirect" value="{{ redirect }}"/>
+            {% endif %}
+          </div>
+
+          <!-- Pinned Footer Action -->
+          <div class="pb-auth-step-actions" style="flex-direction: column; gap: 0;">
+            <button type="submit" class="pb-auth-btn-primary w-100" id="btn-login-submit">
+              Log in
+            </button>
+
+            <div class="pb-auth-bottom-switch">
+              New to PoolBuy? <a href="#" class="pb-auth-switch-tab pb-auth-link" data-tab="register">Create an account</a>
+            </div>
+
+            <div class="pb-auth-secure-line">
+              <i class="fa-solid fa-shield-halved text-success" aria-hidden="true"></i>
+              <span>Secure login &bull; GST-verified B2B marketplace</span>
             </div>
           </div>
+        </form>
+      </div>
+
+      <!-- ====================================================================
+           TAB PANEL 2: CREATE ACCOUNT (4-STEP WIZARD)
+           ==================================================================== -->
+      <div id="pb-auth-panel-register" class="pb-auth-panel" role="tabpanel" aria-labelledby="tab-register" hidden>
+        <div id="pb-auth-reg-alert" class="alert alert-danger" style="display: none;"></div>
+
+        <form id="pb-auth-form-register" action="index.php?route=extension/poolbuy/auth.register" method="post" novalidate>
+          <input type="hidden" name="pb_register_token" value="{{ pb_register_token|escape('html_attr') }}"/>
+          <input type="hidden" name="customer_group_id" id="pb-auth-customer-group-id" value="1"/>
+          <input type="hidden" name="country_id" value="99"/>
+          {% if redirect %}
+            <input type="hidden" name="redirect" value="{{ redirect }}"/>
+          {% endif %}
+          <div style="display:none;" aria-hidden="true">
+            <input type="text" name="pb_auth_website" tabindex="-1" autocomplete="off"/>
+          </div>
+
+          <div class="pb-auth-wizard-steps-container">
+            <!-- STEP 1: Role Selection & Personal Contact -->
+            <div class="pb-auth-wizard-step pb-auth-step--active" data-step="1">
+              <div class="pb-auth-step-body">
+                <h2 class="pb-auth-panel-heading">I want to:</h2>
+
+                <!-- 3 Compact Role Cards in 1 Row -->
+                <div class="pb-auth-role-grid" role="radiogroup" aria-label="Business Role">
+                  <div class="pb-auth-role-card pb-auth-role--selected" role="radio" aria-checked="true" tabindex="0" data-group-id="1">
+                    <i class="fa-solid fa-cart-shopping pb-auth-role-icon" aria-hidden="true"></i>
+                    <div class="pb-auth-role-title">Buy</div>
+                    <div class="pb-auth-role-badge">Corporate Buyer</div>
+                  </div>
+                  <div class="pb-auth-role-card" role="radio" aria-checked="false" tabindex="0" data-group-id="3">
+                    <i class="fa-solid fa-industry pb-auth-role-icon" aria-hidden="true"></i>
+                    <div class="pb-auth-role-title">Sell</div>
+                    <div class="pb-auth-role-badge">Manufacturer</div>
+                  </div>
+                  <div class="pb-auth-role-card" role="radio" aria-checked="false" tabindex="0" data-group-id="3">
+                    <i class="fa-solid fa-arrows-rotate pb-auth-role-icon" aria-hidden="true"></i>
+                    <div class="pb-auth-role-title">Both</div>
+                    <div class="pb-auth-role-badge">Buyer &amp; Seller</div>
+                  </div>
+                </div>
+
+                <!-- First & Last Name (2 Columns) -->
+                <div class="pb-auth-row-2">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-regular fa-user"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="firstname" id="pb-auth-reg-firstname" class="pb-auth-input" placeholder=" " autocomplete="given-name" required/>
+                        <label for="pb-auth-reg-firstname" class="pb-auth-label">First name</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-firstname" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-regular fa-user"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="lastname" id="pb-auth-reg-lastname" class="pb-auth-input" placeholder=" " autocomplete="family-name" required/>
+                        <label for="pb-auth-reg-lastname" class="pb-auth-label">Last name</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-lastname" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+
+                <!-- Email & Mobile (2 Columns) -->
+                <div class="pb-auth-row-2">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-regular fa-envelope"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="email" name="email" id="pb-auth-reg-email" class="pb-auth-input" placeholder=" " autocomplete="email" required/>
+                        <label for="pb-auth-reg-email" class="pb-auth-label">Work email</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-email" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-phone"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="tel" name="telephone" id="pb-auth-reg-telephone" class="pb-auth-input" placeholder=" " autocomplete="tel" pattern="[6-9][0-9]{9}" inputmode="numeric" required/>
+                        <label for="pb-auth-reg-telephone" class="pb-auth-label">Mobile (+91)</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-telephone" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pinned Footer Action -->
+              <div class="pb-auth-step-actions">
+                <button type="button" class="pb-auth-btn-primary pb-auth-btn-next-step">
+                  Continue to Business &rsaquo;
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Business Details -->
+            <div class="pb-auth-wizard-step" data-step="2">
+              <div class="pb-auth-step-body">
+                <h2 class="pb-auth-panel-heading">Business Details</h2>
+
+                <!-- Company & Business Type Row (2 Columns) -->
+                <div class="pb-auth-row-2">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-building"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="custom_field[29]" id="pb-auth-reg-company" class="pb-auth-input" placeholder=" " autocomplete="organization" required/>
+                        <label for="pb-auth-reg-company" class="pb-auth-label">Company / Firm name</label>
+                      </div>
+                    </div>
+                    <div id="error-custom-field-29" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-briefcase"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <select name="custom_field[30]" id="pb-auth-reg-business-type" class="pb-auth-select" required>
+                          <option value="" disabled selected></option>
+                          {% if business_types %}
+                            {% for bt in business_types %}
+                              <option value="{{ bt.custom_field_value_id }}">{{ bt.name }}</option>
+                            {% endfor %}
+                          {% else %}
+                            <option value="47">Manufacturer</option>
+                            <option value="48">Trader</option>
+                            <option value="49">Wholesaler</option>
+                            <option value="50">Retailer</option>
+                            <option value="51">Service provider</option>
+                            <option value="52">Other</option>
+                          {% endif %}
+                        </select>
+                        <label for="pb-auth-reg-business-type" class="pb-auth-label">Business type</label>
+                      </div>
+                    </div>
+                    <div id="error-custom-field-30" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+
+                <!-- GSTIN & PAN Row (2 Columns) -->
+                <div class="pb-auth-row-2">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-file-invoice"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="custom_field[31]" id="pb-auth-reg-gstin" class="pb-auth-input text-uppercase" placeholder=" " maxlength="15" autocomplete="off"/>
+                        <label for="pb-auth-reg-gstin" class="pb-auth-label">
+                          GSTIN (15-digit) <span class="pb-auth-gstin-req-badge text-danger" style="display:none;">*</span>
+                        </label>
+                      </div>
+                      <span class="pb-auth-input-valid-tick"><i class="fa-solid fa-circle-check"></i></span>
+                    </div>
+                    <div id="hint-custom-field-31" class="pb-auth-inline-hint"></div>
+                    <div id="error-custom-field-31" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-regular fa-id-card"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="custom_field[32]" id="pb-auth-reg-pan" class="pb-auth-input text-uppercase" placeholder=" " maxlength="10" autocomplete="off"/>
+                        <label for="pb-auth-reg-pan" class="pb-auth-label">PAN (optional)</label>
+                      </div>
+                    </div>
+                    <div id="error-custom-field-32" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pinned Footer Action -->
+              <div class="pb-auth-step-actions">
+                <button type="button" class="pb-auth-btn-secondary pb-auth-btn-prev-step">
+                  &lsaquo; Back
+                </button>
+                <button type="button" class="pb-auth-btn-primary pb-auth-btn-next-step">
+                  Continue to Address &rsaquo;
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Delivery Address -->
+            <div class="pb-auth-wizard-step" data-step="3">
+              <div class="pb-auth-step-body">
+                <h2 class="pb-auth-panel-heading">Delivery Address</h2>
+
+                <!-- Address Line 1 (Full Width) -->
+                <div class="pb-auth-field">
+                  <div class="pb-auth-input-group">
+                    <span class="pb-auth-field-icon"><i class="fa-solid fa-location-dot"></i></span>
+                    <div class="pb-auth-floating-wrap">
+                      <input type="text" name="address_1" id="pb-auth-reg-address-1" class="pb-auth-input" placeholder=" " autocomplete="address-line1" required/>
+                      <label for="pb-auth-reg-address-1" class="pb-auth-label">Address line 1 (Building, Street)</label>
+                    </div>
+                  </div>
+                  <div id="error-reg-address-1" class="pb-auth-inline-error"></div>
+                </div>
+
+                <!-- Address Line 2 (Full Width) -->
+                <div class="pb-auth-field">
+                  <div class="pb-auth-input-group">
+                    <span class="pb-auth-field-icon"><i class="fa-regular fa-building"></i></span>
+                    <div class="pb-auth-floating-wrap">
+                      <input type="text" name="address_2" id="pb-auth-reg-address-2" class="pb-auth-input" placeholder=" " autocomplete="address-line2"/>
+                      <label for="pb-auth-reg-address-2" class="pb-auth-label">Address line 2 (Landmark - Optional)</label>
+                    </div>
+                  </div>
+                  <div class="pb-auth-inline-error"></div>
+                </div>
+
+                <!-- Pincode, City, State Row (3 Columns) -->
+                <div class="pb-auth-row-3">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-map-pin"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="postcode" id="pb-auth-reg-postcode" class="pb-auth-input" placeholder=" " pattern="[1-9][0-9]{5}" maxlength="6" inputmode="numeric" autocomplete="postal-code" required/>
+                        <label for="pb-auth-reg-postcode" class="pb-auth-label">Pincode</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-postcode" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-city"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="text" name="city" id="pb-auth-reg-city" class="pb-auth-input" placeholder=" " autocomplete="address-level2" required/>
+                        <label for="pb-auth-reg-city" class="pb-auth-label">City</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-city" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-map"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <select name="zone_id" id="pb-auth-reg-zone" class="pb-auth-select" required>
+                          <option value="" disabled selected></option>
+                          {% if india_zones %}
+                            {% for z in india_zones %}
+                              <option value="{{ z.zone_id }}">{{ z.name }}</option>
+                            {% endfor %}
+                          {% endif %}
+                        </select>
+                        <label for="pb-auth-reg-zone" class="pb-auth-label">State / UT</label>
+                      </div>
+                    </div>
+                    <div id="error-reg-zone" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pinned Footer Action -->
+              <div class="pb-auth-step-actions">
+                <button type="button" class="pb-auth-btn-secondary pb-auth-btn-prev-step">
+                  &lsaquo; Back
+                </button>
+                <button type="button" class="pb-auth-btn-primary pb-auth-btn-next-step">
+                  Continue to Security &rsaquo;
+                </button>
+              </div>
+            </div>
+
+            <!-- STEP 4: Security & Agreements -->
+            <div class="pb-auth-wizard-step" data-step="4">
+              <div class="pb-auth-step-body">
+                <h2 class="pb-auth-panel-heading">Security &amp; Agreement</h2>
+
+                <!-- Password & Confirm Password Row (2 Columns) -->
+                <div class="pb-auth-row-2">
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-lock"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="password" name="password" id="pb-auth-reg-password" class="pb-auth-input" placeholder=" " autocomplete="new-password" required/>
+                        <label for="pb-auth-reg-password" class="pb-auth-label">Password</label>
+                      </div>
+                      <button type="button" class="pb-auth-toggle-pwd" data-target="pb-auth-reg-password" aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                      </button>
+                    </div>
+                    <div id="error-reg-password" class="pb-auth-inline-error"></div>
+                  </div>
+                  <div class="pb-auth-field">
+                    <div class="pb-auth-input-group">
+                      <span class="pb-auth-field-icon"><i class="fa-solid fa-lock"></i></span>
+                      <div class="pb-auth-floating-wrap">
+                        <input type="password" name="confirm_password" id="pb-auth-reg-confirm-password" class="pb-auth-input" placeholder=" " autocomplete="new-password" required/>
+                        <label for="pb-auth-reg-confirm-password" class="pb-auth-label">Confirm password</label>
+                      </div>
+                      <button type="button" class="pb-auth-toggle-pwd" data-target="pb-auth-reg-confirm-password" aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                      </button>
+                    </div>
+                    <div id="error-reg-confirm-password" class="pb-auth-inline-error"></div>
+                  </div>
+                </div>
+
+                <!-- Password Strength Meter (Thin 4px Bar) -->
+                <div class="pb-auth-strength-meter">
+                  <div class="pb-auth-strength-track">
+                    <div class="pb-auth-strength-bar" id="pb-auth-strength-bar"></div>
+                  </div>
+                  <div class="pb-auth-strength-text" id="pb-auth-strength-text">Password strength: at least 8 chars with uppercase, lowercase &amp; numbers</div>
+                </div>
+
+                <!-- Single-Line Terms & Privacy Checkbox -->
+                <div class="pb-auth-checkbox-wrap">
+                  <input type="checkbox" name="agree" id="pb-auth-reg-agree" class="pb-auth-checkbox" value="1" required/>
+                  <label for="pb-auth-reg-agree" class="pb-auth-checkbox-label">
+                    I agree to the <a href="index.php?route=information/information&amp;information_id=2" target="_blank" class="pb-auth-link">Terms &amp; Conditions</a> and <a href="index.php?route=information/information&amp;information_id=3" target="_blank" class="pb-auth-link">Privacy Policy</a>
+                  </label>
+                </div>
+                <div id="error-reg-agree" class="pb-auth-inline-error"></div>
+
+                <!-- Single-Line Newsletter Checkbox -->
+                <div class="pb-auth-checkbox-wrap">
+                  <input type="checkbox" name="newsletter" id="pb-auth-reg-newsletter" class="pb-auth-checkbox" value="1" checked/>
+                  <label for="pb-auth-reg-newsletter" class="pb-auth-checkbox-label">
+                    Notify me about new volume pools in my wholesale industry
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pinned Footer Action -->
+              <div class="pb-auth-step-actions">
+                <button type="button" class="pb-auth-btn-secondary pb-auth-btn-prev-step">
+                  &lsaquo; Back
+                </button>
+                <button type="submit" class="pb-auth-btn-primary" id="btn-reg-submit">
+                  Create account
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mobile Slim Trust Strip (Visible below 1024px width) -->
+    <div class="pb-auth-mobile-trust-strip">
+      <span><i class="fa-solid fa-file-invoice text-success me-1"></i> 100% GST ITC</span>
+      <span>&bull;</span>
+      <span><i class="fa-solid fa-industry text-primary me-1"></i> Verified Factories</span>
+      <span>&bull;</span>
+      <span><i class="fa-solid fa-shield-halved text-info me-1"></i> Factory Rates</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       RIGHT COLUMN (~55%): Navy Trust & Live Pool Centerpiece (Desktop Only)
+       ======================================================================== -->
+  <div class="pb-auth-right">
+    <!-- Decorative Background Shapes -->
+    <div class="pb-auth-bg-deco" aria-hidden="true">
+      <svg viewBox="0 0 800 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="400" cy="400" r="320" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="8 8"/>
+        <circle cx="400" cy="400" r="220" stroke="#38BDF8" stroke-width="1.5"/>
+        <line x1="120" y1="240" x2="680" y2="560" stroke="#38BDF8" stroke-width="1" stroke-dasharray="4 4"/>
+        <line x1="200" y1="650" x2="600" y2="150" stroke="#FFFFFF" stroke-width="1"/>
+        <circle cx="280" cy="290" r="6" fill="#38BDF8"/>
+        <circle cx="520" cy="510" r="8" fill="#34D399"/>
+        <circle cx="460" cy="270" r="5" fill="#60A5FA"/>
+      </svg>
+    </div>
+
+    <div class="pb-auth-right-content">
+      <h2 class="pb-auth-panel-title">Buy together.<br/>Pay factory prices.</h2>
+      <p class="pb-auth-panel-subtitle">Join pools with verified manufacturers across India.</p>
+
+      <!-- Centerpiece: Live Group-Buy Pool Card (Glass Style) -->
+      {% if pb_live_pool %}
+        <div class="pb-auth-glass-card" tabindex="0" role="region" aria-label="Featured Live Procurement Pool">
+          <div class="pb-auth-glass-badge">
+            <span class="pb-auth-glass-pulse" aria-hidden="true"></span>
+            <span>Live Procurement Pool</span>
+          </div>
+
+          <div class="pb-auth-glass-body">
+            <img src="{{ pb_live_pool.image }}" alt="{{ pb_live_pool.name }}" class="pb-auth-glass-thumb" width="64" height="64" loading="lazy"/>
+            <div class="pb-auth-glass-info">
+              <h3 class="pb-auth-glass-title" title="{{ pb_live_pool.name }}">{{ pb_live_pool.name }}</h3>
+
+              <div class="pb-auth-glass-progress-wrap">
+                <div class="pb-auth-glass-progress-bar" role="progressbar" aria-valuenow="{{ pb_live_pool.fill_pct }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="pb-auth-glass-progress-fill" style="width: {{ pb_live_pool.fill_pct }}%;"></div>
+                </div>
+                <div class="pb-auth-glass-meta">
+                  <span><strong>{{ pb_live_pool.reserved_qty }}</strong> of {{ pb_live_pool.moq_target }} {{ pb_live_pool.unit_label }} filled</span>
+                  <span>{{ pb_live_pool.time_left }}</span>
+                </div>
+              </div>
+
+              <div class="pb-auth-glass-pricing">
+                <div>
+                  <div class="text-white-50" style="font-size: 0.68rem;">Active Pool Rate</div>
+                  <div class="pb-auth-glass-rate">{{ pb_live_pool.current_rate_formatted }} <span style="font-size: 0.7rem; font-weight: normal; color: #94A3B8;">/ {{ pb_live_pool.unit_label }}</span></div>
+                </div>
+                {% if pb_live_pool.next_tier_message %}
+                  <div class="pb-auth-glass-next text-end">
+                    <i class="fa-solid fa-arrow-trend-down me-1"></i>{{ pb_live_pool.next_tier_message }}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="pb-auth-glass-footer">
+            <span class="text-white-50"><i class="fa-solid fa-lock me-1"></i> Price locked for all participants</span>
+            <a href="{{ pb_live_pool.join_url }}" class="text-info fw-semibold text-decoration-none">View Pool &rsaquo;</a>
+          </div>
         </div>
-        <div class="col mb-3">
-          <div class="border rounded p-3 d-flex flex-column h-100">
-            <form id="form-login" action="{{ login }}" method="post" data-oc-toggle="ajax">
-              <h2>{{ text_returning_customer }}</h2>
-              <p><strong>{{ text_i_am_returning_customer }}</strong></p>
-              <div class="mb-3">
-                <label for="input-email" class="col-form-label">{{ entry_email }}</label>
-                <input type="email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
-              </div>
-              <div class="mb-3">
-                <label for="input-password" class="col-form-label">{{ entry_password }}</label>
-                <input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="form-control mb-1"/>
-                <a href="{{ forgotten }}">{{ text_forgotten }}</a>
-              </div>
-              {% if redirect %}
-                <input type="hidden" name="redirect" value="{{ redirect }}"/>
-              {% endif %}
-              <div class="text-end">
-                <button type="submit" class="btn btn-primary">{{ button_login }}</button>
-              </div>
-            </form>
+      {% else %}
+        <div class="pb-auth-concept-card" role="region" aria-label="Collaborative Volume Procurement">
+          <div class="d-flex align-items-center gap-2 mb-1.5">
+            <span style="width: 36px; height: 36px; border-radius: 10px; background: rgba(37, 99, 235, 0.3); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #93C5FD;">
+              <i class="fa-solid fa-cubes-stacked"></i>
+            </span>
+            <div>
+              <div class="fw-bold text-white" style="font-size: 0.92rem;">Collaborative Volume Procurement</div>
+              <div style="font-size: 0.72rem; color: #94A3B8;">Pool demand with commercial buyers nationwide</div>
+            </div>
+          </div>
+          <p class="pb-auth-concept-desc">Every product on PoolBuy is backed by volume tiers. When multiple businesses pool demand together, manufacturers unlock direct factory rates.</p>
+        </div>
+      {% endif %}
+
+      <!-- How Collaborative Buying Works (3 steps) -->
+      <div class="pb-auth-how-it-works">
+        <div class="pb-auth-how-heading">How Collaborative Buying Works</div>
+        <div class="pb-auth-how-grid">
+          <div class="pb-auth-how-item">
+            <div class="pb-auth-how-icon-box"><i class="fa-solid fa-cart-flatbed"></i></div>
+            <div class="pb-auth-how-title">1. Join a Pool</div>
+            <div class="pb-auth-how-desc">Commit your needed quantity at base wholesale pricing.</div>
+          </div>
+          <div class="pb-auth-how-item">
+            <div class="pb-auth-how-icon-box"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="pb-auth-how-title">2. Pool Fills</div>
+            <div class="pb-auth-how-desc">Businesses across India combine collective volume.</div>
+          </div>
+          <div class="pb-auth-how-item">
+            <div class="pb-auth-how-icon-box"><i class="fa-solid fa-tag"></i></div>
+            <div class="pb-auth-how-title">3. Factory Price</div>
+            <div class="pb-auth-how-desc">Everyone unlocks the lowest tier with GST ITC credit.</div>
           </div>
         </div>
       </div>
-      {{ content_bottom }}
+
+      <!-- Trust Badges List (Full list for height >= 640px) -->
+      <div class="pb-auth-trust-list">
+        <div class="pb-auth-trust-item" data-priority="1">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>100% GST invoicing with verified Input Tax Credit (ITC)</span>
+        </div>
+        <div class="pb-auth-trust-item" data-priority="2">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>Direct sourcing contracts with verified Indian manufacturers</span>
+        </div>
+        <div class="pb-auth-trust-item" data-priority="3">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>Lower tier price automatically unlocks for all pool members</span>
+        </div>
+        <div class="pb-auth-trust-item" data-priority="4">
+          <i class="fa-solid fa-circle-check pb-auth-trust-icon"></i>
+          <span>Transparent commercial freight quoted at pool close</span>
+        </div>
+      </div>
+
+      <!-- Trust Mini Strip (Shown below 640px height as 3 badges in 1 row) -->
+      <div class="pb-auth-trust-mini-strip">
+        <div class="pb-auth-mini-badge">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span>100% GST ITC</span>
+        </div>
+        <div class="pb-auth-mini-badge">
+          <i class="fa-solid fa-industry"></i>
+          <span>Verified Factories</span>
+        </div>
+        <div class="pb-auth-mini-badge">
+          <i class="fa-solid fa-arrow-trend-down"></i>
+          <span>Volume Prices</span>
+        </div>
+      </div>
+
+      <!-- Real Live Stats -->
+      {% if pb_live_stats and (pb_live_stats.pools or pb_live_stats.suppliers or pb_live_stats.categories) %}
+        <div class="pb-auth-stats-row">
+          {% if pb_live_stats.pools %}
+            <div class="pb-auth-stat-col">
+              <span class="pb-auth-stat-num">{{ pb_live_stats.pools }}</span>
+              <span class="pb-auth-stat-lbl">Open Pools</span>
+            </div>
+          {% endif %}
+          {% if pb_live_stats.suppliers %}
+            <div class="pb-auth-stat-col">
+              <span class="pb-auth-stat-num">{{ pb_live_stats.suppliers }}</span>
+              <span class="pb-auth-stat-lbl">Manufacturers</span>
+            </div>
+          {% endif %}
+          {% if pb_live_stats.categories %}
+            <div class="pb-auth-stat-col">
+              <span class="pb-auth-stat-num">{{ pb_live_stats.categories }}</span>
+              <span class="pb-auth-stat-lbl">Categories</span>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
-    {{ column_right }}
   </div>
 </div>
-{{ footer }}
+
+</body>
+</html>

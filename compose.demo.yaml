@@ -1,0 +1,27 @@
+name: poolbuy-local-preview
+services:
+  demo-db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: poolbuy_demo
+      MARIADB_USER: poolbuy_preview
+      MARIADB_PASSWORD: preview-db-local
+    tmpfs:
+      - /var/lib/mysql:size=512m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 4s
+      timeout: 5s
+      retries: 30
+  preview:
+    build:
+      context: .
+      dockerfile: tools/demo/Dockerfile
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8309:8309"
+    environment:
+      PB_DEMO_PASSWORD: preview-db-local

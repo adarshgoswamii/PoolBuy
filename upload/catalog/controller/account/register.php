@@ -115,6 +115,11 @@ class Register extends \Opencart\System\Engine\Controller {
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 
+		// The shared PoolBuy registration wizard appears on both account pages.
+		if (empty($this->session->data['pb_register_token'])) {
+			$this->session->data['pb_register_token'] = bin2hex(random_bytes(32));
+		}
+		$data['pb_register_token'] = $this->session->data['pb_register_token'];
 		$this->response->setOutput($this->load->view('account/register', $data));
 	}
 

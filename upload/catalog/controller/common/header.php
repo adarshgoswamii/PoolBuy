@@ -1,5 +1,8 @@
 <?php
 namespace Opencart\Catalog\Controller\Common;
+
+use Opencart\System\Library\Extension\Poolbuy\LocationHelper;
+
 /**
  * Class Header
  *
@@ -83,18 +86,61 @@ class Header extends \Opencart\System\Engine\Controller {
 		if (!$this->customer->isLogged()) {
 			$data['register'] = $this->url->link('account/register', 'language=' . $this->config->get('config_language'));
 			$data['login'] = $this->url->link('account/login', 'language=' . $this->config->get('config_language'));
+
+			$data['customer_firstname'] = '';
+			$data['customer_fullname'] = '';
+			$data['account_button_label'] = $this->language->get('text_signin');
+			$data['account_button_title'] = $this->language->get('text_account');
+			$data['account_button_aria'] = $this->language->get('text_account');
 		} else {
 			$data['account'] = $this->url->link('account/account', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 			$data['order'] = $this->url->link('account/order', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 			$data['transaction'] = $this->url->link('account/transaction', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 			$data['download'] = $this->url->link('account/download', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 			$data['logout'] = $this->url->link('account/logout', 'language=' . $this->config->get('config_language'));
+
+			$customer_firstname = trim((string)$this->customer->getFirstName());
+			$customer_lastname = trim((string)$this->customer->getLastName());
+			$customer_fullname = trim($customer_firstname . ' ' . $customer_lastname);
+
+			$data['customer_firstname'] = htmlspecialchars($customer_firstname, ENT_QUOTES, 'UTF-8');
+			$data['customer_fullname'] = htmlspecialchars($customer_fullname, ENT_QUOTES, 'UTF-8');
+
+			$display_label = $customer_firstname !== '' ? $customer_firstname : $this->language->get('text_account');
+			$data['account_button_label'] = htmlspecialchars($display_label, ENT_QUOTES, 'UTF-8');
+			$data['account_button_title'] = sprintf($this->language->get('text_account_title'), htmlspecialchars($customer_fullname ?: $display_label, ENT_QUOTES, 'UTF-8'));
+			$data['account_button_aria'] = sprintf($this->language->get('text_account_aria'), htmlspecialchars($customer_fullname ?: $display_label, ENT_QUOTES, 'UTF-8'));
 		}
 
 		$data['shopping_cart'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'));
 		$data['checkout'] = $this->url->link('checkout/checkout', 'language=' . $this->config->get('config_language'));
 		$data['contact'] = $this->url->link('information/contact', 'language=' . $this->config->get('config_language'));
 		$data['telephone'] = $this->config->get('config_telephone');
+
+		// PoolBuy Location Selector Integration: validated server-side rendering
+		if (!class_exists('Opencart\System\Library\Extension\Poolbuy\LocationHelper')) {
+			$locHelperPath = DIR_EXTENSION . 'poolbuy/system/library/location_helper.php';
+			if (is_file($locHelperPath)) {
+				require_once($locHelperPath);
+			}
+		}
+
+		$rawLocationCookie = (string)($this->request->cookie['pb_loc'] ?? $_COOKIE['pb_loc'] ?? '');
+		$location = LocationHelper::validateLocationCookie($rawLocationCookie);
+		$data['pb_location'] = $location;
+		$data['pb_location_label'] = $location['label'];
+		$data['pb_location_title'] = sprintf($this->language->get('text_location_aria'), $location['label']);
+		$data['pb_location_aria'] = sprintf($this->language->get('text_location_aria'), $location['label']);
+
+		$indianZones = LocationHelper::getIndianZones($this->db, $this->cache);
+		$data['pb_indian_zones'] = $indianZones;
+		$data['pb_loc_config_json'] = json_encode([
+			'currentLocation' => $location,
+			'popular'         => ['Delhi', 'Mumbai', 'Bengaluru', 'Chennai', 'Ahmedabad'],
+			'states'          => $indianZones,
+			'assetUrl'        => 'catalog/view/javascript/pb-locations.json',
+			'pincodeApi'      => 'https://api.postalpincode.in/pincode/'
+		], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
 		$data['language'] = $this->load->controller('common/language');
 		$data['currency'] = $this->load->controller('common/currency');
@@ -115,6 +161,85 @@ class Header extends \Opencart\System\Engine\Controller {
 				$data['poolbuy_seller'] = $this->url->link('extension/poolbuy/seller', 'language=' . $this->config->get('config_language'));
 			}
 		}
+
+		// Top contact bar data (B2B okquoted-style top bar)
+		$language = (string)$this->config->get('config_language');
+		$raw_phone_1 = trim((string)$this->config->get('config_telephone'));
+		$raw_phone_2 = trim((string)$this->config->get('config_telephone_2'));
+		$raw_phone_3 = trim((string)$this->config->get('config_telephone_3'));
+
+		$phones = [];
+		if ($raw_phone_1 !== '' && $raw_phone_1 !== '123456789') {
+			if (strpos($raw_phone_1, ',') !== false || strpos($raw_phone_1, '/') !== false) {
+				foreach (preg_split('/[,\/]+/', $raw_phone_1) as $p) {
+					$p = trim($p);
+					if ($p !== '') {
+						$clean_tel = preg_replace('/[^0-9+]/', '', $p);
+						$phones[] = ['display' => $p, 'tel' => $clean_tel ?: $p];
+					}
+				}
+			} else {
+				$clean_tel = preg_replace('/[^0-9+]/', '', $raw_phone_1);
+				$phones[] = ['display' => $raw_phone_1, 'tel' => $clean_tel ?: $raw_phone_1];
+			}
+		}
+		if ($raw_phone_2 !== '') {
+			$clean_tel = preg_replace('/[^0-9+]/', '', $raw_phone_2);
+			$phones[] = ['display' => $raw_phone_2, 'tel' => $clean_tel ?: $raw_phone_2];
+		}
+		if ($raw_phone_3 !== '') {
+			$clean_tel = preg_replace('/[^0-9+]/', '', $raw_phone_3);
+			$phones[] = ['display' => $raw_phone_3, 'tel' => $clean_tel ?: $raw_phone_3];
+		}
+
+		// Deduplicate phones and eliminate identical placeholders
+		$unique_phones = [];
+		$seen_tels = [];
+		foreach ($phones as $p) {
+			$tel_key = preg_replace('/[^0-9]/', '', (string)$p['tel']);
+			if ($tel_key === '') {
+				$tel_key = trim((string)$p['display']);
+			}
+			if (!isset($seen_tels[$tel_key])) {
+				$seen_tels[$tel_key] = true;
+				$unique_phones[] = $p;
+			}
+		}
+
+		// Fallback to single primary placeholder if no phone configured
+		if (empty($unique_phones)) {
+			$unique_phones = [
+				['display' => '+91 80000 00000', 'tel' => '+918000000000']
+			];
+		}
+
+		$data['topbar_phones'] = $unique_phones;
+		$data['topbar_phone_primary'] = $unique_phones[0];
+		$data['topbar_extra_phones'] = array_slice($unique_phones, 1);
+		$data['topbar_extra_count'] = count($data['topbar_extra_phones']);
+
+		$raw_email = trim((string)$this->config->get('config_email'));
+		if ($raw_email !== '' && $raw_email !== 'email@example.com') {
+			$data['topbar_email'] = $raw_email;
+		} else {
+			$data['topbar_email'] = 'hello@poolbuy.in';
+		}
+
+		// Language keys for Top Utility Bar
+		$data['text_topbar_about'] = $this->language->get('text_topbar_about');
+		$data['text_topbar_contact'] = $this->language->get('text_topbar_contact');
+		$data['text_topbar_seller'] = $this->language->get('text_topbar_seller');
+		$data['text_topbar_help'] = $this->language->get('text_topbar_help');
+		$data['text_topbar_book_call'] = $this->language->get('text_topbar_book_call');
+		$data['text_topbar_more'] = $this->language->get('text_topbar_more');
+		$data['text_topbar_home'] = $this->language->get('text_topbar_home');
+		$data['text_topbar_extra_phones'] = $this->language->get('text_topbar_extra_phones');
+
+		$data['topbar_about_url'] = $this->url->link('information/information', 'language=' . $language . '&information_id=1');
+		$data['topbar_contact_url'] = $this->url->link('information/contact', 'language=' . $language);
+		$data['topbar_seller_url'] = !empty($data['poolbuy_seller']) ? $data['poolbuy_seller'] : $this->url->link('extension/poolbuy/seller.register', 'language=' . $language);
+		$data['topbar_help_url'] = $this->url->link('information/contact', 'language=' . $language);
+		$data['topbar_book_call_url'] = $this->url->link('information/contact', 'language=' . $language);
 
 		return $this->load->view('common/header', $data);
 	}

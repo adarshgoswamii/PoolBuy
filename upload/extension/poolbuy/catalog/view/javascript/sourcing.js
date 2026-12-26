@@ -120,14 +120,14 @@
   root.innerHTML = `
     <style>
       :host{display:block;color:#163831;font:15px/1.5 system-ui}
-      *{box-sizing:border-box}details{background:#f3f8f5;border:1px solid #c9dfd4;border-radius:16px;padding:18px}
+      *{box-sizing:border-box}details{background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;padding:18px}
       summary{cursor:pointer;font-size:18px;font-weight:700}
       form,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
       label{display:block;flex:1 1 150px;font-weight:600}label:first-child{flex-basis:100%}
       input,textarea,button{font:inherit;border-radius:8px;border:1px solid #99b5a7;padding:9px}
       input:not([type=checkbox]),textarea{display:block;width:100%;margin-top:4px}
-      button{cursor:pointer;background:white;color:#174c42;font-weight:600}
-      button:last-child{background:#155746;color:white}button:disabled{opacity:.6}
+      button{cursor:pointer;background:white;color:#1e40af;font-weight:600}
+      button:last-child{background:#1d4ed8;color:white}button:disabled{opacity:.6}
       p,small{color:#465f56}small{display:block;font-size:13px;margin-top:8px}
       section{margin-top:10px;background:white;border-radius:10px;padding:14px;overflow-wrap:anywhere}
       strong{display:block;color:#156246;margin:4px 0}section button{margin-top:8px}
@@ -150,18 +150,59 @@
   const status = get('[role=status]');
   const output = get('#offers');
   const reviewButton = get('[value=review]');
-  reviewButton.hidden = !local || !['','8012'].includes(location.port);
+  reviewButton.hidden = !local || !['','8012','8309'].includes(location.port);
   if (!local) {
     get('[value=ai]').hidden = true;
-    brief.parentElement.hidden = true;
+    brief.parentElement.hidden = !host.dataset.worker;
   }
   get('small').textContent = local
     ? 'AI sends the brief and eligible product titles, units and temporary IDs to local Qwen. Second opinion uses the local review server with Qwen, Llama and optional Gemma. Omit personal details. Verify suggested matches.'
-    : 'AI matching is available on localhost with Ollama. Limit checks work here.';
+    : 'Local model voting requires Ollama.';
+  const reveal = () => {
+    if (location.hash === '#pb-sourcing') {
+      get('details').open = true;
+      host.scrollIntoView({block:'start'});
+    }
+  };
+  addEventListener('hashchange', reveal);
+  reveal();
+  let stopWorker;
+  if (host.dataset.worker) {
+    const button = document.createElement('button');
+    button.type='submit';
+    button.value='browser';
+    button.textContent='Rank in browser';
+    get('.row').prepend(button);
+    get('small').append(' Browser ranking downloads about 150 MB on first use. Up to four eligible titles are ranked on this device.');
+  }
+  function rank(brief,rows) {
+    const tokens = brief.toLowerCase().match(/[a-z0-9]{3,}/g)||[];
+    const score = row => tokens.filter(t=>row.title.toLowerCase().includes(t)).length;
+    const candidates = rows.filter(r=>!r.reasons.length).sort((a,b)=>score(b)-score(a)).slice(0,4);
+    if (candidates.length<2) return Promise.resolve(candidates);
+    const items = candidates.map(r=>({id:r.id,passage:r.title+' · '+r.unit}));
+    return new Promise((resolve,reject)=>{
+      const w=new Worker(host.dataset.worker,{type:'module'});
+      const timer=setTimeout(()=>fail(),180000);
+      function close(){clearTimeout(timer);w.terminate();stopWorker=null;}
+      function fail(){close();reject(Error('Ranking unavailable'));}
+      stopWorker=fail;
+      w.onerror=fail;
+      w.onmessage=({data})=>{
+        if(data.status){status.textContent=data.status;return;}
+        if(!Array.isArray(data.ids)||data.ids.length!==items.length||new Set(data.ids).size!==items.length||
+           !items.every(i=>data.ids.includes(i.id)))return fail();
+        close();
+        resolve(data.ids.map(id=>candidates.find(r=>r.id===id)));
+      };
+      w.postMessage({brief,items});
+    });
+  }
   const money = paise => (paise / 100).toLocaleString('en-IN',{style:'currency',currency:'INR'});
   let version = 0;
   function invalidate() {
     version++;
+    if(stopWorker)stopWorker();
     output.replaceChildren();
     status.textContent = '';
     reviewButton.disabled = get('[value=ai]').disabled = false;
@@ -205,7 +246,8 @@
     const count = rows.filter(r => !r.reasons.length).length;
     draw(rows,new Map());
     status.textContent = count + ' of ' + rows.length + ' open INR offers meet the limits. Product fit unchecked.';
-    if ((!ai && !review) || !count) return;
+    const browser = host.dataset.worker && event.submitter?.value==='browser';
+    if ((!browser && !ai && !review) || !count) return;
     if (!brief.value.trim()) {
       status.textContent = 'Enter a product brief for AI matching.';
       brief.focus();
@@ -214,6 +256,14 @@
     status.textContent = 'Comparing eligible titles with your brief…';
     reviewButton.disabled = get('[value=ai]').disabled = true;
     try {
+      if(browser){
+        const ranked=await rank(brief.value,rows);
+        if(current!==version)return;
+        const labels=new Map(ranked.map((r,i)=>[r.id,ranked.length>1?'Browser model rank '+(i+1):'Only eligible offer']));
+        draw([...ranked,...rows.filter(r=>!labels.has(r.id))],new Map(),labels);
+        status.textContent=ranked.length>1?'SmolLM2 ranked '+ranked.length+' eligible listings. Check product fit before ordering.':'One eligible listing. No model download needed.';
+        return;
+      }
       const {matches,labels,summary} = review ? await reviewOffers(brief.value,rows)
         : {matches:await shortlist(brief.value,rows)};
       if (current !== version) return;
@@ -224,6 +274,7 @@
     } catch (error) {
       if (current !== version) return;
       if (error.message === 'busy') status.textContent = 'Another review is running. Retry shortly.';
+      else if (browser) status.textContent='Browser model unavailable. Showing limit checks only.';
       else if (review) status.textContent = 'Showing limit checks only. Start the PoolBuy review server on port 8012 and retry.';
       else status.textContent = 'AI unavailable. Showing limit checks only. Start Ollama and install qwen2.5:3b to retry.';
     } finally {
