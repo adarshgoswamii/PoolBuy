@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
+  icons: {icon:'/poolbuy.svg'},
   title: 'PoolBuy | Wholesale B2B Co-Buying Marketplace',
   description: 'Explore wholesale group buying, compare offers with AI and simulate local deals.',
 };

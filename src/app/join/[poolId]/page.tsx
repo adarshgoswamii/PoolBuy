@@ -97,7 +97,7 @@ export default function JoinPoolPage({ params,searchParams }: { searchParams:Pro
       <div className="mb-8">
         <div className="inline-flex items-center gap-1.5 text-xs text-accent font-bold mb-2">
           <span className="material-symbols-outlined text-[16px]">lock</span>
-          <span>Escrow-Guaranteed Wholesale Commitment Flow</span>
+          <span>Wholesale commitment · simulated escrow</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-display">
           Join Commitment Pool: {pool.pool_code}
@@ -122,8 +122,8 @@ export default function JoinPoolPage({ params,searchParams }: { searchParams:Pro
                 </span>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-50">
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-50 shrink-0">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(pool.min_per_buyer, q - 10))}
@@ -156,7 +156,7 @@ export default function JoinPoolPage({ params,searchParams }: { searchParams:Pro
                       onClick={() => setQuantity(preset)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
                         quantity === preset
-                          ? 'bg-[#0F1D36] border-[#0F1D36] text-amber-300'
+                          ? 'bg-[#0F1D36] border-[#0F1D36] text-blue-300'
                           : 'border-slate-300 text-slate-800 hover:bg-slate-100'
                       }`}
                     >
@@ -282,12 +282,12 @@ export default function JoinPoolPage({ params,searchParams }: { searchParams:Pro
 
             {/* Potential Savings Banner */}
             {potentialSavings > 0 && (
-              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <div className="font-bold flex items-center gap-1 text-amber-800">
+              <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                <div className="font-bold flex items-center gap-1 text-blue-800">
                   <span className="material-symbols-outlined text-[16px]">trending_down</span>
                   <span>Automated Repricing Active</span>
                 </div>
-                <p className="text-[11px] text-amber-700 mt-1">
+                <p className="text-[11px] text-blue-700 mt-1">
                   If this pool gathers {(nextTier?.min_qty||pool.moq) - pool.reserved_qty} more units, your unit price automatically lowers to ₹{(nextTier?.unit_price||0)+premium(options.Size)}, saving you an additional <strong>₹{potentialSavings.toLocaleString()}</strong>!
                 </p>
               </div>

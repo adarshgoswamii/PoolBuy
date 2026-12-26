@@ -29,6 +29,30 @@ export default function Sourcing() {
   const order = (id:string) => ids?.includes(id) ? ids.indexOf(id) : 100;
   if (ids) rows.sort((a,b)=>order(a.pool.id)-order(b.pool.id));
 
+  const [local,enableLocal]=useState(false)
+  const [reviewing,reviewingNow]=useState(false)
+  const [votes,saveVotes]=useState<{key:string,labels:Record<string,string>}>()
+  async function review(){
+    if(!local||reviewing||!items.length)return
+    reviewingNow(true)
+    const candidates=rows.filter(r=>!r.reasons.length).map(({product},id)=>({id,title:product.title,unit:product.attributes.unit||'Units'}))
+    const ids=rows.filter(r=>!r.reasons.length).map(r=>r.pool.id)
+    try{
+      const res=await fetch('http://127.0.0.1:8012/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brief,candidates}),signal:AbortSignal.timeout(120000)})
+      if(!res.ok)throw Error()
+      const {decisions}=await res.json()
+      const labels:Record<string,string>={}
+      if(!Array.isArray(decisions)||decisions.length!==ids.length)throw Error()
+      for(const d of decisions){
+        if(!Number.isInteger(d.id)||!ids[d.id]||labels[ids[d.id]]||!['manual','suggest','no_match'].includes(d.decision))throw Error()
+        const title=candidates[d.id].title.toLowerCase()
+        const evidence=d.support.filter((v:{evidence:string})=>v.evidence&&title.includes(v.evidence.toLowerCase()))
+        labels[ids[d.id]]=d.decision==='suggest'&&new Set(evidence.map((v:{model:string})=>v.model)).size>=2?'Supported by '+evidence.map((v:{model:string})=>v.model).join(', '):d.decision==='no_match'?'No match':'Manual review needed'
+      }
+      saveVotes({key,labels})
+    }catch{saveVotes({key,labels:Object.fromEntries(ids.map(id=>[id,'Local service unavailable. Check Ollama and the review server.']))})}
+    finally{reviewingNow(false)}
+  }
   const proof = ids && rows[0] ? evidence(brief,rows[0].passage) : undefined;
 
   function stop() {
@@ -37,6 +61,7 @@ export default function Sourcing() {
     worker.current = null;
   }
   useEffect(()=>{
+    enableLocal(['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='3000')
     const q=new URLSearchParams(location.search)
     if(q.get('q'))setBrief(q.get('q')!.slice(0,220))
     if(q.get('qty'))setQty(q.get('qty')!)
@@ -94,7 +119,8 @@ export default function Sourcing() {
         <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:run}
           className="w-full rounded-xl bg-slate-900 p-4 text-white font-semibold disabled:opacity-50">
           {busy?'Cancel AI ranking':'Rank with AI'}</button>
-        <p role="status" className="text-sm text-slate-600">{status || (!rows.length?'Check your quantity and budget or try another product keyword.':
+        {local&&<button className="outlineBtn" onClick={review} disabled={reviewing||!items.length}>{reviewing?'Reviewing…':'Get local Qwen, Llama & Gemma review'}</button>}
+        <p role="status"  className="text-sm text-slate-600">{status || (!rows.length?'Check your quantity and budget or try another product keyword.':
           !items.length?'No eligible pools. Check the limits below.':items.length===1?'One eligible offer. No model comparison needed.':
           'Shortlisted by keyword relevance. AI compares descriptions and can miss requirements.')}</p>
       </section>
@@ -115,6 +141,7 @@ export default function Sourcing() {
                 ids?'AI rank '+(order(pool.id)+1):'Within budget'}</span>
               <span className="whitespace-nowrap">{money(amounts.totalAmount)}</span>
             </div>
+            {votes?.key===key&&votes.labels[pool.id]&&<p className="text-blue-800">{votes.labels[pool.id]}</p>}
             <h3 className="mt-2 font-bold text-lg">{product.title}</h3>
             <p className="mt-1 text-sm text-slate-600">{details}</p>
             <p className="mt-2 text-sm">{qty} × {money(pool.current_tier_price)} + {money(amounts.platformFee)} fee + {money(amounts.gst)} GST</p>

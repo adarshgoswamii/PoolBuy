@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Category, Commitment, Pool, Profile, Subcategory } from '@/lib/supabase/types';
 import { catalogCategories as INITIAL_CATEGORIES, catalogPools as INITIAL_POOLS, premium } from '@/lib/catalog';
+import { variants } from '@/lib/catalog';
 import { compareOffers } from '@/lib/sourcing';
 import { INITIAL_PROFILES } from '@/lib/mock-data';
 
@@ -23,7 +24,13 @@ interface MarketplaceContextType {
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
 
 export function MarketplaceProvider({ children }: { children: React.ReactNode }) {
-  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>(()=>INITIAL_CATEGORIES.map(c=>({...c,subcategories:c.subcategories?.map(sub=>{
+    const available=new Map<string,Set<string>>()
+    for(const p of INITIAL_POOLS.filter(x=>x.product?.subcategory_id===sub.id)){
+      for(const [name,values] of Object.entries(variants[p.product_id]||{}))available.set(name,new Set([...(available.get(name)||[]),...values]))
+    }
+    return {...sub,filter_schema:{filters:Array.from(available,([label,opts])=>({key:label.toLowerCase(),label,options:Array.from(opts),type:'single_select' as const}))}}
+  })})));
   const [pools, setPools] = useState<Pool[]>(INITIAL_POOLS);
   const [profiles, setProfiles] = useState<Profile[]>(INITIAL_PROFILES);
   const [commitments, setCommitments] = useState<Commitment[]>([]);

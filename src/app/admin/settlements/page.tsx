@@ -1,5 +1,6 @@
 'use client';
 
+import {quote} from '@/lib/sourcing';
 import React from 'react';
 import { useMarketplace } from '@/context/MarketplaceContext';
 
@@ -8,22 +9,18 @@ export default function AdminSettlementsPage() {
 
   // Calculate platform financial totals
   const totalVolume = commitments.reduce((acc, c) => acc + c.quantity, 0);
-  const totalGMV = commitments.reduce(
-    (acc, c) => acc + c.quantity * (c.final_unit_price || c.locked_unit_price),
-    0
-  );
-  const totalPlatformFees = Math.round(totalGMV * 0.02);
-  const totalGST = Math.round(totalGMV * 0.18);
+  const invoices=commitments.map(c=>quote(c.quantity,c.final_unit_price??c.locked_unit_price,pools.find(p=>p.id===c.pool_id)?.gstRate))
+  const totalGMV=invoices.reduce((sum,x)=>sum+x.subtotal,0)
+  const totalPlatformFees=invoices.reduce((sum,x)=>sum+x.platformFee,0)
+  const totalGST=invoices.reduce((sum,x)=>sum+x.gst,0)
+
   const totalSettlement = totalGMV + totalPlatformFees + totalGST;
 
   const handleExportCSV = () => {
-    const headers = ['Commitment ID', 'Pool Code', 'Quantity', 'Final Unit Price', 'Subtotal', 'Platform Fee (2%)', 'GST (18%)', 'Total Amount', 'Status'];
+    const headers = ['Commitment ID', 'Pool Code', 'Quantity', 'Final Unit Price', 'Subtotal', 'Platform Fee (2%)', 'GST', 'Total Amount', 'Status'];
     const rows = commitments.map((c) => {
       const pool = pools.find((p) => p.id === c.pool_id);
-      const subtotal = c.quantity * (c.final_unit_price || c.locked_unit_price);
-      const fee = Math.round(subtotal * 0.02);
-      const gst = Math.round(subtotal * 0.18);
-      const total = subtotal + fee + gst;
+      const {subtotal,platformFee:fee,gst,totalAmount:total}=quote(c.quantity,c.final_unit_price??c.locked_unit_price,pool?.gstRate);
       return [
         c.id,
         pool?.pool_code || c.pool_id,
@@ -55,7 +52,7 @@ export default function AdminSettlementsPage() {
             Escrow &amp; Financial Settlement Ledger
           </h1>
           <p className="text-xs text-slate-700 font-semibold mt-1">
-            Reconciliation of wholesale group commitment conversion, 2.0% platform facilitation commissions, and 18.0% GST tax ledgers.
+            Reconciliation of wholesale group commitment conversion, 2.0% platform facilitation commissions, and listing-specific GST tax ledgers.
           </p>
         </div>
 
@@ -83,7 +80,7 @@ export default function AdminSettlementsPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-card">
-          <div className="text-xs text-slate-700 font-bold mb-1">Total GST Invoiced (18%)</div>
+          <div className="text-xs text-slate-700 font-bold mb-1">Total GST Invoiced</div>
           <div className="text-2xl font-black text-accent font-mono">₹{totalGST.toLocaleString()}</div>
           <div className="text-[11px] text-slate-700 font-semibold mt-1">Statutory tax liability</div>
         </div>
@@ -111,7 +108,7 @@ export default function AdminSettlementsPage() {
                 <th className="py-3 px-3">Unit Price</th>
                 <th className="py-3 px-3">Subtotal</th>
                 <th className="py-3 px-3">Fee (2%)</th>
-                <th className="py-3 px-3">GST (18%)</th>
+                <th className="py-3 px-3">GST</th>
                 <th className="py-3 px-3">Total Payable</th>
                 <th className="py-3 px-3">Escrow Status</th>
               </tr>
@@ -120,10 +117,7 @@ export default function AdminSettlementsPage() {
               {commitments.map((c) => {
                 const pool = pools.find((p) => p.id === c.pool_id);
                 const unitPrice = c.final_unit_price || c.locked_unit_price;
-                const subtotal = c.quantity * unitPrice;
-                const fee = Math.round(subtotal * 0.02);
-                const gst = Math.round(subtotal * 0.18);
-                const total = subtotal + fee + gst;
+                const {subtotal,platformFee:fee,gst,totalAmount:total}=quote(c.quantity,c.final_unit_price??c.locked_unit_price,pool?.gstRate);
 
                 return (
                   <tr key={c.id} className="hover:bg-slate-50/60">
@@ -150,3 +144,4 @@ export default function AdminSettlementsPage() {
     </div>
   );
 }
+
