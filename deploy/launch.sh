@@ -44,6 +44,15 @@ chown -R root:www-data upload
 chmod 640 upload/config.php upload/admin/config.php
 chown -R www-data:www-data upload/system/storage upload/image/cache
 chmod -R u+rwX upload/system/storage upload/image/cache
+# The Sass startup controller writes a sibling CSS file for each SCSS entry.
+# Only those generated files need write access, never the whole theme directory.
+for source in upload/catalog/view/stylesheet/*.scss; do
+    test -f "$source" || continue
+    output="${source%.scss}.css"
+    touch "$output"
+    chown www-data:www-data "$output"
+    chmod 644 "$output"
+done
 apache2-foreground &
 webpid=$!
 trap 'kill "$webpid" "$dbpid" 2>/dev/null || true' EXIT
