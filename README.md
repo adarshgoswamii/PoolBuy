@@ -1,8 +1,12 @@
 # PoolBuy
 
-[Storefront](https://poolbuy-six.vercel.app/) · [351 products](https://poolbuy-six.vercel.app/marketplace) · [AI sourcing](https://poolbuy-six.vercel.app/source) · [Local groups](https://poolbuy-six.vercel.app/groups) · [Checks](https://github.com/adarshgoswamii/PoolBuy/actions/workflows/poolbuy-sourcing.yml)
+[OpenCart storefront](https://poolbuy-production.up.railway.app/) · [351 products](https://poolbuy-six.vercel.app/marketplace) · [AI sourcing](https://poolbuy-six.vercel.app/source) · [Local groups](https://poolbuy-six.vercel.app/groups) · [Checks](https://github.com/adarshgoswamii/PoolBuy/actions/workflows/poolbuy-sourcing.yml)
 
 PoolBuy lets buyers pool wholesale orders, compare order costs and unlock lower prices together. The Next.js demo brings the OpenCart sample catalog into the buyer, seller and admin workflows. It includes 14 departments, 185 subcategories and 35 sample illustrations. The remaining listings use labeled category cards.
+
+The [main entry link](https://poolbuy-six.vercel.app/) checks the OpenCart database before forwarding visitors. If the service is waking up or offline, it serves the Next.js preview. The **Features** menu links to the full-catalog AI ranker, local groups and buyer/seller simulator. Those simulations use tab-local data and do not share accounts or orders with OpenCart.
+
+The [hosted OpenCart demo](deploy/README.md) rebuilds its sample database when the container starts. Use fictional details only. Free hosting can sleep and restart.
 
 ## Run the OpenCart application
 
