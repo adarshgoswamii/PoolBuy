@@ -12,6 +12,13 @@ if [ -n "$host" ]; then
 else
   base="http://127.0.0.1:$PORT/"
 fi
+# mod_php requires prefork. Some image unpackers restore the base image's
+# event module symlinks, so ensure exactly one MPM at runtime before seeding.
+for module in event worker; do
+  rm -f "/etc/apache2/mods-enabled/mpm_$module.load" "/etc/apache2/mods-enabled/mpm_$module.conf"
+done
+test -f /etc/apache2/mods-enabled/mpm_prefork.load
+apache2ctl configtest
 data=$(mktemp -d)
 chown mysql:mysql "$data"
 mariadb-install-db --no-defaults --user=mysql --datadir="$data" --skip-test-db >/dev/null
