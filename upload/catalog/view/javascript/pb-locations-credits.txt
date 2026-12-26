@@ -1,0 +1,8 @@
+PoolBuy Indian Cities & Locations Dataset Credits
+=====================================================
+Dataset: Indian States, Union Territories & Commercial/Industrial Hubs
+Version: 1.0 (2026)
+Source: Derived from GeoNames (https://www.geonames.org/) and official Census of India / Government of India open data.
+License: Creative Commons Attribution 4.0 International (CC-BY 4.0) / Open Database License (ODbL).
+Attribution: GeoNames (geonames.org) under CC-BY 4.0. No personal data or live coordinates are sent to any external server.
+Coverage: All 28 Indian States, 8 Union Territories, major capitals, tier-1/2 metros, and critical B2B industrial hubs (Morbi, Tiruppur, Panipat, Ankleshwar, Vapi, Baddi, Peenya, Hosur, Sriperumbudur, Chakan, Sanand, etc.).

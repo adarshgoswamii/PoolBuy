@@ -1,0 +1,2142 @@
+{
+  "popular": [
+    {
+      "name": "Delhi",
+      "state": "Delhi",
+      "lat": 28.6139,
+      "lng": 77.209
+    },
+    {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lng": 72.8777
+    },
+    {
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.9716,
+      "lng": 77.5946
+    },
+    {
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.0827,
+      "lng": 80.2707
+    },
+    {
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.0225,
+      "lng": 72.5714
+    }
+  ],
+  "states": [
+    {
+      "code": "AP",
+      "name": "Andhra Pradesh",
+      "type": "State"
+    },
+    {
+      "code": "AR",
+      "name": "Arunachal Pradesh",
+      "type": "State"
+    },
+    {
+      "code": "AS",
+      "name": "Assam",
+      "type": "State"
+    },
+    {
+      "code": "BR",
+      "name": "Bihar",
+      "type": "State"
+    },
+    {
+      "code": "CT",
+      "name": "Chhattisgarh",
+      "type": "State"
+    },
+    {
+      "code": "GA",
+      "name": "Goa",
+      "type": "State"
+    },
+    {
+      "code": "GJ",
+      "name": "Gujarat",
+      "type": "State"
+    },
+    {
+      "code": "HR",
+      "name": "Haryana",
+      "type": "State"
+    },
+    {
+      "code": "HP",
+      "name": "Himachal Pradesh",
+      "type": "State"
+    },
+    {
+      "code": "JH",
+      "name": "Jharkhand",
+      "type": "State"
+    },
+    {
+      "code": "KA",
+      "name": "Karnataka",
+      "type": "State"
+    },
+    {
+      "code": "KL",
+      "name": "Kerala",
+      "type": "State"
+    },
+    {
+      "code": "MP",
+      "name": "Madhya Pradesh",
+      "type": "State"
+    },
+    {
+      "code": "MH",
+      "name": "Maharashtra",
+      "type": "State"
+    },
+    {
+      "code": "MN",
+      "name": "Manipur",
+      "type": "State"
+    },
+    {
+      "code": "ML",
+      "name": "Meghalaya",
+      "type": "State"
+    },
+    {
+      "code": "MZ",
+      "name": "Mizoram",
+      "type": "State"
+    },
+    {
+      "code": "NL",
+      "name": "Nagaland",
+      "type": "State"
+    },
+    {
+      "code": "OR",
+      "name": "Odisha",
+      "type": "State"
+    },
+    {
+      "code": "PB",
+      "name": "Punjab",
+      "type": "State"
+    },
+    {
+      "code": "RJ",
+      "name": "Rajasthan",
+      "type": "State"
+    },
+    {
+      "code": "SK",
+      "name": "Sikkim",
+      "type": "State"
+    },
+    {
+      "code": "TN",
+      "name": "Tamil Nadu",
+      "type": "State"
+    },
+    {
+      "code": "TS",
+      "name": "Telangana",
+      "type": "State"
+    },
+    {
+      "code": "TR",
+      "name": "Tripura",
+      "type": "State"
+    },
+    {
+      "code": "UP",
+      "name": "Uttar Pradesh",
+      "type": "State"
+    },
+    {
+      "code": "UT",
+      "name": "Uttarakhand",
+      "type": "State"
+    },
+    {
+      "code": "WB",
+      "name": "West Bengal",
+      "type": "State"
+    },
+    {
+      "code": "AN",
+      "name": "Andaman and Nicobar Islands",
+      "type": "UT"
+    },
+    {
+      "code": "CH",
+      "name": "Chandigarh",
+      "type": "UT"
+    },
+    {
+      "code": "DH",
+      "name": "Dadra and Nagar Haveli and Daman and Diu",
+      "type": "UT"
+    },
+    {
+      "code": "DL",
+      "name": "Delhi",
+      "type": "UT"
+    },
+    {
+      "code": "JK",
+      "name": "Jammu and Kashmir",
+      "type": "UT"
+    },
+    {
+      "code": "LA",
+      "name": "Ladakh",
+      "type": "UT"
+    },
+    {
+      "code": "LD",
+      "name": "Lakshadweep",
+      "type": "UT"
+    },
+    {
+      "code": "PY",
+      "name": "Puducherry",
+      "type": "UT"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Agartala",
+      "state": "Tripura",
+      "lat": 23.8315,
+      "lng": 91.2868,
+      "pop": 400004,
+      "aliases": []
+    },
+    {
+      "name": "Agra",
+      "state": "Uttar Pradesh",
+      "lat": 27.1767,
+      "lng": 78.0081,
+      "pop": 1585704,
+      "aliases": []
+    },
+    {
+      "name": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.0225,
+      "lng": 72.5714,
+      "pop": 5577940,
+      "aliases": [
+        "Amdavad"
+      ]
+    },
+    {
+      "name": "Ahmednagar",
+      "state": "Maharashtra",
+      "lat": 19.0952,
+      "lng": 74.7496,
+      "pop": 350859,
+      "aliases": [
+        "Ahilyanagar"
+      ]
+    },
+    {
+      "name": "Aizawl",
+      "state": "Mizoram",
+      "lat": 23.7271,
+      "lng": 92.7176,
+      "pop": 293416,
+      "aliases": []
+    },
+    {
+      "name": "Ajmer",
+      "state": "Rajasthan",
+      "lat": 26.4499,
+      "lng": 74.6399,
+      "pop": 542321,
+      "aliases": []
+    },
+    {
+      "name": "Akola",
+      "state": "Maharashtra",
+      "lat": 20.7002,
+      "lng": 77.0082,
+      "pop": 425817,
+      "aliases": []
+    },
+    {
+      "name": "Aligarh",
+      "state": "Uttar Pradesh",
+      "lat": 27.8974,
+      "lng": 78.088,
+      "pop": 874408,
+      "aliases": []
+    },
+    {
+      "name": "Alwar",
+      "state": "Rajasthan",
+      "lat": 27.553,
+      "lng": 76.6346,
+      "pop": 315333,
+      "aliases": []
+    },
+    {
+      "name": "Ambala",
+      "state": "Haryana",
+      "lat": 30.3782,
+      "lng": 76.7767,
+      "pop": 195153,
+      "aliases": [
+        "Scientific Instruments City"
+      ]
+    },
+    {
+      "name": "Ambernath",
+      "state": "Maharashtra",
+      "lat": 19.1997,
+      "lng": 73.1932,
+      "pop": 253475,
+      "aliases": []
+    },
+    {
+      "name": "Amravati",
+      "state": "Maharashtra",
+      "lat": 20.9374,
+      "lng": 77.7796,
+      "pop": 647057,
+      "aliases": []
+    },
+    {
+      "name": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.634,
+      "lng": 74.8723,
+      "pop": 1132383,
+      "aliases": []
+    },
+    {
+      "name": "Anand",
+      "state": "Gujarat",
+      "lat": 22.5645,
+      "lng": 72.9289,
+      "pop": 209410,
+      "aliases": [
+        "Milk Capital",
+        "Amul Hub"
+      ]
+    },
+    {
+      "name": "Anantapur",
+      "state": "Andhra Pradesh",
+      "lat": 14.6819,
+      "lng": 77.6006,
+      "pop": 261004,
+      "aliases": []
+    },
+    {
+      "name": "Ankleshwar",
+      "state": "Gujarat",
+      "lat": 21.6264,
+      "lng": 73.0152,
+      "pop": 140839,
+      "aliases": [
+        "Chemical City",
+        "GIDC Ankleshwar"
+      ]
+    },
+    {
+      "name": "Arrah",
+      "state": "Bihar",
+      "lat": 25.556,
+      "lng": 84.6603,
+      "pop": 261430,
+      "aliases": []
+    },
+    {
+      "name": "Asansol",
+      "state": "West Bengal",
+      "lat": 23.6739,
+      "lng": 86.9524,
+      "pop": 563917,
+      "aliases": []
+    },
+    {
+      "name": "Aurangabad",
+      "state": "Maharashtra",
+      "lat": 19.8762,
+      "lng": 75.3433,
+      "pop": 1175116,
+      "aliases": [
+        "Chhatrapati Sambhajinagar",
+        "Sambhajinagar"
+      ]
+    },
+    {
+      "name": "Avadi",
+      "state": "Tamil Nadu",
+      "lat": 13.1147,
+      "lng": 80.1018,
+      "pop": 345996,
+      "aliases": []
+    },
+    {
+      "name": "Baddi",
+      "state": "Himachal Pradesh",
+      "lat": 30.9578,
+      "lng": 76.7914,
+      "pop": 29911,
+      "aliases": [
+        "Pharma Hub of India",
+        "Industrial Area"
+      ]
+    },
+    {
+      "name": "Ballari",
+      "state": "Karnataka",
+      "lat": 15.1394,
+      "lng": 76.9214,
+      "pop": 410445,
+      "aliases": [
+        "Bellary"
+      ]
+    },
+    {
+      "name": "Bardhaman",
+      "state": "West Bengal",
+      "lat": 23.2324,
+      "lng": 87.8615,
+      "pop": 314265,
+      "aliases": [
+        "Burdwan"
+      ]
+    },
+    {
+      "name": "Bareilly",
+      "state": "Uttar Pradesh",
+      "lat": 28.367,
+      "lng": 79.4304,
+      "pop": 903668,
+      "aliases": []
+    },
+    {
+      "name": "Bathinda",
+      "state": "Punjab",
+      "lat": 30.211,
+      "lng": 74.9455,
+      "pop": 285788,
+      "aliases": []
+    },
+    {
+      "name": "Begusarai",
+      "state": "Bihar",
+      "lat": 25.4182,
+      "lng": 86.1272,
+      "pop": 252008,
+      "aliases": []
+    },
+    {
+      "name": "Belagavi",
+      "state": "Karnataka",
+      "lat": 15.8497,
+      "lng": 74.4977,
+      "pop": 488157,
+      "aliases": [
+        "Belgaum"
+      ]
+    },
+    {
+      "name": "Bengaluru",
+      "state": "Karnataka",
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "pop": 8443675,
+      "aliases": [
+        "Bangalore"
+      ]
+    },
+    {
+      "name": "Berhampur",
+      "state": "Odisha",
+      "lat": 19.3149,
+      "lng": 84.7941,
+      "pop": 356598,
+      "aliases": [
+        "Brahmapur"
+      ]
+    },
+    {
+      "name": "Bhagalpur",
+      "state": "Bihar",
+      "lat": 25.2425,
+      "lng": 86.9842,
+      "pop": 400146,
+      "aliases": [
+        "Silk City"
+      ]
+    },
+    {
+      "name": "Bharatpur",
+      "state": "Rajasthan",
+      "lat": 27.2152,
+      "lng": 77.503,
+      "pop": 252342,
+      "aliases": []
+    },
+    {
+      "name": "Bhavnagar",
+      "state": "Gujarat",
+      "lat": 21.7645,
+      "lng": 72.1519,
+      "pop": 593768,
+      "aliases": []
+    },
+    {
+      "name": "Bhilai",
+      "state": "Chhattisgarh",
+      "lat": 21.1938,
+      "lng": 81.3509,
+      "pop": 625700,
+      "aliases": [
+        "Steel City"
+      ]
+    },
+    {
+      "name": "Bhilwara",
+      "state": "Rajasthan",
+      "lat": 25.3407,
+      "lng": 74.6313,
+      "pop": 359483,
+      "aliases": [
+        "Textile City"
+      ]
+    },
+    {
+      "name": "Bhiwadi",
+      "state": "Rajasthan",
+      "lat": 28.2104,
+      "lng": 76.8606,
+      "pop": 104883,
+      "aliases": [
+        "RIICO Industrial Area",
+        "Alwar Industrial"
+      ]
+    },
+    {
+      "name": "Bhiwandi",
+      "state": "Maharashtra",
+      "lat": 19.2813,
+      "lng": 73.0483,
+      "pop": 709665,
+      "aliases": [
+        "Powerloom City"
+      ]
+    },
+    {
+      "name": "Bhiwani",
+      "state": "Haryana",
+      "lat": 28.793,
+      "lng": 76.139,
+      "pop": 196438,
+      "aliases": []
+    },
+    {
+      "name": "Bhopal",
+      "state": "Madhya Pradesh",
+      "lat": 23.2599,
+      "lng": 77.4126,
+      "pop": 1798218,
+      "aliases": []
+    },
+    {
+      "name": "Bhubaneswar",
+      "state": "Odisha",
+      "lat": 20.2961,
+      "lng": 85.8245,
+      "pop": 843402,
+      "aliases": []
+    },
+    {
+      "name": "Bhusawal",
+      "state": "Maharashtra",
+      "lat": 21.0478,
+      "lng": 75.7925,
+      "pop": 203774,
+      "aliases": []
+    },
+    {
+      "name": "Bihar Sharif",
+      "state": "Bihar",
+      "lat": 25.1982,
+      "lng": 85.5149,
+      "pop": 297268,
+      "aliases": []
+    },
+    {
+      "name": "Bikaner",
+      "state": "Rajasthan",
+      "lat": 28.0229,
+      "lng": 73.3119,
+      "pop": 644406,
+      "aliases": []
+    },
+    {
+      "name": "Bilaspur",
+      "state": "Chhattisgarh",
+      "lat": 22.0797,
+      "lng": 82.1409,
+      "pop": 331030,
+      "aliases": []
+    },
+    {
+      "name": "Bokaro",
+      "state": "Jharkhand",
+      "lat": 23.6693,
+      "lng": 86.1511,
+      "pop": 414820,
+      "aliases": [
+        "Bokaro Steel City"
+      ]
+    },
+    {
+      "name": "Chakan",
+      "state": "Maharashtra",
+      "lat": 18.7606,
+      "lng": 73.8617,
+      "pop": 120000,
+      "aliases": [
+        "Auto Hub Pune",
+        "MIDC Chakan"
+      ]
+    },
+    {
+      "name": "Chandigarh",
+      "state": "Chandigarh",
+      "lat": 30.7333,
+      "lng": 76.7794,
+      "pop": 960787,
+      "aliases": []
+    },
+    {
+      "name": "Chandrapur",
+      "state": "Maharashtra",
+      "lat": 19.9615,
+      "lng": 79.2961,
+      "pop": 320379,
+      "aliases": []
+    },
+    {
+      "name": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.0827,
+      "lng": 80.2707,
+      "pop": 4646732,
+      "aliases": [
+        "Madras"
+      ]
+    },
+    {
+      "name": "Coimbatore",
+      "state": "Tamil Nadu",
+      "lat": 11.0168,
+      "lng": 76.9558,
+      "pop": 1050721,
+      "aliases": [
+        "Kovai"
+      ]
+    },
+    {
+      "name": "Cuttack",
+      "state": "Odisha",
+      "lat": 20.4625,
+      "lng": 85.8828,
+      "pop": 610189,
+      "aliases": [
+        "Silver City"
+      ]
+    },
+    {
+      "name": "Daman",
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "lat": 20.3974,
+      "lng": 72.8328,
+      "pop": 191173,
+      "aliases": []
+    },
+    {
+      "name": "Darbhanga",
+      "state": "Bihar",
+      "lat": 26.1542,
+      "lng": 85.8918,
+      "pop": 296317,
+      "aliases": []
+    },
+    {
+      "name": "Davanagere",
+      "state": "Karnataka",
+      "lat": 14.4644,
+      "lng": 75.9218,
+      "pop": 434971,
+      "aliases": []
+    },
+    {
+      "name": "Dehradun",
+      "state": "Uttarakhand",
+      "lat": 30.3165,
+      "lng": 78.0322,
+      "pop": 574840,
+      "aliases": []
+    },
+    {
+      "name": "Delhi",
+      "state": "Delhi",
+      "lat": 28.6139,
+      "lng": 77.209,
+      "pop": 16787941,
+      "aliases": [
+        "New Delhi",
+        "NCR"
+      ]
+    },
+    {
+      "name": "Dewas",
+      "state": "Madhya Pradesh",
+      "lat": 22.9676,
+      "lng": 76.0534,
+      "pop": 289550,
+      "aliases": []
+    },
+    {
+      "name": "Dhanbad",
+      "state": "Jharkhand",
+      "lat": 23.7957,
+      "lng": 86.4304,
+      "pop": 1162472,
+      "aliases": [
+        "Coal Capital"
+      ]
+    },
+    {
+      "name": "Dhule",
+      "state": "Maharashtra",
+      "lat": 20.9042,
+      "lng": 74.7749,
+      "pop": 375559,
+      "aliases": []
+    },
+    {
+      "name": "Dimapur",
+      "state": "Nagaland",
+      "lat": 25.909,
+      "lng": 93.7266,
+      "pop": 122834,
+      "aliases": [
+        "Commercial Hub Nagaland"
+      ]
+    },
+    {
+      "name": "Durg",
+      "state": "Chhattisgarh",
+      "lat": 21.1904,
+      "lng": 81.2849,
+      "pop": 268806,
+      "aliases": []
+    },
+    {
+      "name": "Durgapur",
+      "state": "West Bengal",
+      "lat": 23.5204,
+      "lng": 87.3119,
+      "pop": 566517,
+      "aliases": []
+    },
+    {
+      "name": "Eluru",
+      "state": "Andhra Pradesh",
+      "lat": 16.7107,
+      "lng": 81.0952,
+      "pop": 283737,
+      "aliases": []
+    },
+    {
+      "name": "Erode",
+      "state": "Tamil Nadu",
+      "lat": 11.341,
+      "lng": 77.7172,
+      "pop": 498121,
+      "aliases": [
+        "Turmeric City"
+      ]
+    },
+    {
+      "name": "Etawah",
+      "state": "Uttar Pradesh",
+      "lat": 26.7769,
+      "lng": 79.0232,
+      "pop": 256838,
+      "aliases": []
+    },
+    {
+      "name": "Faridabad",
+      "state": "Haryana",
+      "lat": 28.4089,
+      "lng": 77.3178,
+      "pop": 1414050,
+      "aliases": []
+    },
+    {
+      "name": "Firozabad",
+      "state": "Uttar Pradesh",
+      "lat": 27.1593,
+      "lng": 78.3957,
+      "pop": 604214,
+      "aliases": [
+        "Glass City"
+      ]
+    },
+    {
+      "name": "Gandhidham",
+      "state": "Gujarat",
+      "lat": 23.0753,
+      "lng": 70.1337,
+      "pop": 247977,
+      "aliases": [
+        "Kandla Port Hub"
+      ]
+    },
+    {
+      "name": "Gangtok",
+      "state": "Sikkim",
+      "lat": 27.3389,
+      "lng": 88.6065,
+      "pop": 100286,
+      "aliases": [
+        "Sikkim Capital"
+      ]
+    },
+    {
+      "name": "Gaya",
+      "state": "Bihar",
+      "lat": 24.7914,
+      "lng": 85.0002,
+      "pop": 474093,
+      "aliases": []
+    },
+    {
+      "name": "Ghaziabad",
+      "state": "Uttar Pradesh",
+      "lat": 28.6692,
+      "lng": 77.4538,
+      "pop": 1648643,
+      "aliases": []
+    },
+    {
+      "name": "Gorakhpur",
+      "state": "Uttar Pradesh",
+      "lat": 26.7606,
+      "lng": 83.3732,
+      "pop": 673446,
+      "aliases": []
+    },
+    {
+      "name": "Guntur",
+      "state": "Andhra Pradesh",
+      "lat": 16.3067,
+      "lng": 80.4365,
+      "pop": 670073,
+      "aliases": []
+    },
+    {
+      "name": "Gurugram",
+      "state": "Haryana",
+      "lat": 28.4595,
+      "lng": 77.0266,
+      "pop": 876969,
+      "aliases": [
+        "Gurgaon"
+      ]
+    },
+    {
+      "name": "Guwahati",
+      "state": "Assam",
+      "lat": 26.1445,
+      "lng": 91.7362,
+      "pop": 957352,
+      "aliases": [
+        "Gauhati"
+      ]
+    },
+    {
+      "name": "Gwalior",
+      "state": "Madhya Pradesh",
+      "lat": 26.2183,
+      "lng": 78.1828,
+      "pop": 1069276,
+      "aliases": []
+    },
+    {
+      "name": "Halol",
+      "state": "Gujarat",
+      "lat": 22.5028,
+      "lng": 73.4705,
+      "pop": 61000,
+      "aliases": [
+        "GIDC Halol",
+        "Automotive Hub"
+      ]
+    },
+    {
+      "name": "Hapur",
+      "state": "Uttar Pradesh",
+      "lat": 28.7306,
+      "lng": 77.7759,
+      "pop": 262983,
+      "aliases": []
+    },
+    {
+      "name": "Haridwar",
+      "state": "Uttarakhand",
+      "lat": 29.9457,
+      "lng": 78.1642,
+      "pop": 228832,
+      "aliases": [
+        "BHEL Industrial Hub"
+      ]
+    },
+    {
+      "name": "Hosur",
+      "state": "Tamil Nadu",
+      "lat": 12.7409,
+      "lng": 77.8253,
+      "pop": 245000,
+      "aliases": [
+        "Automotive & Electronics Hub",
+        "SIPCOT Hosur"
+      ]
+    },
+    {
+      "name": "Howrah",
+      "state": "West Bengal",
+      "lat": 22.5958,
+      "lng": 88.2636,
+      "pop": 1077070,
+      "aliases": []
+    },
+    {
+      "name": "Hubli-Dharwad",
+      "state": "Karnataka",
+      "lat": 15.3647,
+      "lng": 75.124,
+      "pop": 943788,
+      "aliases": [
+        "Hubballi",
+        "Dharwad"
+      ]
+    },
+    {
+      "name": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.385,
+      "lng": 78.4867,
+      "pop": 6731790,
+      "aliases": [
+        "Secunderabad"
+      ]
+    },
+    {
+      "name": "Ichalkaranji",
+      "state": "Maharashtra",
+      "lat": 16.692,
+      "lng": 74.458,
+      "pop": 287353,
+      "aliases": [
+        "Manchester of Maharashtra"
+      ]
+    },
+    {
+      "name": "Imphal",
+      "state": "Manipur",
+      "lat": 24.817,
+      "lng": 93.9368,
+      "pop": 268243,
+      "aliases": []
+    },
+    {
+      "name": "Indore",
+      "state": "Madhya Pradesh",
+      "lat": 22.7196,
+      "lng": 75.8577,
+      "pop": 1964086,
+      "aliases": []
+    },
+    {
+      "name": "Jabalpur",
+      "state": "Madhya Pradesh",
+      "lat": 23.1815,
+      "lng": 79.9864,
+      "pop": 1055525,
+      "aliases": []
+    },
+    {
+      "name": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.9124,
+      "lng": 75.7873,
+      "pop": 3046163,
+      "aliases": [
+        "Pink City"
+      ]
+    },
+    {
+      "name": "Jalandhar",
+      "state": "Punjab",
+      "lat": 31.326,
+      "lng": 75.5762,
+      "pop": 862414,
+      "aliases": []
+    },
+    {
+      "name": "Jalna",
+      "state": "Maharashtra",
+      "lat": 19.841,
+      "lng": 75.8864,
+      "pop": 285577,
+      "aliases": [
+        "Steel Hub"
+      ]
+    },
+    {
+      "name": "Jalpaiguri",
+      "state": "West Bengal",
+      "lat": 26.5405,
+      "lng": 88.7196,
+      "pop": 107341,
+      "aliases": []
+    },
+    {
+      "name": "Jammu",
+      "state": "Jammu and Kashmir",
+      "lat": 32.7266,
+      "lng": 74.857,
+      "pop": 502197,
+      "aliases": []
+    },
+    {
+      "name": "Jamnagar",
+      "state": "Gujarat",
+      "lat": 22.4707,
+      "lng": 70.0577,
+      "pop": 529308,
+      "aliases": [
+        "Brass City",
+        "Oil City"
+      ]
+    },
+    {
+      "name": "Jamshedpur",
+      "state": "Jharkhand",
+      "lat": 22.8046,
+      "lng": 86.2029,
+      "pop": 631364,
+      "aliases": [
+        "Tatanagar",
+        "Steel City"
+      ]
+    },
+    {
+      "name": "Jhansi",
+      "state": "Uttar Pradesh",
+      "lat": 25.4484,
+      "lng": 78.5685,
+      "pop": 505693,
+      "aliases": []
+    },
+    {
+      "name": "Jodhpur",
+      "state": "Rajasthan",
+      "lat": 26.2389,
+      "lng": 73.0243,
+      "pop": 1033918,
+      "aliases": [
+        "Sun City"
+      ]
+    },
+    {
+      "name": "Junagadh",
+      "state": "Gujarat",
+      "lat": 21.5222,
+      "lng": 70.4579,
+      "pop": 319462,
+      "aliases": []
+    },
+    {
+      "name": "Kadapa",
+      "state": "Andhra Pradesh",
+      "lat": 14.4673,
+      "lng": 78.8242,
+      "pop": 344893,
+      "aliases": [
+        "Cuddapah"
+      ]
+    },
+    {
+      "name": "Kakinada",
+      "state": "Andhra Pradesh",
+      "lat": 16.9891,
+      "lng": 82.2475,
+      "pop": 312538,
+      "aliases": []
+    },
+    {
+      "name": "Kalaburagi",
+      "state": "Karnataka",
+      "lat": 17.3297,
+      "lng": 76.8343,
+      "pop": 533587,
+      "aliases": [
+        "Gulbarga"
+      ]
+    },
+    {
+      "name": "Kannauj",
+      "state": "Uttar Pradesh",
+      "lat": 27.0545,
+      "lng": 79.9167,
+      "pop": 84862,
+      "aliases": [
+        "Perfume Capital of India",
+        "Attar City"
+      ]
+    },
+    {
+      "name": "Kanpur",
+      "state": "Uttar Pradesh",
+      "lat": 26.4499,
+      "lng": 80.3319,
+      "pop": 2765348,
+      "aliases": [
+        "Cawnpore"
+      ]
+    },
+    {
+      "name": "Kargil",
+      "state": "Ladakh",
+      "lat": 34.5539,
+      "lng": 76.1349,
+      "pop": 16338,
+      "aliases": []
+    },
+    {
+      "name": "Karimnagar",
+      "state": "Telangana",
+      "lat": 18.4386,
+      "lng": 79.1288,
+      "pop": 261185,
+      "aliases": []
+    },
+    {
+      "name": "Karnal",
+      "state": "Haryana",
+      "lat": 29.6857,
+      "lng": 76.9905,
+      "pop": 286827,
+      "aliases": [
+        "Rice City"
+      ]
+    },
+    {
+      "name": "Karur",
+      "state": "Tamil Nadu",
+      "lat": 10.9601,
+      "lng": 78.0766,
+      "pop": 234191,
+      "aliases": [
+        "Textile Export City",
+        "Home Textiles Hub"
+      ]
+    },
+    {
+      "name": "Kavaratti",
+      "state": "Lakshadweep",
+      "lat": 10.5667,
+      "lng": 72.6417,
+      "pop": 11210,
+      "aliases": [
+        "Lakshadweep Capital"
+      ]
+    },
+    {
+      "name": "Khammam",
+      "state": "Telangana",
+      "lat": 17.2473,
+      "lng": 80.1514,
+      "pop": 305000,
+      "aliases": []
+    },
+    {
+      "name": "Kochi",
+      "state": "Kerala",
+      "lat": 9.9312,
+      "lng": 76.2673,
+      "pop": 602046,
+      "aliases": [
+        "Cochin",
+        "Ernakulam"
+      ]
+    },
+    {
+      "name": "Kohima",
+      "state": "Nagaland",
+      "lat": 25.6751,
+      "lng": 94.1086,
+      "pop": 99039,
+      "aliases": [
+        "Nagaland Capital"
+      ]
+    },
+    {
+      "name": "Kolhapur",
+      "state": "Maharashtra",
+      "lat": 16.705,
+      "lng": 74.2433,
+      "pop": 549236,
+      "aliases": []
+    },
+    {
+      "name": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.5726,
+      "lng": 88.3639,
+      "pop": 4496694,
+      "aliases": [
+        "Calcutta"
+      ]
+    },
+    {
+      "name": "Kollam",
+      "state": "Kerala",
+      "lat": 8.8932,
+      "lng": 76.6141,
+      "pop": 348657,
+      "aliases": [
+        "Quilon",
+        "Cashew Hub"
+      ]
+    },
+    {
+      "name": "Korba",
+      "state": "Chhattisgarh",
+      "lat": 22.3595,
+      "lng": 82.7501,
+      "pop": 363390,
+      "aliases": [
+        "Power Hub"
+      ]
+    },
+    {
+      "name": "Kota",
+      "state": "Rajasthan",
+      "lat": 25.2138,
+      "lng": 75.8648,
+      "pop": 1001694,
+      "aliases": []
+    },
+    {
+      "name": "Kozhikode",
+      "state": "Kerala",
+      "lat": 11.2588,
+      "lng": 75.7804,
+      "pop": 431560,
+      "aliases": [
+        "Calicut"
+      ]
+    },
+    {
+      "name": "Kurnool",
+      "state": "Andhra Pradesh",
+      "lat": 15.8281,
+      "lng": 78.0373,
+      "pop": 457633,
+      "aliases": []
+    },
+    {
+      "name": "Latur",
+      "state": "Maharashtra",
+      "lat": 18.4088,
+      "lng": 76.5604,
+      "pop": 382940,
+      "aliases": []
+    },
+    {
+      "name": "Leh",
+      "state": "Ladakh",
+      "lat": 34.1526,
+      "lng": 77.5771,
+      "pop": 30870,
+      "aliases": [
+        "Ladakh Capital"
+      ]
+    },
+    {
+      "name": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.8467,
+      "lng": 80.9462,
+      "pop": 2817105,
+      "aliases": []
+    },
+    {
+      "name": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.901,
+      "lng": 75.8573,
+      "pop": 1618879,
+      "aliases": []
+    },
+    {
+      "name": "Madurai",
+      "state": "Tamil Nadu",
+      "lat": 9.9252,
+      "lng": 78.1198,
+      "pop": 1017865,
+      "aliases": []
+    },
+    {
+      "name": "Malegaon",
+      "state": "Maharashtra",
+      "lat": 20.5579,
+      "lng": 74.5089,
+      "pop": 471312,
+      "aliases": []
+    },
+    {
+      "name": "Manesar",
+      "state": "Haryana",
+      "lat": 28.3516,
+      "lng": 76.9429,
+      "pop": 23447,
+      "aliases": [
+        "IMT Manesar",
+        "Gurugram Auto Hub"
+      ]
+    },
+    {
+      "name": "Mangaluru",
+      "state": "Karnataka",
+      "lat": 12.9141,
+      "lng": 74.856,
+      "pop": 488968,
+      "aliases": [
+        "Mangalore"
+      ]
+    },
+    {
+      "name": "Mathura",
+      "state": "Uttar Pradesh",
+      "lat": 27.4924,
+      "lng": 77.6737,
+      "pop": 349909,
+      "aliases": []
+    },
+    {
+      "name": "Meerut",
+      "state": "Uttar Pradesh",
+      "lat": 28.9845,
+      "lng": 77.7064,
+      "pop": 1305429,
+      "aliases": []
+    },
+    {
+      "name": "Mira-Bhayandar",
+      "state": "Maharashtra",
+      "lat": 19.2812,
+      "lng": 72.8561,
+      "pop": 809378,
+      "aliases": []
+    },
+    {
+      "name": "Mirzapur",
+      "state": "Uttar Pradesh",
+      "lat": 25.1337,
+      "lng": 82.5644,
+      "pop": 234871,
+      "aliases": [
+        "Carpet City"
+      ]
+    },
+    {
+      "name": "Moradabad",
+      "state": "Uttar Pradesh",
+      "lat": 28.8386,
+      "lng": 78.7733,
+      "pop": 887871,
+      "aliases": [
+        "Brass City"
+      ]
+    },
+    {
+      "name": "Morbi",
+      "state": "Gujarat",
+      "lat": 22.812,
+      "lng": 70.8378,
+      "pop": 194947,
+      "aliases": [
+        "Ceramic Capital of India"
+      ]
+    },
+    {
+      "name": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.076,
+      "lng": 72.8777,
+      "pop": 12442373,
+      "aliases": [
+        "Bombay"
+      ]
+    },
+    {
+      "name": "Muzaffarnagar",
+      "state": "Uttar Pradesh",
+      "lat": 29.4727,
+      "lng": 77.7085,
+      "pop": 392768,
+      "aliases": []
+    },
+    {
+      "name": "Muzaffarpur",
+      "state": "Bihar",
+      "lat": 26.1209,
+      "lng": 85.3647,
+      "pop": 354462,
+      "aliases": []
+    },
+    {
+      "name": "Mysuru",
+      "state": "Karnataka",
+      "lat": 12.2958,
+      "lng": 76.6394,
+      "pop": 893062,
+      "aliases": [
+        "Mysore"
+      ]
+    },
+    {
+      "name": "Nagpur",
+      "state": "Maharashtra",
+      "lat": 21.1458,
+      "lng": 79.0882,
+      "pop": 2405665,
+      "aliases": []
+    },
+    {
+      "name": "Nanded",
+      "state": "Maharashtra",
+      "lat": 19.1383,
+      "lng": 77.321,
+      "pop": 550471,
+      "aliases": []
+    },
+    {
+      "name": "Nandyal",
+      "state": "Andhra Pradesh",
+      "lat": 15.4886,
+      "lng": 78.4836,
+      "pop": 211424,
+      "aliases": []
+    },
+    {
+      "name": "Nashik",
+      "state": "Maharashtra",
+      "lat": 19.9975,
+      "lng": 73.7898,
+      "pop": 1486053,
+      "aliases": [
+        "Nasik"
+      ]
+    },
+    {
+      "name": "Navi Mumbai",
+      "state": "Maharashtra",
+      "lat": 19.033,
+      "lng": 73.0297,
+      "pop": 1120547,
+      "aliases": [
+        "Vashi",
+        "Nerul",
+        "Belapur"
+      ]
+    },
+    {
+      "name": "Neemrana",
+      "state": "Rajasthan",
+      "lat": 27.9889,
+      "lng": 76.3883,
+      "pop": 26000,
+      "aliases": [
+        "Japanese Industrial Zone"
+      ]
+    },
+    {
+      "name": "Nizamabad",
+      "state": "Telangana",
+      "lat": 18.6725,
+      "lng": 78.0941,
+      "pop": 311152,
+      "aliases": []
+    },
+    {
+      "name": "Noida",
+      "state": "Uttar Pradesh",
+      "lat": 28.5355,
+      "lng": 77.391,
+      "pop": 637272,
+      "aliases": [
+        "Gautam Buddha Nagar"
+      ]
+    },
+    {
+      "name": "Pali",
+      "state": "Rajasthan",
+      "lat": 25.7711,
+      "lng": 73.3234,
+      "pop": 230006,
+      "aliases": [
+        "Textile Hub"
+      ]
+    },
+    {
+      "name": "Panaji",
+      "state": "Goa",
+      "lat": 15.4909,
+      "lng": 73.8278,
+      "pop": 114759,
+      "aliases": [
+        "Panjim",
+        "Goa Capital"
+      ]
+    },
+    {
+      "name": "Panipat",
+      "state": "Haryana",
+      "lat": 29.3909,
+      "lng": 76.9635,
+      "pop": 294292,
+      "aliases": [
+        "Textile City",
+        "Handloom Hub"
+      ]
+    },
+    {
+      "name": "Panvel",
+      "state": "Maharashtra",
+      "lat": 18.9894,
+      "lng": 73.1175,
+      "pop": 180020,
+      "aliases": []
+    },
+    {
+      "name": "Parbhani",
+      "state": "Maharashtra",
+      "lat": 19.2608,
+      "lng": 76.7748,
+      "pop": 307170,
+      "aliases": []
+    },
+    {
+      "name": "Patiala",
+      "state": "Punjab",
+      "lat": 30.3398,
+      "lng": 76.3869,
+      "pop": 406192,
+      "aliases": []
+    },
+    {
+      "name": "Patna",
+      "state": "Bihar",
+      "lat": 25.5941,
+      "lng": 85.1376,
+      "pop": 1684222,
+      "aliases": [
+        "Pataliputra"
+      ]
+    },
+    {
+      "name": "Peenya",
+      "state": "Karnataka",
+      "lat": 13.0285,
+      "lng": 77.5197,
+      "pop": 150000,
+      "aliases": [
+        "Peenya Industrial Area",
+        "Bengaluru Industrial"
+      ]
+    },
+    {
+      "name": "Pimpri-Chinchwad",
+      "state": "Maharashtra",
+      "lat": 18.6298,
+      "lng": 73.7997,
+      "pop": 1727692,
+      "aliases": [
+        "PCMC"
+      ]
+    },
+    {
+      "name": "Pithampur",
+      "state": "Madhya Pradesh",
+      "lat": 22.6143,
+      "lng": 75.6888,
+      "pop": 126099,
+      "aliases": [
+        "Detroit of India",
+        "Indore Industrial"
+      ]
+    },
+    {
+      "name": "Port Blair",
+      "state": "Andaman and Nicobar Islands",
+      "lat": 11.6234,
+      "lng": 92.7265,
+      "pop": 100608,
+      "aliases": [
+        "Andaman Capital"
+      ]
+    },
+    {
+      "name": "Prayagraj",
+      "state": "Uttar Pradesh",
+      "lat": 25.4358,
+      "lng": 81.8463,
+      "pop": 1112544,
+      "aliases": [
+        "Allahabad"
+      ]
+    },
+    {
+      "name": "Puducherry",
+      "state": "Puducherry",
+      "lat": 11.9416,
+      "lng": 79.8083,
+      "pop": 244377,
+      "aliases": [
+        "Pondicherry"
+      ]
+    },
+    {
+      "name": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.5204,
+      "lng": 73.8567,
+      "pop": 3124458,
+      "aliases": [
+        "Poona"
+      ]
+    },
+    {
+      "name": "Purnia",
+      "state": "Bihar",
+      "lat": 25.7771,
+      "lng": 87.4753,
+      "pop": 282248,
+      "aliases": []
+    },
+    {
+      "name": "Raichur",
+      "state": "Karnataka",
+      "lat": 16.212,
+      "lng": 77.3439,
+      "pop": 234073,
+      "aliases": []
+    },
+    {
+      "name": "Raipur",
+      "state": "Chhattisgarh",
+      "lat": 21.2514,
+      "lng": 81.6296,
+      "pop": 1010433,
+      "aliases": []
+    },
+    {
+      "name": "Rajkot",
+      "state": "Gujarat",
+      "lat": 22.3039,
+      "lng": 70.8022,
+      "pop": 1286678,
+      "aliases": []
+    },
+    {
+      "name": "Ramagundam",
+      "state": "Telangana",
+      "lat": 18.7551,
+      "lng": 79.5134,
+      "pop": 229644,
+      "aliases": []
+    },
+    {
+      "name": "Rampur",
+      "state": "Uttar Pradesh",
+      "lat": 28.8154,
+      "lng": 79.0257,
+      "pop": 325313,
+      "aliases": []
+    },
+    {
+      "name": "Ranchi",
+      "state": "Jharkhand",
+      "lat": 23.3441,
+      "lng": 85.3096,
+      "pop": 1073427,
+      "aliases": []
+    },
+    {
+      "name": "Ratlam",
+      "state": "Madhya Pradesh",
+      "lat": 23.3315,
+      "lng": 75.0367,
+      "pop": 264914,
+      "aliases": []
+    },
+    {
+      "name": "Rewa",
+      "state": "Madhya Pradesh",
+      "lat": 24.5362,
+      "lng": 81.3037,
+      "pop": 235654,
+      "aliases": []
+    },
+    {
+      "name": "Rohtak",
+      "state": "Haryana",
+      "lat": 28.8955,
+      "lng": 76.6066,
+      "pop": 374292,
+      "aliases": []
+    },
+    {
+      "name": "Rourkela",
+      "state": "Odisha",
+      "lat": 22.2604,
+      "lng": 84.8536,
+      "pop": 272721,
+      "aliases": [
+        "Steel City"
+      ]
+    },
+    {
+      "name": "Rudrapur",
+      "state": "Uttarakhand",
+      "lat": 28.98,
+      "lng": 79.4,
+      "pop": 154554,
+      "aliases": [
+        "SIDCUL Industrial Hub"
+      ]
+    },
+    {
+      "name": "Saharanpur",
+      "state": "Uttar Pradesh",
+      "lat": 29.9671,
+      "lng": 77.551,
+      "pop": 705478,
+      "aliases": [
+        "Wood Carving City"
+      ]
+    },
+    {
+      "name": "Salem",
+      "state": "Tamil Nadu",
+      "lat": 11.6643,
+      "lng": 78.146,
+      "pop": 829267,
+      "aliases": []
+    },
+    {
+      "name": "Sambalpur",
+      "state": "Odisha",
+      "lat": 21.4669,
+      "lng": 83.9812,
+      "pop": 335761,
+      "aliases": []
+    },
+    {
+      "name": "Sanand",
+      "state": "Gujarat",
+      "lat": 22.9927,
+      "lng": 72.3814,
+      "pop": 95000,
+      "aliases": [
+        "Automotive Hub",
+        "GIDC Sanand"
+      ]
+    },
+    {
+      "name": "Sangli",
+      "state": "Maharashtra",
+      "lat": 16.8524,
+      "lng": 74.5815,
+      "pop": 502793,
+      "aliases": [
+        "Sangli-Miraj"
+      ]
+    },
+    {
+      "name": "Satara",
+      "state": "Maharashtra",
+      "lat": 17.6805,
+      "lng": 73.9934,
+      "pop": 326789,
+      "aliases": []
+    },
+    {
+      "name": "Satna",
+      "state": "Madhya Pradesh",
+      "lat": 24.5807,
+      "lng": 80.8306,
+      "pop": 280222,
+      "aliases": [
+        "Cement City"
+      ]
+    },
+    {
+      "name": "Shahjahanpur",
+      "state": "Uttar Pradesh",
+      "lat": 27.8804,
+      "lng": 79.9122,
+      "pop": 329736,
+      "aliases": []
+    },
+    {
+      "name": "Shillong",
+      "state": "Meghalaya",
+      "lat": 25.5788,
+      "lng": 91.8933,
+      "pop": 143229,
+      "aliases": [
+        "Meghalaya Capital"
+      ]
+    },
+    {
+      "name": "Shimla",
+      "state": "Himachal Pradesh",
+      "lat": 31.1048,
+      "lng": 77.1734,
+      "pop": 169578,
+      "aliases": [
+        "Himachal Capital"
+      ]
+    },
+    {
+      "name": "Shivamogga",
+      "state": "Karnataka",
+      "lat": 13.9299,
+      "lng": 75.5681,
+      "pop": 322650,
+      "aliases": [
+        "Shimoga"
+      ]
+    },
+    {
+      "name": "Sikar",
+      "state": "Rajasthan",
+      "lat": 27.6094,
+      "lng": 75.1399,
+      "pop": 237579,
+      "aliases": []
+    },
+    {
+      "name": "Silchar",
+      "state": "Assam",
+      "lat": 24.817,
+      "lng": 92.7937,
+      "pop": 229136,
+      "aliases": []
+    },
+    {
+      "name": "Siliguri",
+      "state": "West Bengal",
+      "lat": 26.7271,
+      "lng": 88.3953,
+      "pop": 513264,
+      "aliases": []
+    },
+    {
+      "name": "Silvassa",
+      "state": "Dadra and Nagar Haveli and Daman and Diu",
+      "lat": 20.2763,
+      "lng": 73.0083,
+      "pop": 98265,
+      "aliases": [
+        "Industrial Hub"
+      ]
+    },
+    {
+      "name": "Sivakasi",
+      "state": "Tamil Nadu",
+      "lat": 9.4532,
+      "lng": 77.7977,
+      "pop": 71040,
+      "aliases": [
+        "Printing & Fireworks Capital"
+      ]
+    },
+    {
+      "name": "Solapur",
+      "state": "Maharashtra",
+      "lat": 17.6599,
+      "lng": 75.9064,
+      "pop": 951558,
+      "aliases": []
+    },
+    {
+      "name": "Sonipat",
+      "state": "Haryana",
+      "lat": 28.9931,
+      "lng": 77.0151,
+      "pop": 278149,
+      "aliases": [
+        "Sonepat"
+      ]
+    },
+    {
+      "name": "Srinagar",
+      "state": "Jammu and Kashmir",
+      "lat": 34.0837,
+      "lng": 74.7973,
+      "pop": 1180570,
+      "aliases": []
+    },
+    {
+      "name": "Sriperumbudur",
+      "state": "Tamil Nadu",
+      "lat": 12.9675,
+      "lng": 79.9427,
+      "pop": 25000,
+      "aliases": [
+        "Automobile & Hardware Hub",
+        "SIPCOT Sriperumbudur"
+      ]
+    },
+    {
+      "name": "Surat",
+      "state": "Gujarat",
+      "lat": 21.1702,
+      "lng": 72.8311,
+      "pop": 4467797,
+      "aliases": [
+        "Suryapur",
+        "Diamond City"
+      ]
+    },
+    {
+      "name": "Tenali",
+      "state": "Andhra Pradesh",
+      "lat": 16.243,
+      "lng": 80.64,
+      "pop": 225982,
+      "aliases": []
+    },
+    {
+      "name": "Thane",
+      "state": "Maharashtra",
+      "lat": 19.2183,
+      "lng": 72.9781,
+      "pop": 1841488,
+      "aliases": []
+    },
+    {
+      "name": "Thiruvananthapuram",
+      "state": "Kerala",
+      "lat": 8.5241,
+      "lng": 76.9366,
+      "pop": 743691,
+      "aliases": [
+        "Trivandrum"
+      ]
+    },
+    {
+      "name": "Thoothukudi",
+      "state": "Tamil Nadu",
+      "lat": 8.7642,
+      "lng": 78.1348,
+      "pop": 237830,
+      "aliases": [
+        "Tuticorin",
+        "Pearl City"
+      ]
+    },
+    {
+      "name": "Thrissur",
+      "state": "Kerala",
+      "lat": 10.5276,
+      "lng": 76.2144,
+      "pop": 315957,
+      "aliases": [
+        "Trichur"
+      ]
+    },
+    {
+      "name": "Tiruchirappalli",
+      "state": "Tamil Nadu",
+      "lat": 10.7905,
+      "lng": 78.7047,
+      "pop": 847387,
+      "aliases": [
+        "Trichy"
+      ]
+    },
+    {
+      "name": "Tirunelveli",
+      "state": "Tamil Nadu",
+      "lat": 8.7139,
+      "lng": 77.7567,
+      "pop": 473637,
+      "aliases": []
+    },
+    {
+      "name": "Tiruppur",
+      "state": "Tamil Nadu",
+      "lat": 11.1085,
+      "lng": 77.3411,
+      "pop": 877778,
+      "aliases": [
+        "Knitwear Capital",
+        "Tirupur"
+      ]
+    },
+    {
+      "name": "Tumakuru",
+      "state": "Karnataka",
+      "lat": 13.3392,
+      "lng": 77.1017,
+      "pop": 302143,
+      "aliases": [
+        "Tumkur"
+      ]
+    },
+    {
+      "name": "Udaipur",
+      "state": "Rajasthan",
+      "lat": 24.5854,
+      "lng": 73.7125,
+      "pop": 451100,
+      "aliases": [
+        "City of Lakes",
+        "Marble Hub"
+      ]
+    },
+    {
+      "name": "Ujjain",
+      "state": "Madhya Pradesh",
+      "lat": 23.1765,
+      "lng": 75.7885,
+      "pop": 515215,
+      "aliases": []
+    },
+    {
+      "name": "Ulhasnagar",
+      "state": "Maharashtra",
+      "lat": 19.2215,
+      "lng": 73.1645,
+      "pop": 506098,
+      "aliases": []
+    },
+    {
+      "name": "Vadodara",
+      "state": "Gujarat",
+      "lat": 22.3072,
+      "lng": 73.1812,
+      "pop": 1670806,
+      "aliases": [
+        "Baroda"
+      ]
+    },
+    {
+      "name": "Vapi",
+      "state": "Gujarat",
+      "lat": 20.3718,
+      "lng": 72.9043,
+      "pop": 163630,
+      "aliases": [
+        "Chemical Hub",
+        "GIDC Vapi"
+      ]
+    },
+    {
+      "name": "Varanasi",
+      "state": "Uttar Pradesh",
+      "lat": 25.3176,
+      "lng": 82.9739,
+      "pop": 1198491,
+      "aliases": [
+        "Banaras",
+        "Kashi"
+      ]
+    },
+    {
+      "name": "Vasco da Gama",
+      "state": "Goa",
+      "lat": 15.3982,
+      "lng": 73.8113,
+      "pop": 100000,
+      "aliases": [
+        "Vasco",
+        "Mormugao Port"
+      ]
+    },
+    {
+      "name": "Vijayapura",
+      "state": "Karnataka",
+      "lat": 16.8302,
+      "lng": 75.71,
+      "pop": 327427,
+      "aliases": [
+        "Bijapur"
+      ]
+    },
+    {
+      "name": "Vijayawada",
+      "state": "Andhra Pradesh",
+      "lat": 16.5062,
+      "lng": 80.648,
+      "pop": 1034358,
+      "aliases": [
+        "Bezawada"
+      ]
+    },
+    {
+      "name": "Visakhapatnam",
+      "state": "Andhra Pradesh",
+      "lat": 17.6868,
+      "lng": 83.2185,
+      "pop": 1728128,
+      "aliases": [
+        "Vizag"
+      ]
+    },
+    {
+      "name": "Vizianagaram",
+      "state": "Andhra Pradesh",
+      "lat": 18.1067,
+      "lng": 83.3956,
+      "pop": 228720,
+      "aliases": []
+    },
+    {
+      "name": "Warangal",
+      "state": "Telangana",
+      "lat": 17.9689,
+      "lng": 79.5941,
+      "pop": 811844,
+      "aliases": []
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{{ header }}
+<div class="pb-container pb-section">
+  <nav aria-label="Breadcrumb" class="pb-mb-lg">
+    <ol class="pb-flex pb-wrap pb-gap-sm pb-label-md pb-muted" style="list-style: none; padding: 0; margin: 0;">
+      {% for breadcrumb in breadcrumbs %}
+        <li>
+          {% if not loop.last %}
+            <a class="pb-link" href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a>
+            <i class="fa-solid fa-chevron-right" style="font-size: 9px; margin-inline: 4px;" aria-hidden="true"></i>
+          {% else %}
+            <span aria-current="page">{{ breadcrumb.text }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <div class="pb-flex pb-justify-between pb-items-start pb-wrap pb-gap-md pb-mb-xl">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace px-2 py-1" style="font-size: 0.85rem;">
+          {{ rfq.reference }}
+        </span>
+        <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.85rem;">
+          <i class="fa-regular fa-calendar me-1"></i> {{ rfq.date_added }}
+        </span>
+      </div>
+      <h1 class="pb-display-lg pb-mb-xs" style="color: #102747;">{{ rfq.product_name }}</h1>
+      <p class="pb-body-lg pb-muted pb-mb-0">Requirement details and manufacturer quotation status.</p>
+    </div>
+    <div class="pb-flex pb-gap-sm pb-wrap">
+      <a class="pb-btn pb-btn--outline" href="{{ back_url }}">
+        <i class="fa-solid fa-arrow-left me-1"></i> Back to My RFQs
+      </a>
+      <a class="pb-btn pb-btn--primary" href="{{ marketplace_url }}" style="background: #2563EB; border-color: #2563EB;">
+        <i class="fa-solid fa-store me-1"></i> Browse Marketplace
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Left: Requirement Specs & Timeline -->
+    <div class="col-lg-8">
+      <!-- Status Stepper Card -->
+      <div class="pb-card p-4 mb-4 shadow-sm" style="border-radius: 12px;">
+        <h3 class="h6 text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 0.05em; font-size: 0.8rem;">
+          <i class="fa-solid fa-timeline me-1 text-primary"></i> Sourcing Progress
+        </h3>
+
+        <div class="d-flex justify-content-between align-items-center position-relative pb-4 pt-2">
+          <!-- Step 1: Submitted -->
+          <div class="text-center position-relative" style="z-index: 2; flex: 1;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 bg-success text-white" style="width: 36px; height: 36px;">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="small fw-bold text-dark">Submitted</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Requirement Received</div>
+          </div>
+
+          <!-- Step 2: Under Review -->
+          <div class="text-center position-relative" style="z-index: 2; flex: 1;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {% if rfq.status != 'Submitted' %}bg-success text-white{% else %}bg-primary text-white{% endif %}" style="width: 36px; height: 36px;">
+              {% if rfq.status != 'Submitted' %}<i class="fa-solid fa-check"></i>{% else %}<i class="fa-solid fa-magnifying-glass"></i>{% endif %}
+            </div>
+            <div class="small fw-bold {% if rfq.status == 'Submitted' or rfq.status == 'Under Review' %}text-primary{% else %}text-dark{% endif %}">Under Review</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Technical Audit</div>
+          </div>
+
+          <!-- Step 3: Sent to Suppliers -->
+          <div class="text-center position-relative" style="z-index: 2; flex: 1;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {% if rfq.status in ['Sent to Suppliers', 'Quotes Received', 'Completed'] %}bg-success text-white{% else %}bg-light text-muted border{% endif %}" style="width: 36px; height: 36px;">
+              <i class="fa-solid fa-industry"></i>
+            </div>
+            <div class="small fw-bold {% if rfq.status == 'Sent to Suppliers' %}text-primary{% else %}text-muted{% endif %}">Sent to Suppliers</div>
+            <div class="text-muted" style="font-size: 0.72rem;">OEM Dispatch</div>
+          </div>
+
+          <!-- Step 4: Quotes Received -->
+          <div class="text-center position-relative" style="z-index: 2; flex: 1;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2 {% if rfq.status in ['Quotes Received', 'Completed'] %}bg-success text-white{% else %}bg-light text-muted border{% endif %}" style="width: 36px; height: 36px;">
+              <i class="fa-solid fa-file-invoice"></i>
+            </div>
+            <div class="small fw-bold {% if rfq.status == 'Quotes Received' %}text-primary{% else %}text-muted{% endif %}">Quotes Ready</div>
+            <div class="text-muted" style="font-size: 0.72rem;">B2B Proposals</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specification Details Card -->
+      <div class="pb-card p-4 shadow-sm mb-4" style="border-radius: 12px;">
+        <h3 class="h5 fw-bold mb-3" style="color: #102747;">Requirement Specifications</h3>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded border">
+              <div class="text-muted small text-uppercase fw-semibold mb-1">Estimated Quantity</div>
+              <div class="h5 fw-bold text-dark mb-0">{{ rfq.quantity_text }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 bg-light rounded border">
+              <div class="text-muted small text-uppercase fw-semibold mb-1">Destination Location</div>
+              <div class="h5 fw-bold text-dark mb-0">
+                <i class="fa-solid fa-location-dot text-primary me-1"></i> {{ rfq.destination_city }}
+                {% if rfq.pincode and rfq.pincode != 'N/A' %}
+                  <span class="text-muted small fw-normal">({{ rfq.pincode }})</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if rfq.notes %}
+          <div class="mb-4">
+            <h4 class="h6 fw-bold text-dark mb-2">Technical Specifications / Additional Notes:</h4>
+            <div class="p-3 bg-light rounded border text-secondary" style="white-space: pre-wrap; font-size: 0.95rem;">{{ rfq.notes|escape }}</div>
+          </div>
+        {% endif %}
+
+        <!-- Uploaded Documents / Attachments -->
+        <h4 class="h6 fw-bold text-dark mb-2">Attached Documents &amp; Drawings:</h4>
+        {% if attachments %}
+          <div class="list-group">
+            {% for att in attachments %}
+              <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="p-2 bg-primary-subtle text-primary rounded">
+                    <i class="fa-solid fa-file-lines" style="font-size: 20px;"></i>
+                  </div>
+                  <div>
+                    <strong class="text-dark d-block">{{ att.original_filename }}</strong>
+                    <span class="text-muted small">{{ att.file_size_kb }} KB &bull; Verified Secure Storage</span>
+                  </div>
+                </div>
+                <a href="{{ att.download_url }}" class="btn btn-sm btn-outline-primary fw-semibold px-3">
+                  <i class="fa-solid fa-download me-1"></i> Download
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No specification files were attached with this requirement.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Sidebar: Contact & Sourcing Guarantee -->
+    <div class="col-lg-4">
+      <div class="pb-card p-4 shadow-sm mb-4" style="border-radius: 12px;">
+        <h3 class="h6 text-uppercase fw-bold text-muted mb-3" style="letter-spacing: 0.05em; font-size: 0.8rem;">
+          <i class="fa-solid fa-address-card me-1 text-primary"></i> Buyer Details
+        </h3>
+        <div class="mb-2">
+          <small class="text-muted d-block">Contact Name</small>
+          <strong class="text-dark">{{ rfq.customer_name }}</strong>
+        </div>
+        <div class="mb-2">
+          <small class="text-muted d-block">Email Address</small>
+          <span class="text-dark">{{ rfq.customer_email }}</span>
+        </div>
+        <div class="mb-0">
+          <small class="text-muted d-block">Contact Telephone</small>
+          <span class="text-dark">{{ rfq.customer_telephone }}</span>
+        </div>
+      </div>
+
+      <div class="pb-card p-4 shadow-sm" style="border-radius: 12px; background: #F8FAFC; border: 1px dashed #CBD5E1;">
+        <h3 class="h6 fw-bold mb-2" style="color: #102747;">
+          <i class="fa-solid fa-shield-halved text-success me-1"></i> Direct Sourcing Guarantee
+        </h3>
+        <ul class="list-unstyled small text-secondary mb-0 d-flex flex-column gap-2">
+          <li><i class="fa-solid fa-check text-success me-1"></i> Direct quotations from 100% GST-verified Indian manufacturers.</li>
+          <li><i class="fa-solid fa-check text-success me-1"></i> Transparent factory pricing with zero intermediary commissions.</li>
+          <li><i class="fa-solid fa-check text-success me-1"></i> Doorstep freight logistics available across all 19,000+ Indian pincodes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

@@ -23,10 +23,15 @@ class Home extends \Opencart\System\Engine\Controller {
 			$this->document->setKeywords($description[$language_id]['meta_keyword']);
 		}
 
+		// Home hero compaction assets scoped exclusively to common/home
+		$this->document->addStyle('catalog/view/stylesheet/pb-hero-fit.css?v=20261026');
+		$this->document->addScript('catalog/view/javascript/pb-hero-fit.js?v=20261026', 'footer');
+
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['column_right'] = $this->load->controller('common/column_right');
 		$data['content_top'] = $this->load->controller('common/content_top');
 		$data['content_bottom'] = $this->load->controller('common/content_bottom');
+
 		$data['footer'] = $this->load->controller('common/footer');
 		$data['header'] = $this->load->controller('common/header');
 

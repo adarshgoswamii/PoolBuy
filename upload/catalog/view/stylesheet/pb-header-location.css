@@ -1,0 +1,587 @@
+/**
+ * PoolBuy Header Location Selector & Account Button Styling
+ * Scoped to .pb-loc-* and .pb-acct-*
+ */
+
+/* Utility Hide */
+.pb-loc-d-none {
+  display: none !important;
+}
+
+/* Account Pill Label Truncation */
+.pb-acct-label {
+  display: inline-block;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+@media (max-width: 991.98px) {
+  .pb-acct-label {
+    max-width: 90px;
+  }
+}
+
+/* Location Trigger Button (Inside Search Box) */
+.pb-loc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1E293B;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  border-radius: 9999px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.pb-loc-btn:hover {
+  color: #0F172A;
+  background-color: #F8FAFC;
+}
+
+.pb-loc-btn:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+.pb-loc-btn__icon {
+  font-size: 13px;
+  color: #2563EB;
+  flex-shrink: 0;
+}
+
+.pb-loc-btn__label {
+  display: inline-block;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.pb-loc-btn__chevron {
+  font-size: 9.5px;
+  color: #64748B;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+.pb-loc-btn[aria-expanded="true"] .pb-loc-btn__chevron {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 991.98px) {
+  .pb-loc-btn {
+    font-size: 12.5px;
+    gap: 4px;
+    padding: 2px 4px;
+  }
+  .pb-loc-btn__label {
+    max-width: 105px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pb-loc-btn__label {
+    max-width: 80px;
+  }
+}
+
+/* Backdrop */
+.pb-loc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1150;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+@media (min-width: 992px) {
+  .pb-loc-backdrop {
+    display: none !important;
+  }
+}
+
+/* Location Popover Container */
+.pb-loc-popover {
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Desktop Popover Placement */
+@media (min-width: 992px) {
+  .pb-loc-popover {
+    position: absolute;
+    width: 360px;
+    max-width: 92vw;
+    max-height: min(480px, 75dvh);
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.04);
+    z-index: var(--z-dropdown, 1000);
+    animation: pbLocFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes pbLocFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile Bottom Sheet */
+@media (max-width: 991.98px) {
+  .pb-loc-popover {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 20px 20px 0 0;
+    border-top: 1px solid #E2E8F0;
+    box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.2);
+    z-index: 1200;
+    animation: pbLocSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pb-loc-popover__handle {
+    width: 40px;
+    height: 4px;
+    background: #CBD5E1;
+    border-radius: 9999px;
+    margin: 8px auto 0;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes pbLocSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Popover Header */
+.pb-loc-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  flex-shrink: 0;
+}
+
+.pb-loc-popover__title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0F172A;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  letter-spacing: -0.01em;
+}
+
+.pb-loc-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 15px;
+  color: #64748B;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+  padding: 0;
+}
+
+.pb-loc-close-btn:hover {
+  background-color: #F1F5F9;
+  color: #0F172A;
+}
+
+.pb-loc-close-btn:focus-visible {
+  outline: 2px solid #2563EB;
+}
+
+/* Popover Body */
+.pb-loc-popover__body {
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+/* Search Box Inside Popover */
+.pb-loc-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pb-loc-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  color: #94A3B8;
+  pointer-events: none;
+}
+
+.pb-loc-search-input {
+  width: 100%;
+  height: 40px;
+  padding: 8px 34px 8px 34px;
+  background: #F8FAFC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #0F172A;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  box-sizing: border-box;
+}
+
+.pb-loc-search-input::placeholder {
+  color: #94A3B8;
+  font-size: 13px;
+}
+
+.pb-loc-search-input:focus {
+  background: #FFFFFF;
+  border-color: #2563EB;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.pb-loc-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: #E2E8F0;
+  color: #475569;
+  border-radius: 50%;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s;
+}
+
+.pb-loc-clear-btn:hover {
+  background: #CBD5E1;
+  color: #0F172A;
+}
+
+/* GPS Current Location Action */
+.pb-loc-gps-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.pb-loc-gps-btn:hover {
+  background-color: #DBEAFE;
+  border-color: #93C5FD;
+}
+
+.pb-loc-gps-btn:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 1px;
+}
+
+.pb-loc-gps-btn__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #2563EB;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.pb-loc-gps-btn__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pb-loc-gps-btn__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E3A8A;
+  line-height: 1.2;
+}
+
+.pb-loc-gps-btn__sub {
+  font-size: 11px;
+  color: #3B82F6;
+  line-height: 1.2;
+}
+
+.pb-loc-gps-spinner {
+  color: #2563EB;
+  font-size: 14px;
+}
+
+.pb-loc-gps-error {
+  font-size: 11.5px;
+  color: #DC2626;
+  background: #FEF2F2;
+  border: 1px solid #FEE2E2;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-top: -4px;
+}
+
+/* Current Selection Status */
+.pb-loc-current-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border: 1px solid #F1F5F9;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.pb-loc-current-status__value {
+  font-weight: 700;
+  color: #0F172A;
+  margin-left: 2px;
+}
+
+.pb-loc-reset-link {
+  background: none;
+  border: none;
+  color: #2563EB;
+  font-weight: 600;
+  font-size: 11.5px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  transition: color 0.15s;
+}
+
+.pb-loc-reset-link:hover {
+  color: #1D4ED8;
+}
+
+/* Popular Cities Section */
+.pb-loc-popular-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pb-loc-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94A3B8;
+}
+
+.pb-loc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pb-loc-chip {
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  color: #1E293B;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.2;
+}
+
+.pb-loc-chip:hover {
+  border-color: #2563EB;
+  color: #2563EB;
+  background-color: #EFF6FF;
+}
+
+.pb-loc-chip:focus-visible {
+  outline: 2px solid #2563EB;
+}
+
+/* Search Results Area */
+.pb-loc-results-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 120px;
+}
+
+.pb-loc-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 250px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+}
+
+.pb-loc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #1E293B;
+  transition: background-color 0.12s;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.pb-loc-item:hover,
+.pb-loc-item[aria-selected="true"],
+.pb-loc-item:focus-visible {
+  background-color: #F1F5F9;
+  outline: none;
+}
+
+.pb-loc-item__main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pb-loc-item__icon {
+  font-size: 12px;
+  color: #94A3B8;
+  flex-shrink: 0;
+}
+
+.pb-loc-item__name {
+  font-weight: 600;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pb-loc-item__state {
+  font-size: 11.5px;
+  color: #64748B;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+.pb-loc-item__badge {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #E2E8F0;
+  color: #475569;
+  flex-shrink: 0;
+}
+
+.pb-loc-item__badge--pincode {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.pb-loc-item__badge--state {
+  background: #E0E7FF;
+  color: #3730A3;
+}
+
+.pb-loc-item mark {
+  background: #FEF08A;
+  color: #0F172A;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+.pb-loc-no-results,
+.pb-loc-loading {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #64748B;
+}
+
+/* Keep the account and cart actions in view when the amount grows. */
+@media (max-width: 767px) {
+  .pb-header .pb-brand-tagline, .pb-header .pb-cart-summary, .pb-header #cart .dropdown-toggle::after {display:none!important}
+  .pb-header .pb-header__actions {gap:4px!important}
+  .pb-header .pb-brand, .pb-header .pb-header__inner {min-width:0!important;gap:6px!important}
+  .pb-header #cart .dropdown-toggle {min-width:40px!important;width:40px!important;height:36px!important;display:grid!important;place-items:center;padding:0!important}
+  .pb-header .pb-signin-pill-btn {padding-inline:10px!important}
+  .pb-header .pb-acct-label {max-width:56px!important}
+}
+@media (max-width: 360px) {
+  .pb-header #wishlist-total {display:none!important}
+}
