@@ -1,0 +1,51 @@
+#!/bin/sh
+# Disposable portfolio demo. No external database, disk mount, mail or paid gateway.
+set -eu
+cd /preview
+case "$PORT" in ''|*[!0-9]*) exit 1;; esac
+host=${RENDER_EXTERNAL_HOSTNAME:-}
+if [ -n "$host" ]; then
+  echo "$host" | grep -Eq '^[A-Za-z0-9-]+\.onrender\.com$' || exit 1
+  base="https://$host/"
+else
+  base="http://127.0.0.1:$PORT/"
+fi
+data=$(mktemp -d)
+chown mysql:mysql "$data"
+mariadb-install-db --no-defaults --user=mysql --datadir="$data" --skip-test-db >/dev/null
+mariadbd --no-defaults --user=mysql --datadir="$data" --socket="$data/mysql.sock" --pid-file="$data/mysql.pid" \
+  --bind-address=127.0.0.1 --port=3306 --skip-name-resolve --innodb-buffer-pool-size=48M \
+  --key-buffer-size=4M --aria-pagecache-buffer-size=8M --max-connections=10 --local-infile=0 &
+dbpid=$!
+for i in $(seq 1 45); do
+  mariadb-admin --no-defaults --socket="$data/mysql.sock" ping --silent && break
+  kill -0 "$dbpid"
+  sleep 1
+done
+pw=$(php -r 'echo bin2hex(random_bytes(24));')
+mariadb --no-defaults --socket="$data/mysql.sock" <<SQL
+CREATE DATABASE poolbuy_demo CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE USER 'poolbuy_preview'@'127.0.0.1' IDENTIFIED BY '$pw';
+GRANT ALL ON poolbuy_demo.* TO 'poolbuy_preview'@'127.0.0.1';
+SQL
+mkdir -p upload/image/cache upload/install
+for d in cache logs session backup upload download; do mkdir -p "upload/system/storage/$d"; done
+cp tools/demo/cli_install.php tools/demo/opencart-en-gb.sql upload/install/
+touch upload/config.php upload/admin/config.php
+php upload/install/cli_install.php install --username admin --password "$(php -r 'echo bin2hex(random_bytes(24));')" \
+  --email admin@example.invalid --http_server "$base" --language en-gb --db_driver mysqli \
+  --db_hostname 127.0.0.1 --db_username poolbuy_preview --db_password "$pw" --db_database poolbuy_demo --db_port 3306 --db_prefix oc_ >/dev/null
+unset pw
+test -s upload/config.php
+rm upload/install/cli_install.php upload/install/opencart-en-gb.sql
+php tools/demo/bootstrap.php
+php tools/demo/verify.php
+chown -R root:www-data upload
+chmod 640 upload/config.php upload/admin/config.php
+chown -R www-data:www-data upload/system/storage upload/image/cache
+apache2-foreground &
+webpid=$!
+trap 'kill "$webpid" "$dbpid" 2>/dev/null || true' EXIT
+trap 'exit 0' INT TERM
+while kill -0 "$webpid" && kill -0 "$dbpid"; do sleep 2; done
+exit 1
