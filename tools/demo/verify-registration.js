@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const base = new URL(process.env.POOLBUY_URL || 'http://127.0.0.1:8309/');
   assert(['localhost', '127.0.0.1'].includes(base.hostname), 'Only test a local disposable store');
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -28,3 +28,4 @@ const { chromium } = require('playwright');
     await browser.close();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

@@ -4,7 +4,19 @@
 
 PoolBuy lets buyers pool wholesale orders, compare order costs and unlock lower prices together. The Next.js demo brings the OpenCart sample catalog into the buyer, seller and admin workflows. It includes 14 departments, 185 subcategories and 35 sample illustrations. The remaining listings use labeled category cards.
 
-## Try a two-minute walkthrough
+## Run the OpenCart application
+
+The original PHP and Twig storefront, RFQ workflows and seller tools live in [upload](upload/). Use Docker Compose to start the isolated demo with MariaDB, product variants and tier pricing.
+
+```sh
+docker compose -f compose.demo.yaml up --build
+```
+
+Open [PoolBuy on port 8309](http://127.0.0.1:8309/). Choose **Features → Compare offers with AI**. Open a product to request a prefilled quote. Use the Features menu to return to recently viewed items in this tab. Browser inference is optional. For Qwen, Llama and Gemma, run the [review server](tools/poolbuy/review/) separately on port 8012. Only the filtered listings on the current OpenCart page enter the comparison.
+
+This container binds to loopback, disables outbound mail and uses a disposable database. Use synthetic information only. Stop it with `docker compose -f compose.demo.yaml down`. Stopping the database clears demo data. Never point the demo installer at an existing store. [OpenCart acceptance checks](.github/workflows/poolbuy-demo.yml) cover the database, product options, navigation, registration and responsive layouts.
+
+## Public preview walkthrough
 
 1. Search for `TX-240-TSHIRT`. Select a size and reserve 25 units. The sample pool crosses 50 units, triggering the next price tier. Check Orders and switch to Admin to export the settlement CSV.
 2. In Local deals, enter a model and register. Switch to seller, submit a discount and switch back to book. Choose a simulated refund or complete the purchase and download a sample receipt.
@@ -52,7 +64,7 @@ Use the same local lab and choose **Find with local AI**. Four fictional offers 
 
 For semantic matching, start [Ollama](https://ollama.com/), run `ollama pull qwen2.5:3b` and choose **Find with local AI**. Try changing the brief to “स्कूल के लिए स्टील की पानी की बोतलें चाहिए, प्लास्टिक नहीं”. Then lower the budget to ₹4,000 and check why none of the steel offers qualify.
 
-For the integrated version, follow [local store setup](POOLBUY.md) and expand **Compare wholesale offers** on the marketplace. AI runs only from localhost or 127.0.0.1. The Next.js demo uses the same local voting service when run on port 3000. This feature was added independently after the internship.
+For the integrated version, use the Docker demo above and expand **Compare wholesale offers** on the marketplace. Ollama voting runs only on loopback. The Next.js demo uses the same local voting service when run on port 3000. This feature was added independently after the internship.
 
 Estimates exclude freight, taxes and possible future tier changes. Each offer is evaluated individually. This tool never reserves inventory, changes a price or places an order. Server-side checks at commitment remain authoritative.
 

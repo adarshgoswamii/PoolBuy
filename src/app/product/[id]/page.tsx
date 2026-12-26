@@ -1,4 +1,5 @@
 'use client'
+import {SaveProduct} from '@/components/Shortcuts'
 import Link from 'next/link'
 import {use,useState} from 'react'
 import {useMarketplace} from '@/context/MarketplaceContext'
@@ -18,7 +19,7 @@ export default function Detail({params,searchParams}:{params:Promise<{id:string}
  return <section className="wrap py-8 space-y-6">
  <Link href="/marketplace" className="text-blue-700">← All products</Link>
  <div className="grid lg:grid-cols-2 items-start gap-7">
- <div className="panel space-y-4"><Photo pool={p}/><p className="kicker">{a.sku||p.pool_code} · {a.attributes.category||'Wholesale'}</p><p>{a.description}</p><p>{p.seller?.company_name} · Demo supplier</p>
+ <div className="panel space-y-4"><Photo pool={p}/><SaveProduct id={id}/><p className="kicker">{a.sku||p.pool_code} · {a.attributes.category||'Wholesale'}</p><p>{a.description}</p><p>{p.seller?.company_name} · Demo supplier</p>
  <Link className="outlineBtn" href={'/source?'+new URLSearchParams({q:a.title,qty:String(n),budget:String(Math.max(1,total.totalAmount))})}>Compare alternatives with AI</Link></div>
  <form action={'/join/'+p.id} className="panel space-y-5">
  <p className="kicker">{p.reserved_qty} of {p.moq} reserved · {p.status}</p><h1 className="headline">{a.title}</h1>
