@@ -39,6 +39,13 @@ unset pw
 test -s upload/config.php || { echo "OpenCart installer did not produce configuration"; exit 1; }
 rm upload/install/cli_install.php upload/install/opencart-en-gb.sql
 php tools/demo/bootstrap.php
+# Suppress bundled example banner and manufacturer carousels on the custom landing page.
+php <<'PHP'
+<?php
+require 'upload/config.php';
+$db = new mysqli(DB_HOSTNAME, DB_USERNAME, DB_PASSWORD, DB_DATABASE, DB_PORT);
+$db->query("DELETE m FROM oc_layout_module m JOIN oc_layout_route r ON r.layout_id=m.layout_id WHERE r.route='common/home' AND (m.code LIKE '%banner%' OR m.code LIKE '%carousel%' OR m.code LIKE '%slideshow%')");
+PHP
 php tools/demo/verify.php
 chown -R root:www-data upload
 chmod 640 upload/config.php upload/admin/config.php
