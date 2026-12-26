@@ -1,0 +1,29 @@
+name: PoolBuy sourcing
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - 'tools/poolbuy/sourcing.*'
+      - 'tools/poolbuy/review/**'
+      - 'upload/extension/poolbuy/catalog/view/javascript/sourcing.js'
+      - '.github/workflows/poolbuy-sourcing.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sourcing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check sourcing rules and review service without external model calls
+        run: node --test tools/poolbuy/sourcing.test.cjs tools/poolbuy/review/review.test.cjs
