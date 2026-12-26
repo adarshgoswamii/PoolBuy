@@ -42,10 +42,10 @@ export default function HomePage() {
               <span>Explore Active Wholesale Pools</span>
             </Link>
             <Link
-              href="/marketplace?category=apparel-fashion"
+              href="/source"
               className="w-full sm:w-auto px-7 py-4 rounded-full bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/20 transition backdrop-blur-sm"
             >
-              Browse Apparel Blanks
+              Try AI sourcing
             </Link>
           </div>
         </div>

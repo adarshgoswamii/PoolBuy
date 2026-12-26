@@ -136,6 +136,7 @@ export default function MarketplacePage() {
               Wholesale <em className="text-accent not-italic font-serif italic">Buying Pools</em>
             </h1>
 
+            <Link className="inline-flex rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white" href="/source">Compare offers with AI →</Link>
             {/* Gold Ornament Line */}
             <div className="ornament left">
               <span className="orn-line"></span>

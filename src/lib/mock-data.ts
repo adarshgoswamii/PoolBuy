@@ -1,4 +1,4 @@
-import { Category, Pool, Product, Profile } from './supabase/types';
+import type { Category, Pool, Product, Profile } from './supabase/types';
 
 export const INITIAL_CATEGORIES: Category[] = [
   {
