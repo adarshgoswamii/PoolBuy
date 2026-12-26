@@ -32,7 +32,11 @@ jobs:
             test "$(curl -sS -o /dev/null -w '%{http_code}' "$base$path")" = 404
           done
           curl -fsS "$base/" -o /tmp/page
-          grep -q pb-features /tmp/page
+          if ! grep -q pb-features /tmp/page; then
+            sed -E 's/<[^>]+>/ /g' /tmp/page | grep -iE 'error|failed|exception|denied|not found|warning|not writable' | grep -viE 'password|secret|token|mysqli|credential' | cut -c1-180 | head -10 || true
+            docker exec store sh -c 'tail -12 upload/system/storage/logs/error.log' | grep -viE 'password|secret|token|mysqli|credential' | cut -c1-180 || true
+            exit 1
+          fi
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
