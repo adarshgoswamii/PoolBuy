@@ -1,5 +1,9 @@
 # PoolBuy
 
+**[Explore the live storefront](https://poolbuy-storefront-adarsh.beneficialdish16.chatgpt.site)**
+
+Browse categories and product pages in the read-only demo. Some product images are AI-generated illustrations. Sign-in, checkout and payments are disabled.
+
 PoolBuy is a wholesale marketplace built on OpenCart. Buyers combine smaller orders to reach a seller’s minimum quantity. When a pool locks, the best unlocked price tier applies to everyone in the pool.
 
 ## My internship work
