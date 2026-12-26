@@ -90,11 +90,17 @@ export default function Sourcing() {
     try {
       const w = new Worker('/poolbuy-ranker.js',{type:'module'});
       worker.current = w;
-      timer.current = window.setTimeout(()=>fail('Model timed out.'),second?480000:180000);
-      w.onerror = ()=>fail('Could not start the browser model.');
+      const watchProgress=()=>{
+        window.clearTimeout(timer.current);
+        timer.current=window.setTimeout(()=>{
+          if(worker.current===w)fail('No progress for three minutes. Please retry when connected.');
+        },180000);
+      };
+      watchProgress();
+      w.onerror = ()=>{if(worker.current===w)fail('Could not start the browser model.')};
       w.onmessage = ({data})=>{
         if (worker.current !== w) return;
-        if (data.status) return setStatus(name+' · '+data.status);
+        if (data.status) { watchProgress(); return setStatus(name+' · '+data.status); }
         if (data.error) return fail(data.error);
         if (!validRanking(items.map(item=>item.id),data.ids)) return fail('Invalid model response.');
         stop();
@@ -134,7 +140,7 @@ export default function Sourcing() {
             value={limit} onChange={e=>{reset();setLimit(e.target.value);}}/></label>
         </div>
         <p className="text-sm text-slate-600">Optional AI runs on this device. The first use downloads about 150 MB of model and runtime files. Your brief stays in the browser.</p>
-        <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:()=>run()}
+        <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?()=>{stop();setBusy(false);setStatus(ids?'Second opinion cancelled. Original ranking retained.':'Ranking cancelled.');}:()=>run()}
           className="w-full rounded-xl bg-slate-900 p-4 text-white font-semibold disabled:opacity-50">
           {busy?'Cancel AI ranking':'Rank with AI'}</button>
         {ids && !busy && <div className="rounded-xl bg-blue-50 p-4 space-y-2">
@@ -193,13 +199,13 @@ export default function Sourcing() {
               <p className="mt-2">{pool.pool_code} · {pool.reserved_qty} of {pool.moq} reserved · Minimum {pool.min_per_buyer}</p>
             </details>
             {!reasons.length && <details className="mt-3 text-sm"><summary className="cursor-pointer font-semibold">Draft a seller request</summary>
-              <textarea readOnly aria-label={'Quote request for '+product.title} className={input} rows={7} onFocus={e=>e.target.select()} value={[
+              <textarea key={key} aria-label={'Quote request for '+product.title} className={input} rows={7} defaultValue={[
                 'Please quote '+qty+' × '+product.title+' ('+pool.pool_code+').',
                 'Buyer requirements: '+brief,
                 'Please confirm '+(evidence(brief,[product.title,details,product.description].join(' ')).absent.join(', ')||'the exact specification')+'.',
                 'Include the selling unit, available stock, shipping, GST, warranty, lead time and final delivered total.'
               ].join('\n')}/>
-              <p>Review and copy this draft. Nothing is sent automatically.</p>
+              <p>Edit and copy this draft. Nothing is sent automatically.</p>
             </details>}
             <Link className="inline-block mt-4 font-semibold text-sm underline underline-offset-4" href={'/product/'+product.id+'?qty='+qty}>Inspect product →</Link>
           </article>)}
