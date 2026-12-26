@@ -1,4 +1,5 @@
 'use client'
+import Shortcuts from './Shortcuts'
 import Link from 'next/link'
 import {Boxes, Search, MapPin, Sparkles, ShoppingBag} from 'lucide-react'
 import {useAuth} from '@/context/AuthContext'
@@ -20,8 +21,8 @@ export default function Navbar(){
    </form>
    <Link href={role==='buyer'?'/buyer/dashboard':role==='seller'?'/seller/pools':'/admin'} className="flex items-center gap-1 text-sm font-bold"><ShoppingBag size={18}/>{role==='buyer'?'Orders ('+commitments.length+')':role==='seller'?'Seller desk':'Admin desk'}</Link>
   </div>
-  <nav className="wrap flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold pb-4">
-   <Link href="/marketplace">All products</Link><Link href="/source" className="flex items-center gap-1 text-blue-700"><Sparkles size={16}/>AI sourcing</Link><Link href="/groups">Local deals</Link><Link href="/groups#mine">My PoolBuy</Link><Link href="/protocol">How it works</Link>
+  <nav className="wrap relative flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold pb-4">
+   <Shortcuts/><Link href="/marketplace">All products</Link><Link href="/source" className="flex items-center gap-1 text-blue-700"><Sparkles size={16}/>AI sourcing</Link><Link href="/groups">Local deals</Link><Link href="/groups#mine">My PoolBuy</Link><Link href="/protocol">How it works</Link>
   </nav>
  </header>
 }

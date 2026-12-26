@@ -2,7 +2,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 async function test(){
  const origin='http://127.0.0.1:8309'
- const browser=await chromium.launch()
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try {
   for(const width of [375,1440]){
    const page=await browser.newPage({viewport:{width,height:850}})
@@ -22,6 +22,11 @@ async function test(){
    await page.getByText('Check limits only',{exact:true}).click()
    await page.locator('#pb-sourcing #offers section').first().waitFor()
    assert.ok((await page.request.get(origin+'/extension/poolbuy/catalog/view/javascript/poolbuy-ranker.js')).ok())
+   await page.goto(origin+'/index.php?route=product/product&product_id=42')
+   await page.getByText('Request a quote for this product →').click()
+   await page.locator('#rfq-product').waitFor()
+   assert.match(await page.locator('#rfq-product').inputValue(),/240 GSM/i)
+   assert.equal(await page.locator('#pb-feature-wrap a[href*="product_id=42"]').count(),1)
    await page.close()
    console.log('Features navigation and sourcing passed at',width)
   }

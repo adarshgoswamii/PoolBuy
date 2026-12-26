@@ -62,7 +62,7 @@ export default function Groups(){
  <section className="panel space-y-4"><p className="kicker">{t('Nearby demand','அருகிலுள்ள தேவை')}</p><h2 className="headline">{brand.trim()?count:0} / 5 · {kind}</h2>
  <p>{area} · {brand}</p><div className="h-2 bg-blue-100 rounded-full"><div className="bg-blue-600 rounded-full h-full" style={{width:brand.trim()?count*20+'%':0}}/></div>
  <p>{existing?'Group unlocked':t('Join as the fifth buyer to request a dealer offer.','ஐந்தாவது வாங்குபவராக சேரவும்.')}</p></section>
- <section className="panel space-y-4"><h2 className="text-xl font-bold">{t('Savings calculator','சேமிப்பு கணக்கீடு')}</h2>
+ <section id="calculator" className="panel space-y-4"><h2 className="text-xl font-bold">{t('Savings calculator','சேமிப்பு கணக்கீடு')}</h2>
  <label className="block">{size} {t('buyers','வாங்குபவர்கள்')}<input type="range" min="1" max="30" className="block w-full my-4" value={size} onChange={e=>S(+e.target.value)}/></label>
  <p className="headline text-blue-700">{money(savings(budget,size))} {t('saved','சேமிப்பு')}</p><p>{money(budget-savings(budget,size))} {t('estimated total','மதிப்பீடு')}</p>
  <small>Illustrative discount starts at 5% for five buyers and rises by one point per two additional buyers, up to 15%. Seller quotes are separate.</small></section>
