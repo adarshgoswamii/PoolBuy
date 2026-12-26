@@ -43,6 +43,7 @@ php tools/demo/verify.php
 chown -R root:www-data upload
 chmod 640 upload/config.php upload/admin/config.php
 chown -R www-data:www-data upload/system/storage upload/image/cache
+chmod -R u+rwX upload/system/storage upload/image/cache
 apache2-foreground &
 webpid=$!
 trap 'kill "$webpid" "$dbpid" 2>/dev/null || true' EXIT

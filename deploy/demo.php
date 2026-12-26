@@ -12,6 +12,9 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/healthz') {
     }
     exit;
 }
+chdir('/preview/upload');
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
 if (getenv('RENDER_EXTERNAL_HOSTNAME')) {
     $_SERVER['HTTPS'] = 'on';
     $_SERVER['SERVER_PORT'] = '443';
