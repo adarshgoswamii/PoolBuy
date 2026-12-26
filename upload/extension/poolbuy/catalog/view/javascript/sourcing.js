@@ -108,8 +108,21 @@
     return {labels,matches,summary};
   }
 
+  // A relative LLM score cannot establish relevance. Require catalog evidence first.
+  function titleCandidates(brief,rows) {
+    const ignore = new Set('the for and from with this that need want buy looking bulk order wholesale please verified units pieces pack box lot per under price budget boxes'.split(' '));
+    const words = text => new Set((text.toLowerCase().match(/[a-z0-9]{3,}/g)||[])
+      .filter(t=>!ignore.has(t) && /[a-z]/.test(t))
+      .map(t=>t.length>4 && !t.endsWith('ss') ? t.replace(/s$/,'') : t));
+    const terms = words(brief);
+    return rows.filter(row=>!row.reasons.length).map(row=>{
+      const title = words(row.title);
+      return {row,score:[...terms].filter(t=>title.has(t)).length};
+    }).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,4).map(item=>item.row);
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { cost, compare, shortlist, reviewOffers };
+    module.exports = { titleCandidates, cost, compare, shortlist, reviewOffers };
     return;
   }
   const host = document.getElementById('pb-sourcing');
@@ -176,9 +189,7 @@
     get('small').append(' Browser ranking downloads about 150 MB on first use. Up to four eligible titles are ranked on this device.');
   }
   function rank(brief,rows) {
-    const tokens = brief.toLowerCase().match(/[a-z0-9]{3,}/g)||[];
-    const score = row => tokens.filter(t=>row.title.toLowerCase().includes(t)).length;
-    const candidates = rows.filter(r=>!r.reasons.length).sort((a,b)=>score(b)-score(a)).slice(0,4);
+    const candidates = titleCandidates(brief,rows);
     if (candidates.length<2) return Promise.resolve(candidates);
     const items = candidates.map(r=>({id:r.id,passage:r.title+' · '+r.unit}));
     return new Promise((resolve,reject)=>{
@@ -259,9 +270,13 @@
       if(browser){
         const ranked=await rank(brief.value,rows);
         if(current!==version)return;
-        const labels=new Map(ranked.map((r,i)=>[r.id,ranked.length>1?'Browser model rank '+(i+1):'Only eligible offer']));
+        if(!ranked.length){
+          status.textContent='No eligible titles on this page match your product terms. Search the catalog or adjust quantity and budget. Showing limit checks only.';
+          return;
+        }
+        const labels=new Map(ranked.map((r,i)=>[r.id,ranked.length>1?'Browser model rank '+(i+1):'Only eligible title match']));
         draw([...ranked,...rows.filter(r=>!labels.has(r.id))],new Map(),labels);
-        status.textContent=ranked.length>1?'SmolLM2 ranked '+ranked.length+' eligible listings. Check product fit before ordering.':'One eligible listing. No model download needed.';
+        status.textContent=ranked.length>1?'SmolLM2 ranked '+ranked.length+' eligible listings. Check product fit before ordering.':'One eligible title match. No model download needed.';
         return;
       }
       const {matches,labels,summary} = review ? await reviewOffers(brief.value,rows)

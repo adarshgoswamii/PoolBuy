@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const {titleCandidates} = require('../upload/extension/poolbuy/catalog/view/javascript/sourcing.js');
+const offer = (title, ...reasons) => ({title,reasons});
+const rows = [offer('Executive shirts'),offer('Leather wallets (Box of 100)'),offer('CrystalPure Chlorine Tablets','Insufficient capacity')];
+assert.deepEqual(titleCandidates('Chlorine tablets for water treatment',rows),[]);
+assert.deepEqual(titleCandidates('bulk order for 100 pieces',rows),[]);
+assert.deepEqual(titleCandidates('leather wallet',rows),[rows[1]]);
+assert.deepEqual(titleCandidates('water', [offer('Waterproof jacket')]),[]);
+const many = Array.from({length:6},()=>offer('Cotton shirt'));
+many.push(offer('Blue cotton shirt'));
+assert.equal(titleCandidates('blue cotton shirts',many).length,4);
+assert.equal(titleCandidates('blue cotton shirts',many)[0],many[6]);
