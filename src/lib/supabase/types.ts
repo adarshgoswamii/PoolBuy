@@ -76,6 +76,7 @@ export interface PoolTier {
 }
 
 export interface Pool {
+  gstRate?: number;
   id: string;
   pool_code: string;
   product_id: string;

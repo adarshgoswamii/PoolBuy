@@ -1,268 +1,32 @@
-'use client';
-
-import React, { useMemo, useState } from 'react';
-import { useMarketplace } from '@/context/MarketplaceContext';
-import PoolCard from '@/components/PoolCard';
-import CategoryChips from '@/components/CategoryChips';
-import CategoryFilterSidebar from '@/components/CategoryFilterSidebar';
-import Link from 'next/link';
-
-export default function MarketplacePage() {
-  const { categories, pools } = useMarketplace();
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'fill' | 'price' | 'moq'>('fill');
-
-  const [filters, setFilters] = useState({
-    categorySlug: '',
-    subcategoryId: '',
-    size: [] as string[],
-    color: [] as string[],
-    fabric: '',
-    gsm: [] as string[],
-    wattage: [] as string[],
-    connector: [] as string[],
-    certification: [] as string[],
-    nearMoqOnly: false,
-    maxPrice: 5000,
-  });
-
-  const handleReset = () => {
-    setFilters({
-      categorySlug: '',
-      subcategoryId: '',
-      size: [],
-      color: [],
-      fabric: '',
-      gsm: [],
-      wattage: [],
-      connector: [],
-      certification: [],
-      nearMoqOnly: false,
-      maxPrice: 5000,
-    });
-    setSearchQuery('');
-  };
-
-  const handleSelectCategory = (slug: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      categorySlug: slug,
-      subcategoryId: '',
-    }));
-  };
-
-  const filteredPools = useMemo(() => {
-    return pools.filter((pool) => {
-      // 1. Search Query
-      if (searchQuery) {
-        const query = searchQuery.toLowerCase();
-        const matchTitle = pool.product?.title.toLowerCase().includes(query);
-        const matchCode = pool.pool_code.toLowerCase().includes(query);
-        const matchSeller = pool.seller?.company_name?.toLowerCase().includes(query);
-        if (!matchTitle && !matchCode && !matchSeller) return false;
-      }
-
-      // 2. Category Filter
-      if (filters.categorySlug) {
-        const cat = categories.find((c) => c.slug === filters.categorySlug);
-        if (cat && pool.product?.category_id !== cat.id) return false;
-      }
-
-      // 3. Near MOQ only
-      if (filters.nearMoqOnly) {
-        const percent = (pool.reserved_qty / pool.moq) * 100;
-        if (percent < 70) return false;
-      }
-
-      // 4. Apparel Filters
-      const attrs = pool.product?.attributes || {};
-      if (filters.size.length > 0 && attrs.size && !filters.size.includes(attrs.size)) {
-        return false;
-      }
-      if (filters.color.length > 0 && attrs.color && !filters.color.includes(attrs.color)) {
-        return false;
-      }
-      if (filters.fabric && attrs.fabric && attrs.fabric !== filters.fabric) {
-        return false;
-      }
-      if (filters.gsm.length > 0 && attrs.gsm && !filters.gsm.includes(attrs.gsm)) {
-        return false;
-      }
-
-      // 5. Electronics Filters
-      if (filters.wattage.length > 0 && attrs.wattage && !filters.wattage.includes(attrs.wattage)) {
-        return false;
-      }
-      if (filters.connector.length > 0 && attrs.connector && !filters.connector.includes(attrs.connector)) {
-        return false;
-      }
-      if (filters.certification.length > 0) {
-        const certs = Array.isArray(attrs.certification) ? attrs.certification : [attrs.certification];
-        const hasCert = filters.certification.some((c) => certs.includes(c));
-        if (!hasCert) return false;
-      }
-
-      return true;
-    }).sort((a, b) => {
-      if (sortBy === 'fill') {
-        return (b.reserved_qty / b.moq) - (a.reserved_qty / a.moq);
-      }
-      if (sortBy === 'price') {
-        return a.current_tier_price - b.current_tier_price;
-      }
-      if (sortBy === 'moq') {
-        return a.moq - b.moq;
-      }
-      return 0;
-    });
-  }, [pools, categories, filters, searchQuery, sortBy]);
-
-  return (
-    <div className="bg-[#FAF8F5] min-h-screen">
-      {/* 1. Warm Luxury Cashmere Shop Hero */}
-      <section className="shop-hero-bg border-b border-[#E2E6ED] px-4 sm:px-8 py-10 sm:py-14">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Editorial Headline & Value Props */}
-          <div className="lg:col-span-7 space-y-4">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-xs text-slate-700 font-bold">
-              <Link href="/" className="hover:text-accent transition">Home</Link>
-              <span>/</span>
-              <span className="text-accent font-bold">Wholesale Marketplace</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F172A] font-display leading-[1.15]">
-              Wholesale <em className="text-accent not-italic font-serif italic">Buying Pools</em>
-            </h1>
-
-            <Link className="inline-flex rounded-full bg-slate-900 px-5 py-2 text-sm font-bold text-white" href="/source">Compare offers with AI →</Link>
-            {/* Gold Ornament Line */}
-            <div className="ornament left">
-              <span className="orn-line"></span>
-              <span className="orn-diamond">◆</span>
-              <span className="orn-line"></span>
-            </div>
-
-            <p className="text-sm sm:text-base text-slate-800 leading-relaxed max-w-xl font-normal">
-              Collaborative B2B procurement connecting bulk retail buyers directly with verified apparel mills, durable electronics manufacturers, and commercial suppliers across India.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3 text-xs text-slate-800 font-semibold">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-300 shadow-sm backdrop-blur-sm">
-                <span className="material-symbols-outlined text-accent text-[16px]">verified</span>
-                Audited GSTIN Factories
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-300 shadow-sm backdrop-blur-sm">
-                <span className="material-symbols-outlined text-emerald-600 text-[16px]">lock</span>
-                100% Escrow Protection
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-slate-300 shadow-sm backdrop-blur-sm">
-                <span className="material-symbols-outlined text-amber-600 text-[16px]">trending_down</span>
-                Auto Price Repricing
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Editorial Wholesale Photography Card */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative rounded-2xl overflow-hidden shadow-elevated border-2 border-white aspect-[16/10] group">
-              <img
-                src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800"
-                alt="Wholesale manufacturing warehouse textiles"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F1D36]/80 via-transparent to-transparent flex items-end p-5">
-                <div className="text-white space-y-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Direct From Mill</span>
-                  <div className="text-sm font-bold">Apex TexFab Mills &amp; NovaVolt GaN Supply</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Category Chips Bar */}
-      <CategoryChips
-        categories={categories}
-        selectedCategorySlug={filters.categorySlug}
-        onSelectCategory={handleSelectCategory}
-      />
-
-      {/* 3. Main Catalog Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
-          {/* Dynamic Filter Sidebar */}
-          <CategoryFilterSidebar
-            categories={categories}
-            filters={filters}
-            onFilterChange={setFilters}
-            onReset={handleReset}
-          />
-
-          {/* Product Cards Grid Area */}
-          <div className="flex-1 w-full space-y-6">
-            {/* Controls Bar: Search & Sorting */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E2E6ED] shadow-sm">
-              {/* Search Pill Input */}
-              <div className="relative w-full sm:w-96">
-                <span className="material-symbols-outlined absolute left-3.5 top-2.5 text-slate-600 text-[18px]">
-                  search
-                </span>
-                <input
-                  type="text"
-                  placeholder="Search products, pool codes, fabric..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-full border border-slate-300 text-xs text-slate-900 placeholder:text-slate-500 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-accent transition shadow-inner font-medium"
-                />
-              </div>
-
-              {/* Sorting Controls */}
-              <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-                <span className="text-xs text-slate-700 font-semibold">
-                  Showing <strong className="text-slate-950 font-bold">{filteredPools.length}</strong> active pools
-                </span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as any)}
-                  className="px-3.5 py-2 rounded-full border border-slate-300 text-xs bg-white text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-accent shadow-sm"
-                >
-                  <option value="fill">Highest Fill Rate</option>
-                  <option value="price">Lowest Unit Price</option>
-                  <option value="moq">Lowest MOQ</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Pools Grid */}
-            {filteredPools.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredPools.map((pool) => (
-                  <PoolCard key={pool.id} pool={pool} />
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-sm">
-                <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4">
-                  <span className="material-symbols-outlined text-3xl">filter_list_off</span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900 mb-1">No pools match your filter criteria</h3>
-                <p className="text-xs text-slate-700 mb-4 max-w-sm mx-auto font-medium">
-                  Try clearing selected sizes, colors, or wattage filters to view other wholesale pools.
-                </p>
-                <button
-                  onClick={handleReset}
-                  className="px-6 py-2.5 rounded-full bg-accent text-white text-xs font-bold hover:bg-accent-dark transition shadow-sm"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+'use client'
+import {useMarketplace} from '@/context/MarketplaceContext'
+import {Listings} from '@/components/Listing'
+import {useSearchParams} from 'next/navigation'
+import {Suspense,useState} from 'react'
+import Link from 'next/link'
+export default function Market(){return <Suspense fallback={<p>Loading catalog…</p>}><Browser/></Suspense>}
+function Browser(){const params=useSearchParams();return <Catalog key={params.toString()} q={params.get('q')||''} category={params.get('category')||''}/>}
+function Catalog({q,category}:{q:string,category:string}){
+ const {categories,pools}=useMarketplace()
+ const [dept,D]=useState(categories.find(c=>[c.slug,c.id].includes(category))?.id||'')
+ const [sub,S]=useState(''),[query,Q]=useState(q),[limit,L]=useState(''),[sort,T]=useState('Featured'),[count,C]=useState(16)
+ const words=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+ const items=pools.filter(p=>{
+ const a=p.product
+ return a?.is_active&&a.is_approved&&(!dept||dept===a.category_id)&&(!sub||sub===a.subcategory_id)&&(!limit||p.current_tier_price<=Number(limit))&&words(query).split(' ').every(w=>words([a.title,a.sku,a.attributes.category,a.description].join(' ')).includes(w))
+ })
+ if(sort==='Lowest price')items.sort((a,b)=>a.current_tier_price-b.current_tier_price)
+ if(sort==='Highest price')items.sort((a,b)=>b.current_tier_price-a.current_tier_price)
+ if(sort==='Almost full')items.sort((a,b)=>b.reserved_qty/b.moq-a.reserved_qty/a.moq)
+ return <section className="wrap space-y-6 py-8">
+ <div className="flex justify-between items-center gap-3 flex-wrap"><div><p className="kicker mb-2">Wholesale marketplace</p><h1 className="headline">{items.length} products</h1></div><Link className="cta" href={'/source?q='+encodeURIComponent(query)}>Compare with AI →</Link></div>
+ <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+ <input className="field" aria-label="Filter products" placeholder="Product or SKU" value={query} onChange={e=>Q(e.target.value)}/>
+ <select className="field" aria-label="Department" value={dept} onChange={e=>{D(e.target.value);S('')}}><option value="">All departments</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
+ <select className="field" aria-label="Category" value={sub} onChange={e=>S(e.target.value)}><option value="">All categories</option>{categories.filter(c=>!dept||c.id===dept).flatMap(c=>c.subcategories||[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
+ <input className="field" aria-label="Maximum price" type="number" placeholder="Max unit price ₹" min="1" value={limit} onChange={e=>L(e.target.value)}/>
+ <select className="field" aria-label="Sort results" value={sort} onChange={e=>T(e.target.value)}>{['Featured','Lowest price','Highest price','Almost full'].map(s=><option key={s}>{s}</option>)}</select></div>
+ {!items.length&&<button className="outlineBtn" onClick={()=>{Q('');D('');S('');L('')}}>No matches · Clear filters</button>}
+ <Listings items={items.slice(0,count)}/>{count<items.length&&<button className="cta" onClick={()=>C(count+24)}>Show more products</button>}
+ </section>
 }

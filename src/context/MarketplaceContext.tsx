@@ -2,7 +2,9 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Category, Commitment, Pool, Profile, Subcategory } from '@/lib/supabase/types';
-import { INITIAL_CATEGORIES, INITIAL_POOLS, INITIAL_PROFILES } from '@/lib/mock-data';
+import { catalogCategories as INITIAL_CATEGORIES, catalogPools as INITIAL_POOLS, premium } from '@/lib/catalog';
+import { compareOffers } from '@/lib/sourcing';
+import { INITIAL_PROFILES } from '@/lib/mock-data';
 
 interface MarketplaceContextType {
   categories: Category[];
@@ -24,47 +26,26 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
   const [pools, setPools] = useState<Pool[]>(INITIAL_POOLS);
   const [profiles, setProfiles] = useState<Profile[]>(INITIAL_PROFILES);
-  const [commitments, setCommitments] = useState<Commitment[]>([
-    {
-      id: 'com-1',
-      pool_id: 'pool-1',
-      buyer_id: 'usr-buyer-1',
-      quantity: 180,
-      locked_unit_price: 420,
-      final_unit_price: 340,
-      status: 'confirmed',
-      shipping_address: {
-        address_line: 'Warehouse 4B, Okhla Phase III',
-        city: 'New Delhi',
-        state: 'Delhi',
-        postal_code: '110020',
-        country: 'India',
-      },
-      created_at: new Date().toISOString(),
-    },
-    {
-      id: 'com-2',
-      pool_id: 'pool-2',
-      buyer_id: 'usr-buyer-2',
-      quantity: 210,
-      locked_unit_price: 1250,
-      final_unit_price: 890,
-      status: 'confirmed',
-      shipping_address: {
-        address_line: 'Plot 12, Whitefield Tech Zone',
-        city: 'Bengaluru',
-        state: 'Karnataka',
-        postal_code: '560066',
-        country: 'India',
-      },
-      created_at: new Date().toISOString(),
-    },
-  ]);
+  const [commitments, setCommitments] = useState<Commitment[]>([]);
+  const [ready,setReady]=useState(false)
+  useEffect(()=>{
+    try {
+      const state=JSON.parse(sessionStorage.getItem('pb-demo-2')||'null')
+      if(state){
+        setPools(state.pools); setCommitments(state.commitments); setProfiles(state.profiles); setCategories(state.categories)
+      }
+    } catch {}
+    setReady(true)
+  },[])
+  useEffect(()=>{
+    if(ready) try {sessionStorage.setItem('pb-demo-2',JSON.stringify({pools,commitments,profiles,categories}))}catch{}
+  },[ready,pools,commitments,profiles,categories])
 
   // Join pool action (simulating join_pool_atomic RPC)
   const joinPool = async (poolId: string, quantity: number, address: any): Promise<boolean> => {
     const targetPool = pools.find((p) => p.id === poolId);
-    if (!targetPool) return false;
+    if (!targetPool || compareOffers([targetPool],quantity,Number.MAX_SAFE_INTEGER)[0]?.reasons.length!==0) return false;
+    const extra=premium(address.options?.Size);
 
     const newReservedQty = targetPool.reserved_qty + quantity;
 
@@ -100,14 +81,14 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       pool_id: poolId,
       buyer_id: 'usr-buyer-1',
       quantity,
-      locked_unit_price: targetPool.current_tier_price,
-      final_unit_price: bestTierPrice,
+      locked_unit_price: targetPool.current_tier_price+extra,
+      final_unit_price: bestTierPrice+extra,
       status: 'confirmed',
       shipping_address: address,
       created_at: new Date().toISOString(),
     };
 
-    setCommitments((prev) => [newCommitment, ...prev]);
+    setCommitments((prev) => [newCommitment, ...prev.map(c=>c.pool_id===poolId?{...c,final_unit_price:bestTierPrice+premium((c.shipping_address as any).options?.Size)}:c)]);
     return true;
   };
 
@@ -144,7 +125,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     const poolToAdd: Pool = {
       id: `pool-${Date.now()}`,
       pool_code: `PB-NEW-${Math.floor(1000 + Math.random() * 9000)}`,
-      product_id: newPool.product_id || 'prod-1',
+      product_id: newPool.product?.id || newPool.product_id || 'prod-1',
       seller_id: newPool.seller_id || 'usr-seller-1',
       moq: newPool.moq || 100,
       reserved_qty: 0,

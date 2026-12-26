@@ -1,5 +1,6 @@
 'use client';
 
+import {quote} from '@/lib/sourcing';
 import React from 'react';
 import Link from 'next/link';
 import { useMarketplace } from '@/context/MarketplaceContext';
@@ -82,11 +83,7 @@ export default function BuyerDashboardPage() {
           <div className="divide-y divide-slate-100">
             {commitments.map((com) => {
               const pool = pools.find((p) => p.id === com.pool_id);
-              const subtotal = com.quantity * (com.final_unit_price || com.locked_unit_price);
-              const fee = Math.round(subtotal * 0.02);
-              const gst = Math.round(subtotal * 0.18);
-              const total = subtotal + fee + gst;
-
+              const {subtotal,platformFee:fee,gst,totalAmount:total}=quote(com.quantity,com.final_unit_price||com.locked_unit_price,pool?.gstRate);
               return (
                 <div key={com.id} className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div className="flex items-start gap-4">
@@ -125,7 +122,7 @@ export default function BuyerDashboardPage() {
                     <div className="text-xs text-slate-800 font-bold">Commercial Total (incl. GST)</div>
                     <div className="text-lg font-black font-mono text-slate-900">₹{total.toLocaleString()}</div>
                     <div className="text-[11px] text-slate-700 font-medium">
-                      Subtotal: ₹{subtotal.toLocaleString()} | Fee (2%): ₹{fee} | GST (18%): ₹{gst}
+                      {Object.values((com.shipping_address as any).options||{}).join(" / ")} · Subtotal: ₹{subtotal.toLocaleString()} | Fee (2%): ₹{fee} | GST ({pool?.gstRate??18}%): ₹{gst}
                     </div>
                   </div>
                 </div>
@@ -145,3 +142,4 @@ export default function BuyerDashboardPage() {
     </div>
   );
 }
+

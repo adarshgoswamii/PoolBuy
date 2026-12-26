@@ -1,21 +1,22 @@
 'use client';
 
 import React, { use, useState } from 'react';
-import { quote } from '@/lib/sourcing';
+import {variants,premium} from '@/lib/catalog';
+import { compareOffers,quote } from '@/lib/sourcing';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMarketplace } from '@/context/MarketplaceContext';
 import { useAuth } from '@/context/AuthContext';
 
-export default function JoinPoolPage({ params }: { params: Promise<{ poolId: string }> }) {
-  const resolvedParams = use(params);
+export default function JoinPoolPage({ params,searchParams }: { searchParams:Promise<Record<string,string>>, params: Promise<{ poolId: string }> }) {
+  const query=use(searchParams); const resolvedParams = use(params);
   const router = useRouter();
   const { pools, joinPool } = useMarketplace();
   const { user } = useAuth();
 
   const pool = pools.find((p) => p.id === resolvedParams.poolId);
 
-  const [quantity, setQuantity] = useState<number>(pool?.min_per_buyer || 25);
+  const [quantity, setQuantity] = useState<number>(Number(query.qty)||pool?.min_per_buyer || 25);
   const [address, setAddress] = useState({
     companyName: user?.company_name || 'Acme Wholesale Corp',
     gstin: user?.gstin || '29AABCU9012K1ZX',
@@ -40,21 +41,25 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
   }
 
   // Price Calculation Breakdown
-  const unitPrice = pool.current_tier_price;
-  const {subtotal,platformFee,gst,totalAmount} = quote(quantity,unitPrice);
+  const options:Record<string,string>={}
+  for(const [k,values] of Object.entries(variants[pool.product_id]||{})) options[k]=values.includes(query[k])?query[k]:values[0]
+  const cap=Math.min(pool.moq-pool.reserved_qty,pool.max_per_buyer??Infinity)
+  const reason=compareOffers([pool],quantity,Number.MAX_SAFE_INTEGER)[0]?.reasons.join(', ')??'Enter a positive whole quantity'
+  const unitPrice = pool.current_tier_price+premium(options.Size);
+  const {subtotal,platformFee,gst,totalAmount} = quote(quantity,unitPrice,pool.gstRate);
 
   // Potential savings if next tier is unlocked
-  const nextTier = pool.tiers?.find((t) => t.min_qty > pool.reserved_qty);
+  const nextTier = pool.tiers?.find((t) => t.min_qty<=pool.moq && t.min_qty > pool.reserved_qty);
   const potentialSavings = nextTier
-    ? Math.round(quantity * (unitPrice - nextTier.unit_price))
+    ? Math.round(quantity * (pool.current_tier_price - nextTier.unit_price))
     : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    await joinPool(pool.id, quantity, address);
+    const ok=await joinPool(pool.id, quantity, {city:address.city,state:address.state,country:'India',postal_code:'',address_line:'Demo',options});
     setIsSubmitting(false);
-    setIsSuccess(true);
+    setIsSuccess(ok);
   };
 
   return (
@@ -98,7 +103,7 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
           Join Commitment Pool: {pool.pool_code}
         </h1>
         <p className="text-xs sm:text-sm text-slate-700 font-semibold mt-1">
-          Lock your order volume to push this pool towards its {pool.moq} MOQ target.
+          Demo only · Use the sample address. No payment will be taken. {Object.values(options).join(" / ")} · Lock your order volume to push this pool towards its {pool.moq} MOQ target.
         </p>
       </div>
 
@@ -129,14 +134,14 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
                   <input
                     type="number"
                     min={pool.min_per_buyer}
-                    max={pool.max_per_buyer || 1000}
+                    max={cap}
                     value={quantity}
                     onChange={(e) => setQuantity(Number(e.target.value))}
                     className="w-24 text-center py-2 bg-transparent text-sm font-bold text-slate-950 focus:outline-none"
                   />
                   <button
                     type="button"
-                    onClick={() => setQuantity((q) => q + 10)}
+                    onClick={() => setQuantity((q) => Math.min(cap,q+10))}
                     className="px-3 py-2 text-slate-800 hover:bg-slate-200 font-bold"
                   >
                     +
@@ -144,7 +149,7 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {[pool.min_per_buyer, 50, 100, 200].map((preset) => (
+                  {Array.from(new Set([pool.min_per_buyer, 50, 100, 200,cap])).filter(x=>x>=pool.min_per_buyer&&x<=cap).map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -222,10 +227,10 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
               </div>
             </div>
 
-            {/* Submit Action */}
+            {reason&&<p role="alert">{reason}</p>}
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting||!!reason}
               className="w-full py-4 rounded-full bg-accent text-white font-extrabold text-sm hover:bg-accent-dark transition-all duration-200 shadow-elevated flex items-center justify-center gap-2 hover:scale-[1.01]"
             >
               <span className="material-symbols-outlined text-[20px]">verified</span>
@@ -243,11 +248,11 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
 
             {/* Product Snapshot */}
             <div className="flex items-center gap-3">
-              <img
+              {pool.product.images[0]&&<img
                 src={pool.product.images[0]}
                 alt={pool.product.title}
                 className="w-16 h-16 rounded-xl object-cover border border-slate-200"
-              />
+              />}
               <div className="text-xs">
                 <div className="font-bold text-slate-900 line-clamp-1">{pool.product.title}</div>
                 <div className="text-slate-700 font-mono font-bold mt-0.5">{pool.pool_code}</div>
@@ -266,7 +271,7 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
                 <span className="font-mono font-bold text-slate-900">₹{platformFee.toLocaleString()}</span>
               </div>
               <div className="flex items-center justify-between text-slate-700 font-semibold">
-                <span>GST (18% Input Tax Credit Eligible)</span>
+                <span>GST ({pool.gstRate??18}%)</span>
                 <span className="font-mono font-bold text-slate-900">₹{gst.toLocaleString()}</span>
               </div>
               <div className="pt-3 border-t border-slate-300 flex items-center justify-between text-sm font-extrabold text-slate-900">
@@ -283,7 +288,7 @@ export default function JoinPoolPage({ params }: { params: Promise<{ poolId: str
                   <span>Automated Repricing Active</span>
                 </div>
                 <p className="text-[11px] text-amber-700 mt-1">
-                  If this pool gathers {pool.moq - pool.reserved_qty} more units, your unit price automatically lowers to ₹{nextTier?.unit_price}, saving you an additional <strong>₹{potentialSavings.toLocaleString()}</strong>!
+                  If this pool gathers {(nextTier?.min_qty||pool.moq) - pool.reserved_qty} more units, your unit price automatically lowers to ₹{(nextTier?.unit_price||0)+premium(options.Size)}, saving you an additional <strong>₹{potentialSavings.toLocaleString()}</strong>!
                 </p>
               </div>
             )}

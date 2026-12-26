@@ -18,6 +18,7 @@ export default function SellerPoolsPage() {
 
   const handleCreatePool = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!productTitle.trim() || ![moq,minBuyer,basePrice].every(n=>Number.isSafeInteger(n)&&n>0) || moq<3 || minBuyer>moq) return alert('Check the title, whole-rupee price and minimum quantity. Target must be at least 3.')
     createPool({
       moq,
       min_per_buyer: minBuyer,
@@ -25,15 +26,15 @@ export default function SellerPoolsPage() {
       product: {
         id: `prod-${Date.now()}`,
         seller_id: user?.id || 'usr-seller-1',
-        category_id: 'cat-1',
-        subcategory_id: 'sub-1',
+        category_id: '201',
+        subcategory_id: '20101',
         title: productTitle,
         slug: productTitle.toLowerCase().replace(/\s+/g, '-'),
         description: 'Direct mill run batch with verified commercial quality.',
-        images: ['https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800'],
+        images: [],
         base_price: basePrice,
-        stock_quantity: 5000,
-        attributes: { size: 'L', color: 'Black', gsm: '220 GSM' },
+        stock_quantity: moq,
+        attributes: {},
         is_approved: true,
         is_active: true,
         created_at: new Date().toISOString(),

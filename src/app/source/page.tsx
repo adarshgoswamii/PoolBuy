@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { compareOffers, evidence, validRanking } from '@/lib/sourcing';
+import { shortlist, evidence, validRanking } from '@/lib/sourcing';
 
 const examples = [
   ['Print shop','Heavy black cotton T-shirts for screen printing','50','25000'],
-  ['Electronics','Braided USB-C cables for high-power charging','60','30000'],
-  ['Boutique','Navy blue cotton blanks for a clothing boutique','30','15000'],
+  ['Kitchen','Stainless steel kitchen supplies','50','50000'],
+  ['Footwear','Lightweight mesh running shoes','48','100000'],
 ];
 const money = (amount:number) => '₹' + amount.toLocaleString('en-IN');
 
@@ -22,7 +22,7 @@ export default function Sourcing() {
   const [ranking,setRanking] = useState<{key:string,ids:string[]}>();
   const worker = useRef<Worker|null>(null);
   const timer = useRef<number|undefined>(undefined);
-  const rows = compareOffers(pools, Number(qty), Number(limit));
+  const rows = shortlist(pools, brief, Number(qty), Number(limit));
   const items = rows.filter(row=>!row.reasons.length).map(row=>({id:row.pool.id,passage:row.passage}));
   const key = JSON.stringify({brief,items,qty,limit});
   const ids = ranking?.key === key ? ranking.ids : undefined;
@@ -36,7 +36,13 @@ export default function Sourcing() {
     worker.current?.terminate();
     worker.current = null;
   }
-  useEffect(()=>()=>stop(),[]);
+  useEffect(()=>{
+    const q=new URLSearchParams(location.search)
+    if(q.get('q'))setBrief(q.get('q')!.slice(0,220))
+    if(q.get('qty'))setQty(q.get('qty')!)
+    if(q.get('budget'))setLimit(q.get('budget')!)
+    return ()=>stop()
+  },[]);
   function reset() {
     if (busy) stop();
     setBusy(false); setRanking(undefined); setStatus('');
@@ -67,13 +73,13 @@ export default function Sourcing() {
   const input = 'block w-full mt-2 rounded-xl border border-slate-300 p-3 text-base font-normal text-slate-900';
   return <div className="mx-auto max-w-6xl px-4 py-10 text-slate-900">
     <Link href="/marketplace" className="text-sm font-semibold">← Marketplace</Link>
-    <p className="mt-8 text-xs tracking-widest uppercase font-bold text-amber-800">PoolBuy / Sourcing lab</p>
+    <p className="mt-8 text-xs tracking-widest uppercase font-bold text-blue-800">PoolBuy / Sourcing lab</p>
     <h1 className="mt-2 text-4xl font-bold tracking-tight">Find a pool for your order</h1>
     <p className="mt-3 max-w-2xl text-slate-600">Check the total cost first. Then use a language model to rank the eligible sample offers by product fit.</p>
     <div className="mt-7 grid items-start gap-6 lg:grid-cols-5">
       <section className="rounded-2xl bg-white border border-slate-200 p-5 lg:col-span-2 space-y-5">
         <div className="flex flex-wrap gap-2">{examples.map(([label,text,count,amount])=>
-          <button key={label} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-amber-100"
+          <button key={label} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-blue-100"
             onClick={()=>{reset();setBrief(text);setQty(count);setLimit(amount);}}>{label}</button>)}</div>
         <label className="block text-sm font-bold">What are you buying?
           <textarea className={input} value={brief} rows={3} maxLength={220}
@@ -88,14 +94,14 @@ export default function Sourcing() {
         <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:run}
           className="w-full rounded-xl bg-slate-900 p-4 text-white font-semibold disabled:opacity-50">
           {busy?'Cancel AI ranking':'Rank with AI'}</button>
-        <p role="status" className="text-sm text-slate-600">{status || (!rows.length?'Enter positive whole numbers.':
+        <p role="status" className="text-sm text-slate-600">{status || (!rows.length?'Check your quantity and budget or try another product keyword.':
           !items.length?'No eligible pools. Check the limits below.':items.length===1?'One eligible offer. No model comparison needed.':
-          'Sorted by total price. AI compares descriptions and can miss requirements.')}</p>
+          'Shortlisted by keyword relevance. AI compares descriptions and can miss requirements.')}</p>
       </section>
       <section className="lg:col-span-3 space-y-4">
-        <h2 className="text-lg font-bold">{items.length} eligible · {rows.length} listings</h2>
+        <h2 className="text-lg font-bold">{items.length} eligible · {rows.length} shortlisted from {pools.length}</h2>
         {proof && <div className="rounded-2xl bg-slate-900 p-5 text-sm text-white space-y-2">
-          <h3 className="font-bold text-base text-amber-200">{!proof.shared.length || proof.negative ?
+          <h3 className="font-bold text-base text-blue-200">{!proof.shared.length || proof.negative ?
             'Review required · no confirmed match' : 'What the first listing supports'}</h3>
           {proof.shared.length > 0 && <p>Words in the listing · {proof.shared.join(', ')}</p>}
           {!!proof.absent.length && <p>Not found verbatim · {proof.absent.join(', ')}</p>}
@@ -105,7 +111,7 @@ export default function Sourcing() {
         {rows.map(({pool,product,reasons,amounts,details})=>
           <article key={pool.id} className={'rounded-2xl border p-5 '+(reasons.length?'bg-slate-50 border-slate-200':'bg-white border-emerald-200')}>
             <div className="flex justify-between gap-3 text-sm font-semibold">
-              <span className={reasons.length?'text-amber-800':'text-emerald-800'}>{reasons.length?reasons.join(' · '):
+              <span className={reasons.length?'text-blue-800':'text-emerald-800'}>{reasons.length?reasons.join(' · '):
                 ids?'AI rank '+(order(pool.id)+1):'Within budget'}</span>
               <span className="whitespace-nowrap">{money(amounts.totalAmount)}</span>
             </div>
@@ -116,9 +122,9 @@ export default function Sourcing() {
               <p className="mt-2">{product.description}</p>
               <p className="mt-2">{pool.pool_code} · {pool.reserved_qty} of {pool.moq} reserved · Minimum {pool.min_per_buyer}</p>
             </details>
-            <Link className="inline-block mt-4 font-semibold text-sm underline underline-offset-4" href={'/product/'+product.id}>Inspect product →</Link>
+            <Link className="inline-block mt-4 font-semibold text-sm underline underline-offset-4" href={'/product/'+product.id+'?qty='+qty}>Inspect product →</Link>
           </article>)}
-        <p className="text-xs text-slate-600">Estimates use the demo’s current prices, 2% fee and 18% GST. Shipping and future tier discounts are excluded. A high rank is relative and does not guarantee a match.</p>
+        <p className="text-xs text-slate-600">Estimates use the demo’s current prices, 2% fee and listing-specific GST. Shipping and future tier discounts are excluded. A high rank is relative and does not guarantee a match.</p>
       </section>
     </div>
   </div>;
