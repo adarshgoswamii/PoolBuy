@@ -3,9 +3,11 @@
 set -eu
 cd /preview
 case "$PORT" in ''|*[!0-9]*) exit 1;; esac
-host=${RENDER_EXTERNAL_HOSTNAME:-}
+host=${RAILWAY_PUBLIC_DOMAIN:-${RENDER_EXTERNAL_HOSTNAME:-}}
 if [ -n "$host" ]; then
-  echo "$host" | grep -Eq '^[A-Za-z0-9-]+\.onrender\.com$' || exit 1
+  case "$host" in *[!A-Za-z0-9.-]*) exit 1;; esac
+  printf '%s\n' "$host" | grep -Eq '^[A-Za-z0-9-]+\.(onrender\.com|up\.railway\.app)$' || exit 1
+  export POOLBUY_DEMO_HOST="$host"
   base="https://$host/"
 else
   base="http://127.0.0.1:$PORT/"
