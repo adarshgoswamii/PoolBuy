@@ -4,6 +4,7 @@ async function test(){
  const origin='http://127.0.0.1:8309'
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  try {
+  await require('./nearby.cjs')(origin)
   for(const width of [375,1440]){
    const page=await browser.newPage({viewport:{width,height:850}})
    page.setDefaultTimeout(7000)

@@ -1,0 +1,74 @@
+{{ header }}
+<style>
+#pb-local{max-width:1080px;margin:30px auto 60px;padding:0 18px;color:#172c49;font-size:16px;line-height:1.6}
+#pb-local .pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
+#pb-local section{padding:clamp(16px,3vw,28px);border:1px solid #dae5f4;border-radius:18px;margin:14px 0;background:white;min-width:0}
+#pb-local h1,#pb-local h2{font-weight:700;color:#132d50;margin:0 0 12px}
+#pb-local h1{font-size:clamp(26px,4vw,40px)}#pb-local h2{font-size:21px}
+#pb-local label{display:block;margin:12px 0;font-weight:600}
+#pb-local input,#pb-local select{display:block;width:100%;padding:11px;border-radius:8px;border:1px solid #9cb1cb;background:white;color:#172c49;font:inherit;font-weight:400}
+#pb-local a{color:#154da5;font-weight:600;overflow-wrap:anywhere}
+#pb-local button,#pb-local .go{display:inline-block;background:#1556ce;border:0;border-radius:9px;padding:10px 16px;color:white;font:inherit;font-weight:600;cursor:pointer;margin:6px 0}
+#pb-local small{display:block;font-size:14px;color:#425976}
+#pb-local progress{width:100%;accent-color:#1556ce;height:16px}
+#pb-local .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+</style>
+<main id="pb-local">
+  <div class="links"><a href="./">← Storefront</a><a href="#mine">My registrations</a><a href="https://poolbuy-six.vercel.app/source">AI sourcing lab</a></div>
+  <h1>Buy together nearby</h1>
+  <p>Find people interested in the same purchase. Five registrations unlock a group quote request.</p>
+  <small>Shared demo · One registration per browser session per group. Entries expire after 24 hours or when the demo restarts. No payment or contact details required.</small>
+  {% if message %}<p role="status" class="alert alert-info">{{ message }}</p>{% endif %}
+  {% if not ready %}<p role="alert">Shared groups require the demo database. You can still explore the <a href="https://poolbuy-six.vercel.app/groups">dealer simulator</a>.</p>{% endif %}
+  <div class="pb-grid">
+    <section>
+      <h2>Find your group</h2>
+      <form method="get" action="index.php" onsubmit="const z=this.elements.zone;if(/^[0-9]{6}$/.test(z.value))z.value='IN-'+z.value.slice(0,3)">
+        <input type="hidden" name="route" value="extension/poolbuy/nearby"><input type="hidden" name="language" value="en-gb">
+        <label>Product or brand<select name="item">{% for category, choices in catalog %}<optgroup label="{{ category }}">{% for choice in choices %}<option{% if choice == item %} selected{% endif %}>{{ choice }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+        <label>Area code<input name="zone" required maxlength="7" pattern="([1-9][0-9]{5}|[a-zA-Z]{2}-[a-zA-Z0-9]{2,4})" value="{{ zone }}" placeholder="226001 or GB-SW1"></label>
+        <small>Use a sample PIN or country and postal prefix. Indian PINs are grouped by their first three digits. This is an area match, not GPS distance.</small>
+        <label>Purchase window<select name="period">{% for code, label in periods %}<option value="{{ code }}"{% if period == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <button>Check demand</button>
+      </form>
+    </section>
+    <section style="background:#f3f8ff" aria-live="polite">
+      {% if zone and ready %}
+        <h2>{{ item }} · {{ zone }}</h2>
+        <p>{{ periods[period] }} · {% if count < 3 %}Fewer than 3 registrations{% else %}{{ count }} registrations{% endif %}</p>
+        {% if count >= 3 %}<progress max="5" value="{{ min(count,5) }}" aria-label="Group progress"></progress>
+        <p>{% if count >= 5 %}Group target reached. Review your requirements before requesting a quote.{% else %}{{ 5-count }} more to unlock a quote request.{% endif %}</p>{% endif %}
+        <form action="{{ path|e }}" method="post">
+          <input type="hidden" name="nonce" value="{{ nonce }}"><input type="hidden" name="zone" value="{{ zone }}">
+          <input type="hidden" name="item" value="{{ item }}"><input type="hidden" name="period" value="{{ period }}">
+          {% if joined %}<strong>You’re registered.</strong> <button name="action" value="leave" style="background:#465e7e">Withdraw</button>
+          {% else %}<button name="action" value="join">Register interest</button>{% endif %}
+        </form>
+        {% if joined and count >= 5 %}<a class="go" href="index.php?route=common/home&amp;language=en-gb&amp;pb_group={{ item|url_encode }}&amp;pb_buyers={{ count }}#pb-rfq-card">Draft a group quote request →</a>{% endif %}
+        <label>Group invitation<input readonly id="pb-share" value="{{ invite|e }}" onclick="this.select()"></label>
+        <div class="links"><button type="button" id="pb-copy">Copy link</button><a href="https://wa.me/?text={{ invite|url_encode }}" rel="noopener noreferrer" target="_blank">WhatsApp</a><a href="mailto:?subject=PoolBuy&amp;body={{ invite|url_encode }}">Email</a></div>
+        <small>Links share the area, product and timing. Each person chooses whether to join.</small>
+        <script>document.getElementById('pb-copy').onclick=async function(){const field=document.getElementById('pb-share');try{await navigator.clipboard.writeText(field.value);this.textContent='Copied'}catch{field.select();this.textContent='Copy selected text'}}</script>
+      {% else %}
+        <h2>Try a sample search</h2>
+        <p><a href="{{ path|e }}&amp;zone=IN-226&amp;item=Tata">Tata cars in Lucknow →</a></p>
+        <p><a href="{{ path|e }}&amp;zone=IN-600&amp;item=Air%20conditioner">Air conditioners in Chennai →</a></p>
+        <p><a href="{{ path|e }}&amp;zone=IN-560&amp;item=Laptop">Laptops in Bengaluru →</a></p>
+        <small>These shortcuts show actual demo registrations. No sample buyers are added.</small>
+      {% endif %}
+    </section>
+  </div>
+  {% if zone %}<section><h2>Demand in {{ zone }} · {{ periods[period] }}</h2>
+    {% for group in demand %}<p><a href="{{ path|e }}&amp;zone={{ zone }}&amp;period={{ period }}&amp;item={{ group.item|url_encode }}">{{ group.item }} · {{ group.n }} registrations →</a></p>
+    {% else %}Groups appear here after three registrations. Refresh to check again.{% endfor %}
+    <p><a href="{{ url|e }}">Refresh demand</a></p>
+  </section>{% endif %}
+  <section id="mine"><h2>My registrations</h2>
+    {% for entry in mine %}<p><a href="{{ entry.url|e }}">{{ entry.item }} · {{ entry.zone }} · {{ entry.when }} →</a></p>
+    {% else %}<p>No active registrations in this browser session.</p>{% endfor %}
+    <small>Reopen a group to share it, check progress or withdraw. Session expiry removes your access to these registrations.</small>
+  </section>
+  <section><h2>Explore deal terms</h2><p>Practice getting an offer, comparing savings and booking with simulated buyers. This walkthrough is separate from shared registrations.</p>
+  <div class="links"><a href="https://poolbuy-six.vercel.app/groups#calculator">Calculate savings</a><a href="https://poolbuy-six.vercel.app/groups">Try buyer and seller roles</a><a href="https://poolbuy-six.vercel.app/source">Compare catalog offers with AI</a></div></section>
+</main>
+{{ footer }}

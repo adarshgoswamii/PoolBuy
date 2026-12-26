@@ -1,7 +1,7 @@
 // Module worker. Lazy download, no generation or tools. Score each catalog passage
 // by the mean log probability of the same buyer query conditioned on that passage.
 let model, tokenizer, Tensor;
-async function load() {
+async function load(engine) {
   if (model) return;
   const runtime = await import(
     'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js'
@@ -10,7 +10,7 @@ async function load() {
   Tensor = runtime.Tensor;
   env.allowLocalModels = false;
   env.backends.onnx.wasm.numThreads = 1;
-  const repo = 'HuggingFaceTB/SmolLM2-135M-Instruct';
+  const repo = engine === 'qwen' ? 'onnx-community/Qwen2.5-0.5B-Instruct' : 'HuggingFaceTB/SmolLM2-135M-Instruct';
   tokenizer = await AutoTokenizer.from_pretrained(repo);
   model = await AutoModelForCausalLM.from_pretrained(repo,{
     device:'wasm',dtype:'q8',
@@ -45,9 +45,9 @@ async function score(passage, query) {
   }
 }
 
-self.onmessage = async ({data:{brief,items}}) => {
+self.onmessage = async ({data:{brief,items,engine}}) => {
   try {
-    await load();
+    await load(engine);
     const query = tokenizer.encode(' ' + brief.trim(),{add_special_tokens:false});
     if (query.length > 80) return postMessage({error:'Shorten the request to a single product description.'});
     const ranked = [];

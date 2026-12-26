@@ -1,4 +1,10 @@
 {{ header }}
+<nav aria-label="Buyer tools" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 12px;gap:8px 24px;background:#eff6ff;font-size:14px;font-weight:600;border-bottom:1px solid #dbeafe">
+  <a style="color:#1647a3" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb">Find a nearby group</a>
+  <a style="color:#1647a3" href="https://poolbuy-six.vercel.app/source">AI sourcing lab ↗</a>
+  <a style="color:#1647a3" href="https://poolbuy-six.vercel.app/groups#calculator">Savings calculator</a>
+  <a style="color:#1647a3" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb#mine">My groups</a>
+</nav>
 {# The PoolBuy landing page renders full width, outside the bootstrap container,
    so its hero and section bands can span the viewport. Layout module regions are
    preserved below so anything assigned to the Home layout still appears. #}
@@ -10,4 +16,12 @@
     <div id="content" class="col">{{ content_top }}{{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
+<script>
+(function(){
+  const params=new URLSearchParams(location.search), product=params.get('pb_group'), buyers=Number(params.get('pb_buyers'));
+  if(!product||product.length>36||!Number.isInteger(buyers)||buyers<5||buyers>100000)return;
+  const field=document.getElementById('rfq-product'),qty=document.getElementById('rfq-qty');
+  if(field&&qty){field.value=product;qty.value=String(buyers)}
+})();
+</script>
 {{ footer }}

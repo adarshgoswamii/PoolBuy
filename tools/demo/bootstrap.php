@@ -67,3 +67,13 @@ foreach (['addProduct', 'editProduct'] as $action) {
     $db->query("INSERT INTO oc_event (code,description,`trigger`,action,status,sort_order) VALUES
     ('pb_demo_$action','Ensure a current buying pool','admin/model/catalog/product.$action/after','extension/poolbuy/event/product.autoCreatePool',1,1)");
 }
+
+$db->query("CREATE TABLE IF NOT EXISTS oc_pb_interest (
+    member CHAR(64) NOT NULL,
+    zone VARCHAR(12) NOT NULL,
+    item VARCHAR(36) NOT NULL,
+    period VARCHAR(12) NOT NULL,
+    expires DATETIME NOT NULL,
+    PRIMARY KEY(member,zone,item,period),
+    INDEX demand(zone,item,period,expires), INDEX expiry(expires)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");

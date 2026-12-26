@@ -8,6 +8,10 @@ The [main entry link](https://poolbuy-six.vercel.app/) checks the OpenCart datab
 
 The [hosted OpenCart demo](deploy/README.md) rebuilds its sample database when the container starts. Use fictional details only. Free hosting can sleep and restart.
 
+## Shared local demand
+
+[Nearby groups](https://poolbuy-production.up.railway.app/index.php?route=extension/poolbuy/nearby&language=en-gb) stores aggregate demand in the demo MariaDB. Share the same link with separate browsers to check the threshold. Each anonymous session can register once per area, product and purchase window. No names, phone numbers or budget are saved with the registration. Exact counts start at three. At five, registered buyers can prefill a request for quotation and check it before submission. Counted sessions are not verified identities. Membership expires after 24 hours or on a demo reset. The separate dealer simulator has its own sample buyers.
+
 ## Run the OpenCart application
 
 The original PHP and Twig storefront, RFQ workflows and seller tools live in [upload](upload/). Use Docker Compose to start the isolated demo with MariaDB, product variants and tier pricing.
@@ -32,7 +36,7 @@ The public demo stores transactions in the current browser tab. Closing it reset
 
 Choose **Print shop** and select **Rank with AI**. Search first scores product keywords across the catalog. At most four eligible offers reach the model, with up to two exclusions shown separately. A 50-unit quote for the oversized blank totals ₹22,872 at its starting tier including 5% GST and a 2% fee, rounded to whole rupees. Lower the budget by one rupee to remove it from consideration.
 
-The public Next.js app uses sample data. The first AI run downloads roughly 150 MB from Hugging Face and jsDelivr. A browser worker runs quantized SmolLM2-135M-Instruct locally via Transformers.js and WebAssembly. No API key, account or Ollama installation is required for this demo. The app sends no brief to a hosted inference endpoint. Price comparison works independently if inference is cancelled or unavailable.
+The public Next.js app uses sample data. After SmolLM2 ranking, choose **Compare with Qwen** for an independent ranking from Qwen2.5-0.5B-Instruct (an additional ~512 MB of model weights). Both models score the same eligible passages in separate browser workers. The interface shows both ranks, flags disagreement and retains the first ranking if the second model fails. The first AI run downloads roughly 150 MB from Hugging Face and jsDelivr. A browser worker runs quantized SmolLM2-135M-Instruct locally via Transformers.js and WebAssembly. No API key, account or Ollama installation is required for this demo. The app sends no brief to a hosted inference endpoint. Price comparison works independently if inference is cancelled or unavailable.
 
 ### How an offer earns its rank
 

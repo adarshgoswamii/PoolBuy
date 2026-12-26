@@ -20,6 +20,7 @@ export default function Sourcing() {
   const [status,setStatus] = useState('');
   const [busy,setBusy] = useState(false);
   const [ranking,setRanking] = useState<{key:string,ids:string[]}>();
+  const [comparison,setComparison] = useState<{key:string,ids:string[]}>();
   const worker = useRef<Worker|null>(null);
   const timer = useRef<number|undefined>(undefined);
   const rows = shortlist(pools, brief, Number(qty), Number(limit));
@@ -70,29 +71,38 @@ export default function Sourcing() {
   },[]);
   function reset() {
     if (busy) stop();
-    setBusy(false); setRanking(undefined); setStatus('');
+    setBusy(false); setComparison(undefined); setRanking(undefined); setStatus('');
   }
-  function run() {
+  function run(second=false) {
     if (busy || items.length < 2 || !brief.trim()) return;
-    setRanking(undefined); setBusy(true); setStatus('Starting SmolLM2 in your browser…');
+    stop();
+    if (!second) setRanking(undefined);
+    setComparison(undefined);
+    const name=second?'Qwen2.5':'SmolLM2';
+    setBusy(true); setStatus('Starting '+name+' in your browser…');
     const fail = (message:string) => {
-      stop(); setBusy(false); setStatus(message + ' Showing the price comparison.');
+      stop(); setBusy(false); setStatus(name+': '+message+(second?' Keeping the original ranking.':' Showing the price comparison.'));
     };
     try {
-      const w = worker.current ?? new Worker('/poolbuy-ranker.js',{type:'module'});
+      const w = new Worker('/poolbuy-ranker.js',{type:'module'});
       worker.current = w;
-      timer.current = window.setTimeout(()=>fail('Model timed out.'),180000);
+      timer.current = window.setTimeout(()=>fail('Model timed out.'),second?480000:180000);
       w.onerror = ()=>fail('Could not start the browser model.');
       w.onmessage = ({data})=>{
         if (worker.current !== w) return;
-        if (data.status) return setStatus(data.status);
+        if (data.status) return setStatus(name+' · '+data.status);
         if (data.error) return fail(data.error);
         if (!validRanking(items.map(item=>item.id),data.ids)) return fail('Invalid model response.');
-        window.clearTimeout(timer.current);
+        stop();
+        if(second){
+          setComparison({key,ids:data.ids});
+          setStatus(data.ids[0]===ids?.[0]?'Both models prefer the same offer. Verify its specifications.':'Models disagree on the top offer. Compare the evidence before choosing.');
+          return setBusy(false);
+        }
         setRanking({key,ids:data.ids}); setBusy(false);
         setStatus('Ranked by SmolLM2. Review the product details before choosing.');
       };
-      w.postMessage({brief,items});
+      w.postMessage({brief,items,engine:second?'qwen':'smol'});
     } catch { fail('This browser could not run the model.'); }
   }
   const input = 'block w-full mt-2 rounded-xl border border-slate-300 p-3 text-base font-normal text-slate-900';
@@ -116,9 +126,15 @@ export default function Sourcing() {
             value={limit} onChange={e=>{reset();setLimit(e.target.value);}}/></label>
         </div>
         <p className="text-sm text-slate-600">Optional AI runs on this device. The first use downloads about 150 MB of model and runtime files. Your brief stays in the browser.</p>
-        <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:run}
+        <button disabled={!busy && (items.length < 2 || !brief.trim())} onClick={busy?reset:()=>run()}
           className="w-full rounded-xl bg-slate-900 p-4 text-white font-semibold disabled:opacity-50">
           {busy?'Cancel AI ranking':'Rank with AI'}</button>
+        {ids && !busy && <div className="rounded-xl bg-blue-50 p-4 space-y-2">
+          <strong>Independent second opinion</strong>
+          <p className="text-sm">Qwen2.5 0.5B compares the same offers on this device. First use downloads another 512 MB plus runtime files. Best on desktop with Wi-Fi.</p>
+          <button className="outlineBtn" onClick={()=>run(true)}>Compare with Qwen</button>
+        </div>}
+        <Link className="block text-blue-700 font-semibold" href={'/groups?'+new URLSearchParams({q:brief,qty,budget:limit}).toString()}>Plan a group order with these details →</Link>
         {local&&<button className="outlineBtn" onClick={review} disabled={reviewing||!items.length}>{reviewing?'Reviewing…':'Get local Qwen, Llama & Gemma review'}</button>}
         <p role="status"  className="text-sm text-slate-600">{status || (!rows.length?'Check your quantity and budget or try another product keyword.':
           !items.length?'No eligible pools. Check the limits below.':items.length===1?'One eligible offer. No model comparison needed.':
@@ -136,6 +152,9 @@ export default function Sourcing() {
         </div>}
         {rows.map(({pool,product,reasons,amounts,details})=>
           <article key={pool.id} className={'rounded-2xl border p-5 '+(reasons.length?'bg-slate-50 border-slate-200':'bg-white border-emerald-200')}>
+            {ids?.includes(pool.id) && comparison?.key===key && <p className="text-blue-800 font-bold mb-2">
+              SmolLM2 #{ids.indexOf(pool.id)+1} · Qwen #{comparison.ids.indexOf(pool.id)+1}
+            </p>}
             <div className="flex justify-between gap-3 text-sm font-semibold">
               <span className={reasons.length?'text-blue-800':'text-emerald-800'}>{reasons.length?reasons.join(' · '):
                 ids?'AI rank '+(order(pool.id)+1):'Within budget'}</span>
