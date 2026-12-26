@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useMarketplace } from '@/context/MarketplaceContext';
-import { compareOffers, validRanking } from '@/lib/sourcing';
+import { compareOffers, evidence, validRanking } from '@/lib/sourcing';
 
 const examples = [
   ['Print shop','Heavy black cotton T-shirts for screen printing','50','25000'],
@@ -28,6 +28,8 @@ export default function Sourcing() {
   const ids = ranking?.key === key ? ranking.ids : undefined;
   const order = (id:string) => ids?.includes(id) ? ids.indexOf(id) : 100;
   if (ids) rows.sort((a,b)=>order(a.pool.id)-order(b.pool.id));
+
+  const proof = ids && rows[0] ? evidence(brief,rows[0].passage) : undefined;
 
   function stop() {
     window.clearTimeout(timer.current);
@@ -92,6 +94,14 @@ export default function Sourcing() {
       </section>
       <section className="lg:col-span-3 space-y-4">
         <h2 className="text-lg font-bold">{items.length} eligible · {rows.length} listings</h2>
+        {proof && <div className="rounded-2xl bg-slate-900 p-5 text-sm text-white space-y-2">
+          <h3 className="font-bold text-base text-amber-200">{!proof.shared.length || proof.negative ?
+            'Review required · no confirmed match' : 'What the first listing supports'}</h3>
+          {proof.shared.length > 0 && <p>Words in the listing · {proof.shared.join(', ')}</p>}
+          {!!proof.absent.length && <p>Not found verbatim · {proof.absent.join(', ')}</p>}
+          {proof.negative && <p>Check exclusions manually. Ranking cannot enforce them.</p>}
+          {!proof.shared.length && <p>No specific words overlap. The closest offer may be unrelated.</p>}
+        </div>}
         {rows.map(({pool,product,reasons,amounts,details})=>
           <article key={pool.id} className={'rounded-2xl border p-5 '+(reasons.length?'bg-slate-50 border-slate-200':'bg-white border-emerald-200')}>
             <div className="flex justify-between gap-3 text-sm font-semibold">
