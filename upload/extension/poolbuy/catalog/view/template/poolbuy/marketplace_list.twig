@@ -1,7 +1,13 @@
 {% if pools %}
   <div class="pb-grid pb-grid-cards pb-mb-xl">
     {% for pool in pools %}
-      <article class="pb-card pb-card--interactive">
+      <article class="pb-card pb-card--interactive"
+        {% if pool.is_open and pool.currency_code == 'INR' %}
+          data-pb-title="{{ pool.title|escape }}" data-unit="{{ pool.unit_label|escape }}"
+          data-price="{{ pool.unit_price }}" data-remaining="{{ pool.remaining }}"
+          data-min="{{ pool.min_qty_per_buyer }}" data-max="{{ pool.max_qty_per_buyer }}"
+          data-verified="{{ pool.verified_seller ? '1' : '0' }}"
+        {% endif %}>
         <div class="pb-card__media">
           {# The first row of cards is above the fold, so those images are fetched
              eagerly and given fetchpriority; lazy-loading them would delay the
