@@ -1,0 +1,41 @@
+name: Render demo container
+on:
+  push:
+    branches: [verify/public-sourcing, main]
+    paths: ['deploy/**', 'render.yaml', '.github/workflows/render-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build isolated demo
+        run: docker build -f deploy/Dockerfile -t poolbuy-demo .
+      - name: Check routing, catalog and navigation under a memory cap
+        run: |
+          set -eu
+          docker run -d --memory=512m --memory-swap=512m --name store -p 127.0.0.1:8309:8309 -e PORT=8309 poolbuy-demo
+          trap 'docker logs --tail=35 store; docker rm -f store' EXIT
+          base=http://127.0.0.1:8309
+          for n in {1..60}; do
+            curl -sf "$base/healthz" | grep -q ready && break
+            test "$(docker inspect -f '{{.State.Running}}' store)" = true
+            sleep 2
+          done
+          curl -fsS "$base/healthz" | grep ready
+          for path in /admin/index.php /config.php /install/ /system/storage/logs/error.log; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$base$path")" = 404
+          done
+          curl -fsS "$base/" -o /tmp/page
+          grep -q pb-features /tmp/page
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node tools/demo/navigation.cjs
+          node tools/demo/verify-registration.js
+          docker stats --no-stream store

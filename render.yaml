@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: poolbuy-opencart
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
