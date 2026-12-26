@@ -30,7 +30,7 @@ export function SaveProduct({id}:{id:string}){
 }
 const sections=[
  ['Buyers',['All products','/marketplace'],['AI comparison','/source'],['Request a quote','/groups'],['Orders & savings','/buyer/dashboard']],
- ['Group buying',['Nearby groups','/groups'],['Savings calculator','/groups#calculator'],['Track quotes & bookings','/groups#mine'],['How buying works','/protocol']],
+ ['Group buying',['Shared registrations','https://poolbuy-production.up.railway.app/index.php?route=extension/poolbuy/nearby&language=en-gb'],['Nearby groups','/groups'],['Savings calculator','/groups#calculator'],['Track quotes & bookings','/groups#mine'],['How buying works','/protocol']],
  ['Sellers',['Manage wholesale pools','/seller/pools'],['Quote local buyers','/groups#mine']]
 ] as const
 export default function Shortcuts(){

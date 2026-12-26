@@ -23,9 +23,13 @@ export default function Sourcing() {
   const [comparison,setComparison] = useState<{key:string,ids:string[]}>();
   const worker = useRef<Worker|null>(null);
   const timer = useRef<number|undefined>(undefined);
-  const rows = shortlist(pools, brief, Number(qty), Number(limit));
+  const [required,setRequired]=useState('');
+  const normalize=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const must=required.split(',').map(normalize).filter(Boolean);
+  const candidates=pools.filter(p=>must.every(term=>(' '+normalize(p.product?.title||'')+' ').includes(' '+term+' ')));
+  const rows = shortlist(candidates, brief, Number(qty), Number(limit));
   const items = rows.filter(row=>!row.reasons.length).map(row=>({id:row.pool.id,passage:row.passage}));
-  const key = JSON.stringify({brief,items,qty,limit});
+  const key = JSON.stringify({brief,items,qty,limit,required});
   const ids = ranking?.key === key ? ranking.ids : undefined;
   const order = (id:string) => ids?.includes(id) ? ids.indexOf(id) : 100;
   if (ids) rows.sort((a,b)=>order(a.pool.id)-order(b.pool.id));
@@ -115,10 +119,14 @@ export default function Sourcing() {
       <section className="rounded-2xl bg-white border border-slate-200 p-5 lg:col-span-2 space-y-5">
         <div className="flex flex-wrap gap-2">{examples.map(([label,text,count,amount])=>
           <button key={label} className="rounded-full bg-slate-100 px-3 py-2 text-xs font-semibold hover:bg-blue-100"
-            onClick={()=>{reset();setBrief(text);setQty(count);setLimit(amount);}}>{label}</button>)}</div>
+            onClick={()=>{reset();setRequired('');setBrief(text);setQty(count);setLimit(amount);}}>{label}</button>)}</div>
         <label className="block text-sm font-bold">What are you buying?
           <textarea className={input} value={brief} rows={3} maxLength={220}
             onChange={e=>{reset();setBrief(e.target.value);}} /></label>
+        <label className="block text-sm font-bold">Required title phrases (optional)
+          <input className={input} placeholder="e.g. cotton, 240 GSM" maxLength={100} value={required} onChange={e=>{reset();setRequired(e.target.value)}}/>
+          <span className="block font-normal mt-2 text-slate-600">Separate phrases with commas. Every phrase must appear in the product title before AI ranking.</span>
+        </label>
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm font-bold">Units<input type="number" min="1" max="100000" className={input}
             value={qty} onChange={e=>{reset();setQty(e.target.value);}}/></label>
@@ -142,6 +150,22 @@ export default function Sourcing() {
       </section>
       <section className="lg:col-span-3 space-y-4">
         <h2 className="text-lg font-bold">{items.length} eligible · {rows.length} shortlisted from {pools.length}</h2>
+        {items.length>0 && <details className="rounded-xl border bg-white p-4">
+          <summary className="cursor-pointer font-bold">Review and export your shortlist</summary>
+          <p className="text-sm my-3">Includes costs, literal evidence, missing terms and available model ranks. Check units, shipping and availability with the seller.</p>
+          <button type="button" className="outlineBtn" onClick={()=>{
+            const offers=rows.filter(r=>!r.reasons.length).map(r=>({
+              code:r.pool.pool_code,title:r.product.title,unit:r.product.attributes.unit||'Units',
+              estimateINR:r.amounts,listingEvidence:evidence(brief,r.passage),
+              smolLM2:ids?ids.indexOf(r.pool.id)+1:null,
+              qwen:comparison?.key===key?comparison.ids.indexOf(r.pool.id)+1:null
+            }))
+            const file=new Blob([JSON.stringify({demo:true,brief,requiredTitlePhrases:must,quantity:Number(qty),budgetINR:Number(limit),offers},null,2)],{type:'application/json'})
+            const url=URL.createObjectURL(file)
+            const a=document.createElement('a');a.href=url;a.download='PoolBuy-shortlist.json';a.click()
+            setTimeout(()=>URL.revokeObjectURL(url),1500)
+          }}>Download comparison JSON</button>
+        </details>}
         {proof && <div className="rounded-2xl bg-slate-900 p-5 text-sm text-white space-y-2">
           <h3 className="font-bold text-base text-blue-200">{!proof.shared.length || proof.negative ?
             'Review required · no confirmed match' : 'What the first listing supports'}</h3>
@@ -168,6 +192,15 @@ export default function Sourcing() {
               <p className="mt-2">{product.description}</p>
               <p className="mt-2">{pool.pool_code} · {pool.reserved_qty} of {pool.moq} reserved · Minimum {pool.min_per_buyer}</p>
             </details>
+            {!reasons.length && <details className="mt-3 text-sm"><summary className="cursor-pointer font-semibold">Draft a seller request</summary>
+              <textarea readOnly aria-label={'Quote request for '+product.title} className={input} rows={7} onFocus={e=>e.target.select()} value={[
+                'Please quote '+qty+' × '+product.title+' ('+pool.pool_code+').',
+                'Buyer requirements: '+brief,
+                'Please confirm '+(evidence(brief,[product.title,details,product.description].join(' ')).absent.join(', ')||'the exact specification')+'.',
+                'Include the selling unit, available stock, shipping, GST, warranty, lead time and final delivered total.'
+              ].join('\n')}/>
+              <p>Review and copy this draft. Nothing is sent automatically.</p>
+            </details>}
             <Link className="inline-block mt-4 font-semibold text-sm underline underline-offset-4" href={'/product/'+product.id+'?qty='+qty}>Inspect product →</Link>
           </article>)}
         <p className="text-xs text-slate-600">Estimates use the demo’s current prices, 2% fee and listing-specific GST. Shipping and future tier discounts are excluded. A high rank is relative and does not guarantee a match.</p>
