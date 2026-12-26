@@ -8,7 +8,7 @@ PoolBuy is a wholesale marketplace built on OpenCart. Buyers combine smaller ord
 
 ## Buyer sourcing assistant · portfolio extension
 
-[Try the sample](tools/poolbuy/sourcing.html) · [Matching code](upload/extension/poolbuy/catalog/view/javascript/sourcing.js) · [Tests](tools/poolbuy/sourcing.test.cjs)
+[Multi-model backend and quickstart](tools/poolbuy/review/) · [Sample source](tools/poolbuy/sourcing.html) · [Matching code](upload/extension/poolbuy/catalog/view/javascript/sourcing.js) · [Tests](tools/poolbuy/sourcing.test.cjs)
 
 A buyer needs 20 reusable steel bottles for ₹5,000. A plastic bottle fits the budget, a premium flask costs too much, and one steel offer only has 12 units left. Which listings deserve a closer look?
 
@@ -16,9 +16,15 @@ A buyer needs 20 reusable steel bottles for ₹5,000. A plastic bottle fits the 
 2. **Match** the buyer’s product brief against eligible titles using Qwen 2.5 3B through local Ollama. Only the brief, temporary IDs, titles and unit labels enter the model request. Leave personal information out of the brief.
 3. **Review** suggested listings alongside all other offers. The client discards unknown IDs, duplicates and evidence missing from the title. A matching substring cannot prove suitability. Check the product, unit and current terms before joining.
 
-### Run without OpenCart
+### Optional second opinion
 
-From the repository root, run `python3 -m http.server 8012 --bind 127.0.0.1` and open [the sample locally](http://127.0.0.1:8012/tools/poolbuy/sourcing.html). Four fictional offers exercise the same JavaScript as the marketplace. Limit checks work without a model.
+Run `node tools/poolbuy/review/server.cjs` and open [the local lab](http://127.0.0.1:8012/). Install the [three local models](tools/poolbuy/review/README.md) to compare Qwen and Llama and request a Gemma review only for offers with one supporting vote. Suggestions require two votes with catalog evidence. Without inference the lab still shows budget and capacity checks.
+
+The [Node.js service](tools/poolbuy/review/engine.cjs) shares concurrent duplicate requests, limits competing work and isolates model failures with deadlines and per-model circuit breakers. [HTTP tests](tools/poolbuy/review/review.test.cjs) exercise failure and recovery paths. A [bilingual evaluation](tools/poolbuy/review/evaluate.cjs) compares the single-model and multi-model decisions.
+
+### Single-model alternative without OpenCart
+
+Use the same local lab and choose **Find with local AI**. Four fictional offers exercise the same JavaScript as the marketplace. Limit checks work without a model.
 
 For semantic matching, start [Ollama](https://ollama.com/), run `ollama pull qwen2.5:3b` and choose **Find with local AI**. Try changing the brief to “स्कूल के लिए स्टील की पानी की बोतलें चाहिए, प्लास्टिक नहीं”. Then lower the budget to ₹4,000 and check why none of the steel offers qualify.
 
