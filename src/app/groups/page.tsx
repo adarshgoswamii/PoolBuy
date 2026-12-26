@@ -10,7 +10,7 @@ const phases=['Registered','Offer received','Spot booked','Purchased','Refunded'
 type Entry={id:string,area:string,kind:string,brand:string,model:string,qty:number,budget:number,time:string,finance:string,stage:number,count:number,discount:number,bonus:string,alerts:boolean}
 const key='poolbuy-local-v1'
 const clean=(s:string)=>s.toLowerCase().trim().replace(/\s+/g,' ')
-const savings=(budget:number,count:number)=>Math.round(budget*Math.min(15,count<5?0:5+Math.floor((count-5)/2))/100)
+const savings=(budget:number,count:number,category:string)=>category==='Cars'?Math.min(budget,count>=10?25000:count>=6?20000:count>=5?15000:0):Math.round(budget*Math.min(15,count<5?0:5+Math.floor((count-5)/2))/100)
 export default function Groups(){
  const {role,switchRole}=useAuth()
  const [list,L]=useState<Entry[]>([]),[area,A]=useState(areas[0]),[kind,K]=useState(types[0]),[brand,B]=useState('Tata'),[model,M]=useState(''),[budget,P]=useState(800000),[qty,Q]=useState(1),[size,S]=useState(5),[ta,T]=useState(false),[msg,F]=useState('')
@@ -46,16 +46,22 @@ export default function Groups(){
    e.preventDefault()
    if(existing||!brand.trim()||!model.trim())return F('Enter a distinct brand and product.')
    const data=new FormData(e.currentTarget)
-   save([{id:crypto.randomUUID(),area,kind,brand:brand.trim(),model:model.trim(),budget,qty,time:String(data.get('time')),finance:String(data.get('finance')),count:5,stage:0,discount:0,bonus:'',alerts:true},...list],'Group unlocked. Switch to seller to submit a quote.')
+   save([{id:crypto.randomUUID(),area,kind,brand:brand.trim(),model:model.trim(),budget,qty,time:String(data.get('flight')||data.get('time')),finance:String(data.get('finance')),count:5,stage:0,discount:0,bonus:'',alerts:true},...list],'Group unlocked. Switch to seller to submit a quote.')
    document.getElementById('mine')?.scrollIntoView()
  }}>
  <h2 className="text-xl font-bold">{t('Plan a purchase','வாங்கும் திட்டம்')}</h2>
+ <div className="flex flex-wrap gap-2">
+ {([['Cars','Hyundai','Creta',1100000,1],['Cars','Tata','Nexon',800000,1],['Home appliances','LG','1.5 ton AC',35000,1],['Group passes','Sample clinic','Family dental check-up',2500,5],['Flights','Any airline','Lucknow to Delhi',12000,2]] as const).map(([category,supplier,product,amount,quantity])=>
+ <button type="button" className="rounded-full bg-blue-50 text-blue-800 px-3 py-2 text-sm" key={product} onClick={()=>{K(category);B(supplier);M(product);P(amount);Q(quantity);S(5);F('')}}>{product}</button>)}
+ </div>
  <label className="block">{t('Area / PIN','பகுதி')}<select className="field" value={area} onChange={e=>A(e.target.value)}>{areas.map(x=><option key={x}>{x}</option>)}</select></label>
  <label className="block">{t('Category','வகை')}<select className="field" value={kind} onChange={e=>{K(e.target.value);B('');M('')}}>{types.map(x=><option key={x}>{x}</option>)}</select></label>
  <label className="block">{t('Brand or supplier','பிராண்ட்')}<input className="field" maxLength={48} required value={brand} onChange={e=>B(e.target.value)}/></label>
  <label className="block">{t('Model or requirement','மாடல் அல்லது தேவை')}<input className="field" maxLength={220} required value={model} onChange={e=>M(e.target.value)}/></label>
- <div className="grid grid-cols-2 gap-3"><label>{t('Budget ₹','பட்ஜெட் ₹')}<input className="field" type="number" required min={100} max={1000000000} value={budget||''} onChange={e=>P(+e.target.value)}/></label><label>{t('Quantity','எண்ணிக்கை')}<input className="field" type="number" min={1} required max={100000} value={qty||''} onChange={e=>Q(+e.target.value)}/></label></div>
- <div className="grid grid-cols-2 gap-3"><label>{t('When','எப்போது')}<select className="field" name="time"><option>This week</option><option>This month</option><option>Within 90 days</option></select></label><label>{t('Payment','பணம்')}<select name="finance" className="field"><option>Direct</option><option>Finance needed</option></select></label></div>
+ <button className="text-blue-700 text-sm" type="button" onClick={()=>{if(!brand.trim())B('Any supplier');M('Open to suggestions')}}>Not decided yet</button>
+ {kind==='Flights'&&<label className="block">Approximate departure<input className="field" name="flight" type="date" required min={new Date().toISOString().slice(0,10)}/></label>}
+ <div className="grid grid-cols-2 gap-3"><label>{t('Budget ₹','பட்ஜெட் ₹')}<input className="field" type="number" required min={100} max={1000000000} value={budget||''} onChange={e=>P(+e.target.value)}/></label><label>{kind==='Flights'?'Travellers':t('Quantity','எண்ணிக்கை')}<input className="field" type="number" min={1} required max={100000} value={qty||''} onChange={e=>Q(+e.target.value)}/></label></div>
+ <div className="grid grid-cols-2 gap-3"><label>{t('When','எப்போது')}<select className="field" name="time"><option>This week</option><option>This month</option><option>Within 90 days</option><option>3–6 months</option><option>Just exploring</option></select></label><label>{t('Payment','பணம்')}<select name="finance" className="field"><option>Direct</option><option>Finance needed</option></select></label></div>
  <button className="cta" disabled={existing||!brand.trim()||!model.trim()}>{existing?t('Already registered','பதிவு செய்யப்பட்டது'):t('Register interest','பதிவு செய்க')}</button>
  </form>
  <div className="space-y-5">
@@ -64,9 +70,13 @@ export default function Groups(){
  <p>{existing?'Group unlocked':t('Join as the fifth buyer to request a dealer offer.','ஐந்தாவது வாங்குபவராக சேரவும்.')}</p></section>
  <section id="calculator" className="panel space-y-4"><h2 className="text-xl font-bold">{t('Savings calculator','சேமிப்பு கணக்கீடு')}</h2>
  <label className="block">{size} {t('buyers','வாங்குபவர்கள்')}<input type="range" min="1" max="30" className="block w-full my-4" value={size} onChange={e=>S(+e.target.value)}/></label>
- <p className="headline text-blue-700">{money(savings(budget,size))} {t('saved','சேமிப்பு')}</p><p>{money(budget-savings(budget,size))} {t('estimated total','மதிப்பீடு')}</p>
- <small>Illustrative discount starts at 5% for five buyers and rises by one point per two additional buyers, up to 15%. Seller quotes are separate.</small></section>
+ <p className="headline text-blue-700">{money(savings(budget,size,kind))} {t('saved','சேமிப்பு')}</p><p>{money(budget-savings(budget,size,kind))} {t('estimated total','மதிப்பீடு')}</p>
+ {kind==='Cars'?<div className="space-y-2"><p>Sample car offer per buyer</p><ol className="list-disc pl-5"><li>5 buyers · ₹15,000 off</li><li>6 buyers · ₹20,000 off</li><li>10 buyers · ₹25,000 off and accessories</li></ol><strong>{size<5?5-size+' more to unlock savings':size<6?'One more buyer adds up to ₹5,000':size<10?10-size+' more to unlock accessories':'Accessories unlocked'}</strong><small className="block">Illustration only. No dealer commitment.</small></div>:<small>Illustrative discount starts at 5% for five buyers and rises by one point per two additional buyers, up to 15%. Seller quotes are separate.</small>}</section>
  </div></div>
+ <div className="flex flex-wrap gap-4 text-sm font-bold text-blue-700">
+ <a href="https://poolbuy-production.up.railway.app/index.php?route=extension/poolbuy/nearby&language=en-gb">Open shared registrations →</a>
+ <Link href={'/source?'+new URLSearchParams({q:model.slice(0,220),qty:String(qty),budget:String(budget)}).toString()}>Check wholesale offers with AI →</Link>
+ </div>
  <section id="mine" className="space-y-4 scroll-mt-4"><div className="flex flex-wrap justify-between gap-3"><h2 className="headline">My PoolBuy</h2><button className="outlineBtn" onClick={()=>switchRole(role==='seller'?'buyer':'seller')}>{role==='seller'?'Switch to buyer':'Switch to seller'}</button></div>
  <p role="status">{msg||(!list.length?'Your registrations and in-app alerts will appear here.':'')}</p>
  {list.map(r=>{
