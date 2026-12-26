@@ -20,7 +20,7 @@ jobs:
         run: |
           set -eu
           docker run -d --memory=512m --memory-swap=512m --name store -p 127.0.0.1:8309:8309 -e PORT=8309 poolbuy-demo
-          trap 'docker logs --tail=35 store; docker rm -f store' EXIT
+          trap 'docker logs --tail=65 store; docker rm -f store' EXIT
           base=http://127.0.0.1:8309
           for n in {1..60}; do
             curl -sf "$base/healthz" | grep -q ready && break
