@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // 6. Escape Key Closes Menu and Returns Focus
-  document.addEventListener('keydown', function(e) {
+  window.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
       if (isOpen) {
         closeMegaMenu(true);
@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       closeMobileDrawer();
     }
-  });
+  }, true); // Capture before dropdown handlers consume Escape.
 
   // 7. Mobile Drawer Navigation (< 992px)
   const mobileDrawer = document.getElementById('pbMobileCatDrawer');
