@@ -20,7 +20,12 @@
       #pb-assist [hidden]{display:none}
     </style>
     <div class="pb-ai-head"><strong id="pb-assist-title">PoolBuy · Smart sourcing</strong><button aria-label="Close">✕</button></div>
-    <input type="search" maxlength="160" aria-label="Describe a product" placeholder="Try cotton T-shirts or running shoes">
+    <input type="search" maxlength="160" aria-label="Describe a product" placeholder="Try 50 cotton T-shirts under ₹25,000">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+      <button type="button" data-apply>Apply request</button>
+      <button type="button" data-reset>Start over</button>
+    </div>
+    <small data-summary aria-live="polite">Use Apply request to set filters. Follow up with “make it 40” or “budget ₹20,000”.</small>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label style="flex:1">Quantity<input class="form-control" id="pb-amount" type="number" min="1" max="1000000" placeholder="Minimum"></label>
       <label style="flex:1">Total budget ₹<input class="form-control" id="pb-budget" type="number" min="1" placeholder="Optional"></label>
@@ -126,6 +131,52 @@
       active.postMessage({brief:query.value.trim(),items:matches.map(({id,title})=>({id,passage:title}))});
     } catch { fail(); }
   };
+  // Parse explicit instructions locally. Keep numeric filters editable and inspectable.
+  const summary = find('[data-summary]');
+  const hint = summary.textContent;
+  let previous = '';
+  function applyRequest() {
+    let text = query.value.trim();
+    const cost = /\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\s*(k|lakh)?\b/i;
+    const money = text.match(cost);
+    if (money) {
+      const n = Number(money[1].replaceAll(',', '')) *
+        ({k:1000,lakh:100000}[money[2]?.toLowerCase()] || 1);
+      if (!Number.isSafeInteger(n) || n < 1 || /[.]\d/.test(text.slice(money.index + money[0].length, money.index + money[0].length + 2)) ||
+          (money[1].includes(',') && !/^\d{1,3}(?:,\d{2,3})*,\d{3}$/.test(money[1]))) {
+        summary.textContent = 'Enter a whole rupee budget in the field below.';
+        return;
+      }
+      text = text.replace(cost, ' ').trim();
+      budget.value = n;
+    }
+    text = text.replace(/^(?:find|show me|i need|i want|buy|please find)\s+/i,'')
+      .replace(/\s*(?:including gst|with gst)$/i,'').trim();
+    const count = /^(?:(?:make it|quantity|qty)\s+)?(\d{1,7})(?:\s+(?:units?|pieces?|pcs)\b)?(?:\s+|$)(?!gsm\b|kg\b|mm\b|ml\b|litres?\b|inch\b)/i;
+    const quantity = text.match(count);
+    if (quantity) {
+      amount.value = quantity[1];
+      text = text.slice(quantity[0].length).trim();
+    }
+    if (text) previous = text;
+    query.value = previous;
+    summary.textContent = previous ?
+      'Looking for ' + previous + ' · ' + (amount.value || 'minimum') + ' per listing · ' +
+      (budget.value ? 'up to ₹' + Number(budget.value).toLocaleString('en-IN') : 'no budget cap') +
+      '. Check sizes and colours with the seller.' : 'Add a product name to continue.';
+    search();
+  }
+  find('[data-apply]').onclick = applyRequest;
+  query.onkeydown = event => {
+    if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); applyRequest(); }
+  };
+  find('[data-reset]').onclick = () => {
+    previous = query.value = required.value = amount.value = budget.value = '';
+    summary.textContent = hint;
+    search();
+    query.focus();
+  };
+  dialog.addEventListener('input', () => { summary.textContent = hint; });
   amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = search;
   find('.pb-ai-head button').onclick = () => dialog.close();
   dialog.onkeydown = event => {
@@ -141,6 +192,9 @@
     input.after(button);
     button.onclick = async () => {
       query.value = (input.value || document.querySelector('.pb-pdp-title')?.textContent.trim() || '').slice(0,160);
+      previous = '';
+      summary.textContent = hint;
+      amount.value = budget.value = required.value = '';
       dialog.showModal();
       query.focus();
       if (!catalog) {
@@ -155,7 +209,7 @@
       }
       scope.checked = !!category && catalog.some(row => row.slice(5).includes(category));
       scope.parentElement.hidden = !scope.checked;
-      search();
+      if (input.value) applyRequest(); else search();
     };
   }
 })();

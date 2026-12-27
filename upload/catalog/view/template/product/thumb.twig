@@ -18,9 +18,13 @@
     </div>
     <a href="{{ href }}" class="d-flex align-items-center justify-content-center p-2" style="height: 180px; background: #FFFFFF; text-decoration: none;">
       {% if not thumb or '/placeholder-' in thumb or '/no_image-' in thumb %}
-        <span class="text-muted small">Product photo pending</span>
+        <span class="text-muted small">Photo unavailable</span>
       {% else %}
-      <img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain; aspect-ratio: 1/1;" loading="lazy"/>
+      <img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" class="img-fluid" style="max-height: 100%; max-width: 100%; object-fit: contain; aspect-ratio: 1/1;" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false;if(this.nextElementSibling.nextElementSibling)this.nextElementSibling.nextElementSibling.hidden=true;"/>
+      <span class="text-muted small" hidden>Photo unavailable</span>
+      {% if 'illustrations/' in thumb %}
+        <small class="position-absolute bottom-0 end-0 bg-white text-muted px-2" style="font-size:11px;">AI illustration</small>
+      {% endif %}
       {% endif %}
     </a>
   </div>

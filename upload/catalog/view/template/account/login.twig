@@ -99,6 +99,7 @@
         <p class="pb-auth-panel-subtext">Sign in to access B2B factory pricing and collaborative pool orders</p>
 
         <form id="pb-auth-form-login" action="{{ login }}" method="post" novalidate>
+<p role="note" style="font-size:14px;color:#154875;background:#eef6ff;padding:10px;border-radius:8px">Demo data resets on restart. Use fictional details and a unique test password.</p>
           <div class="pb-auth-step-body pb-auth-card-body-login">
             <!-- Email Field with Floating Label -->
             <div class="pb-auth-field">
@@ -166,6 +167,7 @@
         <div id="pb-auth-reg-alert" class="alert alert-danger" style="display: none;"></div>
 
         <form id="pb-auth-form-register" action="index.php?route=extension/poolbuy/auth.register" method="post" novalidate>
+<p role="note" style="font-size:14px;color:#154875;background:#eef6ff;padding:10px;border-radius:8px">Demo data resets on restart. Use fictional details and a unique test password.</p>
           <input type="hidden" name="pb_register_token" value="{{ pb_register_token|escape('html_attr') }}"/>
           <input type="hidden" name="customer_group_id" id="pb-auth-customer-group-id" value="1"/>
           <input type="hidden" name="country_id" value="99"/>
@@ -501,9 +503,9 @@
 
     <!-- Mobile Slim Trust Strip (Visible below 1024px width) -->
     <div class="pb-auth-mobile-trust-strip">
-      <span><i class="fa-solid fa-file-invoice text-success me-1"></i> 100% GST ITC</span>
+      <span><i class="fa-solid fa-file-invoice text-success me-1"></i> Estimated GST</span>
       <span>&bull;</span>
-      <span><i class="fa-solid fa-industry text-primary me-1"></i> Verified Factories</span>
+      <span><i class="fa-solid fa-industry text-primary me-1"></i> Sample sellers</span>
       <span>&bull;</span>
       <span><i class="fa-solid fa-shield-halved text-info me-1"></i> Factory Rates</span>
     </div>
@@ -604,7 +606,7 @@
           <div class="pb-auth-how-item">
             <div class="pb-auth-how-icon-box"><i class="fa-solid fa-tag"></i></div>
             <div class="pb-auth-how-title">3. Factory Price</div>
-            <div class="pb-auth-how-desc">Everyone unlocks the lowest tier with GST ITC credit.</div>
+            <div class="pb-auth-how-desc">Compare sample pricing as the group grows.</div>
           </div>
         </div>
       </div>
@@ -633,11 +635,11 @@
       <div class="pb-auth-trust-mini-strip">
         <div class="pb-auth-mini-badge">
           <i class="fa-solid fa-file-invoice"></i>
-          <span>100% GST ITC</span>
+          <span>Estimated GST</span>
         </div>
         <div class="pb-auth-mini-badge">
           <i class="fa-solid fa-industry"></i>
-          <span>Verified Factories</span>
+          <span>Sample sellers</span>
         </div>
         <div class="pb-auth-mini-badge">
           <i class="fa-solid fa-arrow-trend-down"></i>
