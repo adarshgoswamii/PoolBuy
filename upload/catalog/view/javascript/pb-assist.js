@@ -25,6 +25,8 @@
       <button type="button" data-apply>Apply request</button>
       <button type="button" data-reset>Start over</button>
     </div>
+    <button type="button" data-check>Check live pools</button>
+    <small data-source aria-live="polite">Sample catalog · Check live pools before requesting a quote.</small>
     <small data-summary aria-live="polite">Use Apply request to set filters. Follow up with “make it 40” or “budget ₹20,000”.</small>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label style="flex:1">Quantity<input class="form-control" id="pb-amount" type="number" min="1" max="1000000" placeholder="Minimum"></label>
@@ -38,7 +40,7 @@
     <small hidden>Optional SmolLM2 download · about 150 MB. Ranking runs on this device. Check product terms before ordering.</small>
     <details id="pb-saved" style="padding:10px;background:#eff5ff;border-radius:10px">
       <summary style="cursor:pointer;font-weight:600">Compare saved offers (<span>0</span>/5)</summary>
-      <small>Saved in this browser. Totals use current demo prices. Compare like quantities and units.</small>
+      <small>Saved in this browser. Totals use the selected pricing source. Compare like quantities and units.</small>
       <div data-saved></div>
       <button type="button" data-export>Download comparison</button>
       <button type="button" data-clear>Clear saved</button>
@@ -125,6 +127,47 @@
     const estimate = qty + ' × ₹' + price + ' + ₹' + fee + ' fee + ₹' + gst + ' GST = ₹' + total.toLocaleString('en-IN');
     return {estimate,total};
   }
+  const check = find('[data-check]'), source = find('[data-source]');
+  let snapshot, expiry;
+  check.disabled = true;
+  function resetSource(message) {
+    clearTimeout(expiry);
+    catalog = snapshot;
+    source.textContent = message;
+    refreshSaved();
+    search();
+  }
+  check.onclick = async () => {
+    check.disabled = true;
+    source.textContent = 'Checking OpenCart pool prices and capacity…';
+    try {
+      const url = new URL('index.php?route=extension/poolbuy/pool.sourcing&language=en-gb',document.baseURI);
+      const response = await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error();
+      const {offers} = await response.json();
+      if (!Array.isArray(offers) || !offers.every(o => Number.isSafeInteger(o.id) &&
+          Number.isSafeInteger(o.min) && o.min > 0 && Number.isSafeInteger(o.capacity) &&
+          o.capacity >= o.min && Number.isFinite(o.price) && o.price > 0 && typeof o.unit === 'string')) throw Error();
+      const current = new Map(offers.map(o=>[o.id,o]));
+      catalog = snapshot.filter(row=>current.has(row[0])).map(row=>{
+        const o = current.get(row[0]);
+        const updated = row.slice();
+        updated[3] = o.unit;
+        updated[4] = o.min;
+        updated[7] = o.price;
+        updated[9] = o.capacity;
+        return updated;
+      });
+      clearTimeout(expiry);
+      source.textContent = catalog.length + ' listings with open pools checked at ' +
+        new Date().toLocaleTimeString() + '. Fees and GST estimated. Capacity is not reserved.';
+      refreshSaved();
+      search();
+      expiry = setTimeout(()=>resetSource('Live check expired · Sample catalog restored. Check again.'),60000);
+    } catch {
+      resetSource('Live check unavailable · Sample catalog only. Please retry.');
+    } finally { check.disabled = false; }
+  };
   function draw(rows) {
     results.replaceChildren();
     for (const {id,title,unit,min,hits,qty,estimate,missing} of rows) {
@@ -192,7 +235,7 @@
     matches = matches.sort((a,b)=>a.missing.length-b.missing.length || b.hits.length-a.hits.length).slice(0,5);
     draw(matches);
     status.textContent = !terms.length ? 'Describe what you need.' : matches.length ?
-      'Top keyword matches · Sample catalog' : 'No match. Check your product, quantity or budget.';
+      (catalog === snapshot ? 'Top keyword matches · Sample catalog' : 'Matched open pools') : 'No match. Check your product, quantity or budget.';
     rank.hidden = rank.nextElementSibling.hidden = matches.length < 2 || !window.Worker;
   }
   rank.onclick = () => {
@@ -293,7 +336,8 @@
           if (!response.ok) throw Error();
           const rows = await response.json();
           if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===10)) throw Error();
-          catalog = rows;
+          catalog = snapshot = rows;
+          check.disabled = false;
         } catch { status.textContent = 'Catalog unavailable. Close and retry or use standard search.'; return; }
       }
       refreshSaved();

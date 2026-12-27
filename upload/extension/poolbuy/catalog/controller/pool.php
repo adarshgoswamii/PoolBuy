@@ -579,4 +579,45 @@ class Pool extends \Opencart\System\Engine\Controller {
 
 		return $this->model_tool_image->resize('placeholder.png', $width, $height);
 	}
+	/** Public sourcing snapshot, using the same tiers as the pool cards. */
+	public function sourcing(): void {
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->addHeader('Cache-Control: private, no-store');
+		$offers = [];
+
+		if ($this->config->get('module_poolbuy_status')) {
+			$this->load->model('extension/poolbuy/poolbuy/pool');
+			$model = $this->model_extension_poolbuy_poolbuy_pool;
+			$rows = $model->getPools(['sort' => 'newest', 'limit' => 500, 'current_store_only' => true]);
+			$model->primeTiers(array_column($rows, 'pool_id'));
+
+			foreach ($rows as $row) {
+				$id = (int)$row['product_id'];
+				if (isset($offers[$id])) {
+					continue;
+				}
+
+				$view = PoolPresenter::present($row, $model->getTiers((int)$row['pool_id']));
+				$limit = (int)$view['max_qty_per_buyer'] ?: (int)$view['remaining'];
+				$capacity = min($limit, (int)$view['remaining']);
+				if (!empty($row['track_stock'])) {
+					$capacity = min($capacity, (int)$row['stock_units']);
+				}
+				if (!$view['is_open'] || $view['unit_price'] <= 0 || $capacity < $view['min_qty_per_buyer']) {
+					continue;
+				}
+
+				$offers[$id] = [
+					'id' => $id,
+					'price' => (float)$view['unit_price'],
+					'min' => (int)$view['min_qty_per_buyer'],
+					'capacity' => $capacity,
+					'unit' => $view['unit_label']
+				];
+			}
+		}
+
+		$this->response->setOutput((string)json_encode(['offers' => array_values($offers)]));
+	}
+
 }
