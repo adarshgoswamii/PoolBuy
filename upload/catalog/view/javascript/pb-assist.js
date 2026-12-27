@@ -21,6 +21,11 @@
     </style>
     <div class="pb-ai-head"><strong id="pb-assist-title">PoolBuy · Smart sourcing</strong><button aria-label="Close">✕</button></div>
     <input type="search" maxlength="160" aria-label="Describe a product" placeholder="Try cotton T-shirts or running shoes">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <label style="flex:1">Quantity<input class="form-control" id="pb-amount" type="number" min="1" max="1000000" placeholder="Minimum"></label>
+      <label style="flex:1">Total budget ₹<input class="form-control" id="pb-budget" type="number" min="1" placeholder="Optional"></label>
+    </div>
+    <label style="display:block;margin:8px 0">Required title phrases<input class="form-control" id="pb-required" maxlength="120" placeholder="cotton, 240 GSM"></label>
     <label hidden><input type="checkbox"> Only in this category</label>
     <div role="status"></div>
     <button data-rank hidden>Rank with AI</button>
@@ -28,6 +33,7 @@
     <section></section>`;
   document.body.append(dialog);
   const find = s => dialog.querySelector(s);
+  const amount = find('#pb-amount'), budget = find('#pb-budget'), required = find('#pb-required');
   const query = find('input'), status = find('[role=status]'), results = find('section');
   const rank = find('[data-rank]'), scope = find('[type=checkbox]');
   const current = new URLSearchParams(location.search);
@@ -47,12 +53,14 @@
   }
   function draw(rows) {
     results.replaceChildren();
-    for (const {id,title,unit,min,hits} of rows) {
+    for (const {id,title,unit,min,hits,qty,estimate} of rows) {
       const row = document.createElement('article'), info = document.createElement('div');
       const detail = document.createElement('small');
       detail.textContent = 'Minimum ' + min + ' ' + unit + ' · Matched ' + hits.join(', ');
-      info.append(link('product/product',{product_id:id},title),detail);
-      row.append(info,link('common/home',{quote:title,qty:min},'Quote →'));
+      const cost = document.createElement('small');
+      cost.textContent = estimate;
+      info.append(link('product/product',{product_id:id},title),detail,cost);
+      row.append(info,link('common/home',{quote:title,qty},'Quote →'));
       results.append(row);
     }
   }
@@ -68,16 +76,31 @@
     if (!catalog) return;
     const terms = words(query.value);
     matches = [];
-    for (const [id,title,sku,unit,min,parent,leaf] of catalog) {
+    if (!amount.checkValidity() || !budget.checkValidity()) {
+      draw([]);
+      status.textContent = 'Enter positive whole quantities and rupee amounts.';
+      return;
+    }
+    const phrases = required.value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+    for (const [id,title,sku,unit,min,parent,leaf,price,tax,available] of catalog) {
       if (scope.checked && category !== parent && category !== leaf) continue;
       const tokens = words(title + ' ' + sku);
       const hits = terms.filter(t => tokens.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
-      if (hits.length) matches.push({id,title,unit,min,hits});
+      if (!hits.length || !phrases.every(p=>title.toLowerCase().includes(p))) continue;
+      const qty = amount.valueAsNumber || min;
+      const subtotal = Math.round(qty * price);
+      const fee = Math.round(subtotal * .02), gst = Math.round(subtotal * tax / 100);
+      const total = subtotal + fee + gst;
+      if (amount.value && (qty < min || qty > available)) continue;
+      if (budget.value && total > budget.valueAsNumber) continue;
+      const estimate = qty > available ? 'Pool full or below minimum capacity · Request a fresh quote' :
+        qty + ' × ₹' + price + ' + ₹' + fee + ' fee + ₹' + gst + ' GST = ₹' + total.toLocaleString('en-IN');
+      matches.push({id,title,unit,min,hits,qty,estimate});
     }
     matches = matches.sort((a,b)=>b.hits.length-a.hits.length).slice(0,5);
     draw(matches);
     status.textContent = !terms.length ? 'Describe what you need.' : matches.length ?
-      'Top keyword matches · Sample catalog' : 'No match. Try another product name or SKU.';
+      'Top keyword matches · Sample catalog' : 'No match. Check your product, quantity or budget.';
     rank.hidden = rank.nextElementSibling.hidden = matches.length < 2 || !window.Worker;
   }
   rank.onclick = () => {
@@ -103,7 +126,7 @@
       active.postMessage({brief:query.value.trim(),items:matches.map(({id,title})=>({id,passage:title}))});
     } catch { fail(); }
   };
-  query.oninput = scope.onchange = search;
+  amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = search;
   find('.pb-ai-head button').onclick = () => dialog.close();
   dialog.onkeydown = event => {
     if (event.key === 'Escape') { event.preventDefault(); dialog.close(); }
@@ -123,10 +146,10 @@
       if (!catalog) {
         status.textContent = 'Loading catalog…';
         try {
-          const response = await fetch(new URL('catalog/view/javascript/pb-assist.json',document.baseURI),{signal:AbortSignal.timeout(12000)});
+          const response = await fetch(new URL('catalog/view/javascript/pb-assist.json?v=2',document.baseURI),{signal:AbortSignal.timeout(12000)});
           if (!response.ok) throw Error();
           const rows = await response.json();
-          if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===7)) throw Error();
+          if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===10)) throw Error();
           catalog = rows;
         } catch { status.textContent = 'Catalog unavailable. Close and retry or use standard search.'; return; }
       }
