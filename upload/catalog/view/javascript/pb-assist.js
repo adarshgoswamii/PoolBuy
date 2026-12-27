@@ -35,6 +35,14 @@
     <div role="status"></div>
     <button data-rank hidden>Rank with AI</button>
     <small hidden>Optional SmolLM2 download · about 150 MB. Ranking runs on this device. Check product terms before ordering.</small>
+    <details id="pb-saved" style="padding:10px;background:#eff5ff;border-radius:10px">
+      <summary style="cursor:pointer;font-weight:600">Compare saved offers (<span>0</span>/5)</summary>
+      <small>Saved in this browser. Totals use current demo prices. Compare like quantities and units.</small>
+      <div data-saved></div>
+      <button type="button" data-export>Download comparison</button>
+      <button type="button" data-clear>Clear saved</button>
+    </details>
+    <small role="alert" data-feedback></small>
     <section></section>`;
   document.body.append(dialog);
   const find = s => dialog.querySelector(s);
@@ -56,6 +64,65 @@
     a.textContent = title;
     return a;
   }
+  const shelf = find('#pb-saved');
+  const feedback = find('[data-feedback]');
+  const storageKey = 'poolbuy.shortlist.v1';
+  const picks = new Map();
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(data)) for (const pair of data.slice(0,5)) {
+      if (Array.isArray(pair) && pair.length === 2 && pair.every(Number.isSafeInteger) &&
+          pair[1] > 0 && pair[1] <= 1000000) picks.set(...pair);
+    }
+  } catch { /* Storage may be disabled. */ }
+  function persist(message) {
+    feedback.textContent = message;
+    try { localStorage.setItem(storageKey,JSON.stringify([...picks])); }
+    catch { feedback.textContent = 'Storage unavailable. Changes only apply on this page.'; }
+    refreshSaved();
+  }
+  function refreshSaved() {
+    const list = find('[data-saved]');
+    list.replaceChildren();
+    const lines = ['PoolBuy sample estimates · excludes shipping'];
+    for (const [id,qty] of picks) {
+      const item = catalog.find(row => row[0] === id);
+      const entry = document.createElement('article');
+      const info = document.createElement('div');
+      const detail = document.createElement('small');
+      const remove = document.createElement('button');
+      const title = item?.[1] || 'Listing unavailable';
+      const eligible = item && qty >= item[4] && qty <= item[9];
+      const estimate = eligible ? priceFor(qty,item[7],item[8]).estimate : 'Quantity unavailable';
+      detail.textContent = qty + ' ' + (item?.[3] || 'units') + ' · ' + estimate;
+      lines.push(title, detail.textContent, '');
+      info.append(item ? link('product/product',{product_id:id},title) : title,detail);
+      if (eligible) info.append(link('common/home',{quote:title,qty},'Request quote'));
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label','Remove ' + title);
+      remove.onclick = () => { picks.delete(id); persist('Removed from comparison.'); };
+      entry.append(info,remove);
+      list.append(entry);
+    }
+    find('#pb-saved summary span').textContent = picks.size;
+    find('[data-export]').hidden = find('[data-clear]').hidden = !picks.size;
+    find('[data-export]').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+      a.download = 'PoolBuy-comparison.txt';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    find('[data-clear]').onclick = () => { picks.clear(); persist('Comparison cleared.'); };
+  }
+  function priceFor(qty,price,tax) {
+    const subtotal = Math.round(qty * price);
+    const fee = Math.round(subtotal * .02), gst = Math.round(subtotal * tax / 100);
+    const total = subtotal + fee + gst;
+    const estimate = qty + ' × ₹' + price + ' + ₹' + fee + ' fee + ₹' + gst + ' GST = ₹' + total.toLocaleString('en-IN');
+    return {estimate,total};
+  }
   function draw(rows) {
     results.replaceChildren();
     for (const {id,title,unit,min,hits,qty,estimate} of rows) {
@@ -65,6 +132,19 @@
       const cost = document.createElement('small');
       cost.textContent = estimate;
       info.append(link('product/product',{product_id:id},title),detail,cost);
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'Save to compare';
+      save.onclick = () => {
+        if (!picks.has(id) && picks.size >= 5) {
+          feedback.textContent = 'Remove a saved offer before adding another.';
+          shelf.open = true;
+          return;
+        }
+        picks.set(id,qty);
+        persist('Saved ' + qty + ' ' + unit + ' of ' + title);
+      };
+      info.append(save);
       row.append(info,link('common/home',{quote:title,qty},'Quote →'));
       results.append(row);
     }
@@ -79,6 +159,7 @@
     stop();
     rank.hidden = rank.nextElementSibling.hidden = true;
     if (!catalog) return;
+    feedback.textContent = '';
     const terms = words(query.value);
     matches = [];
     if (!amount.checkValidity() || !budget.checkValidity()) {
@@ -93,13 +174,9 @@
       const hits = terms.filter(t => tokens.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
       if (!hits.length || !phrases.every(p=>title.toLowerCase().includes(p))) continue;
       const qty = amount.valueAsNumber || min;
-      const subtotal = Math.round(qty * price);
-      const fee = Math.round(subtotal * .02), gst = Math.round(subtotal * tax / 100);
-      const total = subtotal + fee + gst;
-      if (amount.value && (qty < min || qty > available)) continue;
+      if (qty < min || qty > available) continue;
+      const {estimate,total} = priceFor(qty,price,tax);
       if (budget.value && total > budget.valueAsNumber) continue;
-      const estimate = qty > available ? 'Pool full or below minimum capacity · Request a fresh quote' :
-        qty + ' × ₹' + price + ' + ₹' + fee + ' fee + ₹' + gst + ' GST = ₹' + total.toLocaleString('en-IN');
       matches.push({id,title,unit,min,hits,qty,estimate});
     }
     matches = matches.sort((a,b)=>b.hits.length-a.hits.length).slice(0,5);
@@ -207,7 +284,8 @@
           catalog = rows;
         } catch { status.textContent = 'Catalog unavailable. Close and retry or use standard search.'; return; }
       }
-      scope.checked = !!category && catalog.some(row => row.slice(5).includes(category));
+      refreshSaved();
+      scope.checked = !!category && catalog.some(row => row.slice(5,7).includes(category));
       scope.parentElement.hidden = !scope.checked;
       if (input.value) applyRequest(); else search();
     };
