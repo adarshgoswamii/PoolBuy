@@ -32,6 +32,7 @@
     </div>
     <label style="display:block;margin:8px 0">Required title phrases<input class="form-control" id="pb-required" maxlength="120" placeholder="cotton, 240 GSM"></label>
     <label hidden><input type="checkbox"> Only in this category</label>
+    <label style="display:block;margin:8px 0"><input type="checkbox" id="pb-strict"> Require every search term in the title or SKU</label>
     <div role="status"></div>
     <button data-rank hidden>Rank with AI</button>
     <small hidden>Optional SmolLM2 download · about 150 MB. Ranking runs on this device. Check product terms before ordering.</small>
@@ -48,6 +49,7 @@
   const find = s => dialog.querySelector(s);
   const amount = find('#pb-amount'), budget = find('#pb-budget'), required = find('#pb-required');
   const query = find('input'), status = find('[role=status]'), results = find('section');
+  const strict = find('#pb-strict');
   const rank = find('[data-rank]'), scope = find('[type=checkbox]');
   const current = new URLSearchParams(location.search);
   const category = current.get('path')?.split('_').at(-1);
@@ -125,13 +127,19 @@
   }
   function draw(rows) {
     results.replaceChildren();
-    for (const {id,title,unit,min,hits,qty,estimate} of rows) {
+    for (const {id,title,unit,min,hits,qty,estimate,missing} of rows) {
       const row = document.createElement('article'), info = document.createElement('div');
       const detail = document.createElement('small');
-      detail.textContent = 'Minimum ' + min + ' ' + unit + ' · Matched ' + hits.join(', ');
+      detail.textContent = 'Minimum ' + min + ' ' + unit + ' · ' + (hits.every(t=>missing.includes(t)) ? 'Prefix suggestion' : 'Matched ' + hits.filter(t=>!missing.includes(t)).join(', '));
       const cost = document.createElement('small');
       cost.textContent = estimate;
       info.append(link('product/product',{product_id:id},title),detail,cost);
+      if (missing.length) {
+        const warning = document.createElement('small');
+        warning.style.color = '#894300';
+        warning.textContent = 'Not confirmed by title or SKU: ' + missing.join(', ');
+        info.append(warning);
+      }
       const save = document.createElement('button');
       save.type = 'button';
       save.textContent = 'Save to compare';
@@ -172,14 +180,16 @@
       if (scope.checked && category !== parent && category !== leaf) continue;
       const tokens = words(title + ' ' + sku);
       const hits = terms.filter(t => tokens.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
+      const missing = terms.filter(term => !tokens.includes(term));
+      if (strict.checked && missing.length) continue;
       if (!hits.length || !phrases.every(p=>title.toLowerCase().includes(p))) continue;
       const qty = amount.valueAsNumber || min;
       if (qty < min || qty > available) continue;
       const {estimate,total} = priceFor(qty,price,tax);
       if (budget.value && total > budget.valueAsNumber) continue;
-      matches.push({id,title,unit,min,hits,qty,estimate});
+      matches.push({id,title,unit,min,hits,qty,estimate,missing});
     }
-    matches = matches.sort((a,b)=>b.hits.length-a.hits.length).slice(0,5);
+    matches = matches.sort((a,b)=>a.missing.length-b.missing.length || b.hits.length-a.hits.length).slice(0,5);
     draw(matches);
     status.textContent = !terms.length ? 'Describe what you need.' : matches.length ?
       'Top keyword matches · Sample catalog' : 'No match. Check your product, quantity or budget.';
@@ -248,13 +258,14 @@
     if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); applyRequest(); }
   };
   find('[data-reset]').onclick = () => {
+    strict.checked = false;
     previous = query.value = required.value = amount.value = budget.value = '';
     summary.textContent = hint;
     search();
     query.focus();
   };
   dialog.addEventListener('input', () => { summary.textContent = hint; });
-  amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = search;
+  strict.onchange = amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = search;
   find('.pb-ai-head button').onclick = () => dialog.close();
   dialog.onkeydown = event => {
     if (event.key === 'Escape') { event.preventDefault(); dialog.close(); }
@@ -269,6 +280,7 @@
     input.after(button);
     button.onclick = async () => {
       query.value = (input.value || document.querySelector('.pb-pdp-title')?.textContent.trim() || '').slice(0,160);
+      strict.checked = false;
       previous = '';
       summary.textContent = hint;
       amount.value = budget.value = required.value = '';
