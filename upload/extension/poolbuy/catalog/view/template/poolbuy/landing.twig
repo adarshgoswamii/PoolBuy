@@ -16,16 +16,16 @@
     <div class="row align-items-center g-4 g-xl-5">
       <div class="col-lg-7">
         <span class="pb-badge pb-badge--soft pb-mb-md">
-          <i class="fa-solid fa-shield-halved text-success me-1"></i> India's Premier B2B Wholesale &amp; Group Buying Network
+          <i class="fa-solid fa-shield-halved text-success me-1"></i> PoolBuy · Wholesale marketplace demo
         </span>
 
         <h1 class="pb-display-lg pb-mb-md" style="font-family: var(--font-heading); font-size: clamp(34px, 4.2vw, 54px); line-height: 1.15; font-weight: 800;">
-          Direct Manufacturer Sourcing<br/>
-          <span style="color: #2563EB; font-weight: 800;">at True Factory Wholesale Prices</span>
+          Find wholesale products<br/>
+          <span style="color: #2563EB; font-weight: 800;">and compare group prices</span>
         </h1>
 
         <p class="pb-body-lg pb-muted pb-mb-xl" style="max-width: 52rem; font-size: 1.15rem; line-height: 1.6;">
-          Source directly from verified GST manufacturers and join collaborative buying pools. Pool wholesale order volume with other businesses across India to unlock tier-1 factory pricing with zero middleman markups.
+          Search by product or SKU, check the minimum order and compare estimated costs including fees and GST. Try group buying with sample listings.
         </p>
 
         <div class="d-flex flex-wrap gap-3 pb-mb-xl">
@@ -39,20 +39,20 @@
 
         <div class="pb-stats-strip d-flex flex-wrap gap-4 pt-3 border-top">
           <div>
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">₹250+ Cr</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Sourced Volume</div>
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">351</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Sample products</div>
           </div>
           <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">100%</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">GST ITC Invoices</div>
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">14</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Departments</div>
           </div>
           <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">19,000+</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Freight Pincodes</div>
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">185</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Subcategories</div>
           </div>
           <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">Tier-1</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Direct OEM Hubs</div>
+            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">₹ INR</div>
+            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Demo pricing</div>
           </div>
         </div>
       </div>
@@ -63,9 +63,9 @@
           <div class="pb-rfq-header">
             <div class="d-flex align-items-center justify-content-between mb-2">
               <span class="pb-rfq-badge"><i class="fa-solid fa-bolt text-warning me-1"></i> INSTANT RFQ</span>
-              <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Verified Manufacturers</span>
+              <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Sample data</span>
             </div>
-            <h3 class="pb-rfq-title">Post Your Wholesale Requirement</h3>
+            <h3 class="pb-rfq-title">Try a sample quote request</h3>
             <p class="pb-rfq-sub">Get direct wholesale price quotes tailored to your exact bulk specifications.</p>
           </div>
 
@@ -90,7 +90,7 @@
               </div>
             </div>
             <p class="text-secondary small mb-3" style="line-height: 1.45;">
-              Our verified Indian manufacturers and sourcing team will review your specifications and prepare genuine wholesale proposals.
+              This demo request does not guarantee a response from a supplier.
             </p>
             <div class="d-flex flex-column gap-2">
               <a href="#" id="pb-rfq-success-track-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 text-center text-white" style="background: #2563EB !important; border-color: #2563EB !important;">
@@ -153,7 +153,7 @@
             {% if is_logged %}
               <div class="p-2 mb-3 bg-light rounded border d-flex align-items-center justify-content-between" style="font-size: 0.78rem;">
                 <span class="text-muted"><i class="fa-regular fa-user text-primary me-1"></i> Sourcing as: <strong>{{ customer_name }}</strong></span>
-                <span class="badge bg-success-subtle text-success border border-success-subtle">Verified Account</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Demo account</span>
               </div>
             {% else %}
               <div class="row g-2 mb-3">
@@ -190,11 +190,11 @@
             </div>
 
             <button type="submit" id="pb-rfq-submit-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 pb-rfq-submit" style="background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important;">
-              <i class="fa-solid fa-paper-plane me-2"></i> Get Wholesale Quotes Now
+              <i class="fa-solid fa-paper-plane me-2"></i> Submit demo request
             </button>
             <div class="text-center mt-2">
               <span class="text-muted" style="font-size: 0.78rem;">
-                <i class="fa-solid fa-lock text-success me-1"></i> Direct factory connections &bull; 100% Tax Compliant
+                <i class="fa-solid fa-lock text-success me-1"></i> Demo only · Use fictional details and sample files
               </span>
             </div>
           </form>
@@ -323,29 +323,29 @@
     <div class="rabreez-trust-item">
       <div class="rabreez-trust-icon"><i class="fa-solid fa-certificate"></i></div>
       <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">GST Verified Network</span>
-        <span class="rabreez-trust-sub">100% Tax Compliant Indian Manufacturers</span>
+        <span class="rabreez-trust-title">Cost breakdown</span>
+        <span class="rabreez-trust-sub">See estimated fees and GST</span>
       </div>
     </div>
     <div class="rabreez-trust-item">
       <div class="rabreez-trust-icon"><i class="fa-solid fa-truck-fast"></i></div>
       <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Pan-India Freight Logistics</span>
-        <span class="rabreez-trust-sub">Doorstep delivery for bulk consignments</span>
+        <span class="rabreez-trust-title">Group buying</span>
+        <span class="rabreez-trust-sub">Explore nearby buying groups</span>
       </div>
     </div>
     <div class="rabreez-trust-item">
       <div class="rabreez-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
       <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Escrow Safe Payments</span>
-        <span class="rabreez-trust-sub">Funds protected until quality verification</span>
+        <span class="rabreez-trust-title">Savings calculator</span>
+        <span class="rabreez-trust-sub">Compare group and regular prices</span>
       </div>
     </div>
     <div class="rabreez-trust-item">
       <div class="rabreez-trust-icon"><i class="fa-solid fa-headset"></i></div>
       <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Key Account Manager</span>
-        <span class="rabreez-trust-sub">Personal bulk procurement support</span>
+        <span class="rabreez-trust-title">AI sourcing</span>
+        <span class="rabreez-trust-sub">Rank matching products on your device</span>
       </div>
     </div>
   </div>
@@ -415,7 +415,7 @@
         <h2 class="pb-section-title">
           Trending Wholesale Products &amp; Bulk Deals
         </h2>
-        <p class="pb-section-subtitle">High-volume orders at verified tier-1 manufacturer rates</p>
+        <p class="pb-section-subtitle">Explore sample group orders and quantity discounts</p>
       </div>
       <a href="{{ marketplace }}" class="pb-btn pb-btn--pill-outline pb-section-header__action">
         Explore All Wholesale Deals <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
@@ -569,7 +569,7 @@
     </h2>
     <div class="rabreez-heading-flourish rabreez-heading-flourish--light"><span>&#10022;</span></div>
     <p class="pb-body-lg pb-cta__lead pb-mb-xl" style="max-width: 44rem; margin-inline: auto; color: rgba(255, 255, 255, 0.9);">
-      Whether you are an established Indian manufacturer seeking high-volume bulk contracts or a business seeking tier-1 factory pricing, PoolBuy provides the secure infrastructure you need.
+      Explore the buyer and supplier workflows with fictional details.
     </p>
     <div class="pb-flex pb-wrap pb-justify-center pb-gap-md">
       <a class="pb-btn pb-btn--pill-gold pb-btn--lg" href="{{ register }}">Create Free Buyer Account</a>
@@ -961,7 +961,7 @@
             if (rfqSubmitBtn) {
                 rfqSubmitBtn.dataset.submitting = '0';
                 rfqSubmitBtn.disabled = false;
-                rfqSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Get Wholesale Quotes Now';
+                rfqSubmitBtn.innerHTML = '<i class="fa-solid fa-paper-plane me-2"></i> Submit demo request';
             }
             rfqSuccessView.classList.add('d-none');
             rfqForm.classList.remove('d-none');

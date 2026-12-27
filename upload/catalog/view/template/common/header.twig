@@ -51,7 +51,8 @@
     <div class="pb-container pb-topbar__inner">
       <!-- Left side: Phone & Email -->
       <div class="pb-topbar__left">
-        {% if topbar_phone_primary %}
+        <span class="pb-topbar__link">Marketplace demo · Use sample data</span>
+        {% if topbar_phone_primary and topbar_phone_primary.display != '+91 80000 00000' %}
           <div class="pb-topbar__phone-wrap">
             <a href="tel:{{ topbar_phone_primary.tel|escape }}" class="pb-topbar__link pb-topbar__phone" title="Call {{ topbar_phone_primary.display|escape }}">
               <i class="fa-solid fa-phone pb-topbar__icon" aria-hidden="true"></i>
@@ -76,7 +77,7 @@
           </div>
         {% endif %}
 
-        {% if topbar_email %}
+        {% if topbar_email and topbar_email != 'admin@example.invalid' %}
           <div class="pb-topbar__email-wrap">
             <a href="mailto:{{ topbar_email|escape }}" class="pb-topbar__link pb-topbar__email" title="Email: {{ topbar_email|escape }}">
               <i class="fa-regular fa-envelope pb-topbar__icon" aria-hidden="true"></i>
@@ -106,7 +107,7 @@
             <a href="{{ topbar_contact_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_contact|default('Contact') }}</a>
             <a href="{{ topbar_seller_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_seller|default('Sell on PoolBuy') }}</a>
             <a href="{{ topbar_help_url }}" class="pb-topbar__more-item" role="menuitem">{{ text_topbar_help|default('Help') }}</a>
-            {% if topbar_email %}
+            {% if topbar_email and topbar_email != 'admin@example.invalid' %}
               <a href="mailto:{{ topbar_email|escape }}" class="pb-topbar__more-item pb-topbar__more-item--email" role="menuitem">
                 <i class="fa-regular fa-envelope" aria-hidden="true"></i>
                 <span>{{ topbar_email|escape }}</span>
@@ -129,7 +130,7 @@
         <span class="pb-brand-logo-icon"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></span>
         <div class="pb-brand-text-group">
           <span class="pb-brand-text">{{ name }}</span>
-          <span class="pb-brand-tagline">Largest Searchable B2B Marketplace</span>
+          <span class="pb-brand-tagline">Wholesale &amp; group buying</span>
         </div>
       </a>
 
