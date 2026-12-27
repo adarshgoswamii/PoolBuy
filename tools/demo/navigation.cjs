@@ -50,6 +50,11 @@ async function test(){
    assert.equal(new URL(await saved.locator('a').last().getAttribute('href')).searchParams.get('qty'),'50')
    await page.locator('[data-clear]').click()
    assert.equal(await saved.count(),0)
+   await page.locator('[data-check]').click()
+   await page.locator('[data-source]').filter({hasText:/[1-9]\d* listings with open pools/}).waitFor()
+   await page.route('**/*pool.sourcing*',r=>r.abort())
+   await page.locator('[data-check]').click()
+   await page.locator('[data-source]').filter({hasText:'Live check unavailable'}).waitFor()
    await page.close()
    console.log('Features navigation and sourcing passed at',width)
   }

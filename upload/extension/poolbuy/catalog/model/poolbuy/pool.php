@@ -347,7 +347,7 @@ class Pool extends \Opencart\System\Engine\Model {
 	 * @return string
 	 */
 	private function baseSelect(): string {
-		$sql = "SELECT p.*, pd.`name` AS `product_name`, pr.`model` AS `product_model`, pr.`image` AS `product_image`,";
+		$sql = "SELECT p.*, pr.`quantity` AS `stock_units`, pr.`subtract` AS `track_stock`, pd.`name` AS `product_name`, pr.`model` AS `product_model`, pr.`image` AS `product_image`,";
 		$sql .= " pr.`price` AS `retail_price`, pr.`tax_class_id`,";
 		$sql .= " s.`name` AS `seller_name`, s.`slug` AS `seller_slug`, s.`gst_verified`, s.`verified_seller`,";
 		$sql .= " s.`rating` AS `seller_rating`, s.`rating_count` AS `seller_rating_count`, s.`location` AS `seller_location`,";
@@ -386,6 +386,10 @@ class Pool extends \Opencart\System\Engine\Model {
 			"pr.`status` = '1'",
 			"pr.`date_available` <= NOW()"
 		];
+
+		if (!empty($data['current_store_only'])) {
+			$conditions[] = "EXISTS (SELECT 1 FROM `" . DB_PREFIX . "product_to_store` pts WHERE pts.product_id = p.product_id AND pts.store_id = " . (int)$this->config->get('config_store_id') . ")";
+		}
 
 		if (!empty($data['filter_search'])) {
 			$term = $this->db->escape('%' . (string)$data['filter_search'] . '%');
