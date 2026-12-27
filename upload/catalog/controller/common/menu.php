@@ -122,6 +122,7 @@ class Menu extends \Opencart\System\Engine\Controller {
 		$data['pools_active']    = $this->url->link('extension/poolbuy/pool', $lang_param . '&filter_status=active');
 		$data['account']         = $this->url->link('extension/poolbuy/account', $lang_param);
 		$data['order']           = $this->url->link('account/order', $lang_param);
+		$data['lang']            = $this->config->get('config_language');
 		$data['rfq_action']      = $this->url->link('common/home', $lang_param) . '#pb-rfq-card';
 		$data['how_it_works']    = $this->url->link('common/home', $lang_param) . '#how-it-works';
 		$data['seller_register'] = $this->url->link('extension/poolbuy/seller.register', $lang_param);
