@@ -579,7 +579,10 @@ class Pool extends \Opencart\System\Engine\Controller {
 
 		return $this->model_tool_image->resize('placeholder.png', $width, $height);
 	}
-	/** Public sourcing snapshot, using the same tiers as the pool cards. */
+
+	/**
+	 * Public sourcing snapshot, using the same tiers as the pool cards.
+	 */
 	public function sourcing(): void {
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->addHeader('Cache-Control: private, no-store');
@@ -608,16 +611,15 @@ class Pool extends \Opencart\System\Engine\Controller {
 				}
 
 				$offers[$id] = [
-					'id' => $id,
-					'price' => (float)$view['unit_price'],
-					'min' => (int)$view['min_qty_per_buyer'],
+					'id'       => $id,
+					'price'    => (float)$view['unit_price'],
+					'min'      => (int)$view['min_qty_per_buyer'],
 					'capacity' => $capacity,
-					'unit' => $view['unit_label']
+					'unit'     => $view['unit_label']
 				];
 			}
 		}
 
 		$this->response->setOutput((string)json_encode(['offers' => array_values($offers)]));
 	}
-
 }
