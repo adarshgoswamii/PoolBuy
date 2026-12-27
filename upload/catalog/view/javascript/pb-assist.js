@@ -169,6 +169,9 @@
       else document.querySelector('.pb-ei-search-input + .pb-ai-open')?.click();
     });
   }
+  if (new URLSearchParams(location.search).get('sourcing') === '1') {
+    document.querySelector('[data-smart-search]')?.click();
+  }
   const panel = document.getElementById('pb-savings');
   if (!panel) return;
   const reveal = () => {
