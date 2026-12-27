@@ -136,3 +136,39 @@
     };
   }
 })();
+
+(() => {
+  for (const trigger of document.querySelectorAll('[data-smart-search]')) {
+    trigger.addEventListener('click', () => {
+      const button = [...document.querySelectorAll('.pb-ei-search-input + .pb-ai-open')]
+        .find(el => el.getClientRects().length);
+      if (button) button.click();
+      else document.querySelector('.pb-ei-search-input + .pb-ai-open')?.click();
+    });
+  }
+  const panel = document.getElementById('pb-savings');
+  if (!panel) return;
+  const reveal = () => {
+    if (location.hash === '#pb-savings') panel.open = true;
+  };
+  reveal();
+  window.addEventListener('hashchange', reveal);
+  document.querySelector('a[href="#pb-savings"]')?.addEventListener('click', event => {
+    event.preventDefault();
+    panel.open = true;
+    panel.scrollIntoView({block:'center'});
+  });
+  const form = panel.querySelector('form');
+  const output = form.querySelector('output');
+  const money = new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR'});
+  form.onsubmit = event => event.preventDefault();
+  form.oninput = () => {
+    if (!form.checkValidity()) { output.textContent = 'Enter two positive prices and a whole quantity.'; return; }
+    const paise = name => Math.round(form.elements.namedItem(name).valueAsNumber * 100);
+    const units = form.elements.namedItem('units').valueAsNumber;
+    const group = paise('group');
+    const delta = (paise('regular') - group) * units;
+    output.textContent = 'Group total ' + money.format(group * units / 100) +
+      (delta === 0 ? ' · Same cost' : (delta > 0 ? ' · You save ' : ' · Extra cost ') + money.format(Math.abs(delta) / 100));
+  };
+})();
