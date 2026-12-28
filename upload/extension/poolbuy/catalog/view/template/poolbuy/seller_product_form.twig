@@ -131,6 +131,22 @@
           <p class="pb-body-md pb-muted">Optional checks run in this browser. Review does not save or publish.</p>
           <p role="status"></p>
           <ul></ul>
+          <details>
+            <summary>Draft a supplier reply</summary>
+            <p>Use only the product details shared with you. Keep personal data out. This draft is not saved or sent.</p>
+            <label>Requested quantity and unit
+              <textarea rows="1" maxlength="60" data-requested placeholder="e.g. 50 pieces"></textarea>
+            </label>
+            <label>Confirmed terms (optional)
+              <textarea rows="2" maxlength="400" data-terms placeholder="Unit price, tax, freight, lead time and validity"></textarea>
+            </label>
+            <button type="button" class="pb-btn pb-btn--ghost" data-reply>Prepare reply</button>
+            <p aria-live="polite" data-reply-note></p>
+            <label>Editable reply
+              <textarea rows="8" style="width:100%" data-reply-text></textarea>
+            </label>
+            <button type="button" class="pb-btn pb-btn--ghost" data-reset-reply>Clear reply</button>
+          </details>
         </div>
       </section>
       <script>
@@ -174,11 +190,37 @@
               'Items to review before saving: ' + list.children.length :
               'No basic issues found. Verify specifications, images, price and stock before saving.';
           };
-          form.addEventListener('input', () => {
+          form.addEventListener('input', event => {
+            if (panel.contains(event.target)) return;
             if (!summary.textContent) return;
             list.replaceChildren();
             summary.textContent = 'Listing changed. Run the review again.';
           });
+          const reply = panel.querySelector('[data-reply-text]');
+          const note = panel.querySelector('[data-reply-note]');
+          panel.querySelector('[data-reply]').onclick = () => {
+            if (reply.value.trim()) {
+              note.textContent = 'Copy or clear your existing reply first.';
+              return;
+            }
+            const product = get('name').value.trim();
+            const amount = panel.querySelector('[data-requested]').value.trim();
+            const terms = panel.querySelector('[data-terms]').value.trim();
+            if (!product || !amount) {
+              note.textContent = 'Enter a product name and the requested quantity with its unit.';
+              return;
+            }
+            reply.value = ['Hello,', '', 'Thank you for your enquiry about ' + amount + ' of ' + product + '.',
+              terms ? 'Our proposed terms: ' + terms : 'We will check pricing and lead time for this quantity.',
+              'Please confirm your delivery PIN code and required specifications so we can verify availability and freight.',
+              '', 'Thank you.'].join('\\n');
+            note.textContent = 'Verify price, stock, tax and delivery terms before copying.';
+            reply.focus();
+          };
+          panel.querySelector('[data-reset-reply]').onclick = () => {
+            reply.value = '';
+            note.textContent = '';
+          };
           panel.hidden = false;
         })();
       </script>
