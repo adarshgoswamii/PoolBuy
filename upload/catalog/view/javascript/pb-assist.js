@@ -41,6 +41,7 @@
     <details id="pb-saved" style="padding:10px;background:#eff5ff;border-radius:10px">
       <summary style="cursor:pointer;font-weight:600">Compare saved offers (<span>0</span>/5)</summary>
       <small>Saved in this browser. Totals use the selected pricing source. Compare like quantities and units.</small>
+      <p data-comparison aria-live="polite" style="margin:8px 0;overflow-wrap:anywhere"></p>
       <div data-saved></div>
       <button type="button" data-export>Download comparison</button>
       <button type="button" data-clear>Clear saved</button>
@@ -85,10 +86,30 @@
     catch { feedback.textContent = 'Storage unavailable. Changes only apply on this page.'; }
     refreshSaved();
   }
+  function comparisonGuide(rows) {
+    if (picks.size < 2) return 'Save two offers to compare estimated costs.';
+    if (rows.length !== picks.size) return 'Remove unavailable offers or update quantities before comparing.';
+    const [first] = rows;
+    if (rows.some(row => row.category !== first.category || row.unit !== first.unit))
+      return 'Choose offers in the same subcategory and selling unit to compare prices.';
+    if (rows.some(row => row.qty !== first.qty))
+      return 'Save each offer with the same quantity to compare order totals.';
+    const money = value => '₹' + value.toLocaleString('en-IN');
+    rows.sort((a,b) => a.total - b.total);
+    const [low, next] = rows;
+    const gap = next.total - low.total;
+    const advice = ' Confirm specifications, pack size and delivery charges before ordering.';
+    if (!gap) return 'Lowest estimated total is tied at ' + money(low.total) + ' before shipping.' + advice;
+    return 'Lowest estimate for ' + low.qty + ' ' + low.unit + ': ' + low.title + ' at ' +
+      money(low.total) + ' including fees and GST. It costs ' + money(gap) + ' less than ' +
+      next.title + ' before shipping. Extra freight of ' + money(gap) + ' would erase the difference.' + advice;
+  }
   function refreshSaved() {
     const list = find('[data-saved]');
     list.replaceChildren();
-    const lines = ['PoolBuy sample estimates · excludes shipping'];
+    const rows = [];
+    const lines = [catalog === snapshot ? 'PoolBuy sample estimates' : 'PoolBuy open pool estimates',
+      'Shipping excluded · ' + source.textContent];
     for (const [id,qty] of picks) {
       const item = catalog.find(row => row[0] === id);
       const entry = document.createElement('article');
@@ -97,7 +118,9 @@
       const remove = document.createElement('button');
       const title = item?.[1] || 'Listing unavailable';
       const eligible = item && qty >= item[4] && qty <= item[9];
-      const estimate = eligible ? priceFor(qty,item[7],item[8]).estimate : 'Quantity unavailable';
+      const price = eligible ? priceFor(qty,item[7],item[8]) : null;
+      if (price) rows.push({title,qty,unit:item[3],category:item[6],total:price.total});
+      const estimate = price ? price.estimate : 'Quantity unavailable';
       detail.textContent = qty + ' ' + (item?.[3] || 'units') + ' · ' + estimate;
       lines.push(title, detail.textContent, '');
       info.append(item ? link('product/product',{product_id:id},title) : title,detail);
@@ -109,6 +132,9 @@
       entry.append(info,remove);
       list.append(entry);
     }
+    const guide = comparisonGuide(rows);
+    find('[data-comparison]').textContent = guide;
+    if (picks.size >= 2) lines.push(guide);
     find('#pb-saved summary span').textContent = picks.size;
     find('[data-export]').hidden = find('[data-clear]').hidden = !picks.size;
     find('[data-export]').onclick = () => {
