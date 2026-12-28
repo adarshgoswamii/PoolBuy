@@ -27,7 +27,7 @@
     </div>
     <button type="button" data-check>Check live pools</button>
     <small data-source aria-live="polite">Sample catalog · Check live pools before requesting a quote.</small>
-    <small data-summary aria-live="polite">Use Apply request to set filters. Follow up with “make it 40” or “budget ₹20,000”.</small>
+    <small data-summary aria-live="polite">Try “५० सूती टी-शर्ट ₹२५,००० तक” and press Apply request. Follow up with “make it 40” or “budget ₹20,000”.</small>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label style="flex:1">Quantity<input class="form-control" id="pb-amount" type="number" min="1" max="1000000" placeholder="Minimum"></label>
       <label style="flex:1">Total budget ₹<input class="form-control" id="pb-budget" type="number" min="1" placeholder="Optional"></label>
@@ -211,7 +211,14 @@
     rank.hidden = rank.nextElementSibling.hidden = true;
     if (!catalog) return;
     feedback.textContent = '';
-    const terms = words(query.value);
+    const normalized = normalizeRequest(query.value);
+    if (/[\u0900-\u097f]/.test(normalized)) {
+      matches = [];
+      draw([]);
+      status.textContent = 'Please rephrase unfamiliar terms in English. अनजान शब्द अंग्रेज़ी में लिखें।';
+      return;
+    }
+    const terms = words(normalized);
     matches = [];
     if (!amount.checkValidity() || !budget.checkValidity()) {
       draw([]);
@@ -265,8 +272,25 @@
   const summary = find('[data-summary]');
   const hint = summary.textContent;
   let previous = '';
+  const vocabulary = new Map([
+    ['मुझे',''], ['mujhe',''], ['चाहिए',''], ['chahiye',''], ['चाहिये',''],
+    ['सूती','cotton'], ['कॉटन','cotton'], ['suti','cotton'], ['टीशर्ट','T-shirts'],
+    ['काली','black'], ['काला','black'], ['काले','black'], ['सफेद','white'],
+    ['जूते','shoes'], ['पंप','pump'], ['पीस','pieces'], ['बजट','budget']
+  ]);
+  function normalizeRequest(value) {
+    return value.trim().replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966))
+      .replace(/टी[ -]+शर्ट/g,'टीशर्ट')
+      .split(/\s+/).map(word => vocabulary.get(word.toLowerCase()) ?? word)
+      .filter(Boolean).join(' ')
+      .replace(/^(\d+) (?:कर दो|kar do)$/i,'make it $1')
+      .replace(/(^|\s)(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\s*(k|hazar|hazaar|हजार|हज़ार|लाख|lakh)?\s*(?:(?:रुपये|रुपए|rupees|rs)\s+)?(?:तक|के अंदर|tak|ke andar)(?=\s|$)/i,
+        (_, space, number, scale) => space + 'budget ' + number +
+          (!scale ? '' : /^(लाख|lakh)$/i.test(scale) ? ' lakh' : ' k'));
+  }
   function applyRequest() {
-    let text = query.value.trim();
+    let text = normalizeRequest(query.value);
+    if (/[\u0900-\u097f]/.test(text)) return search();
     const cost = /\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\s*(k|lakh)?\b/i;
     const money = text.match(cost);
     if (money) {
