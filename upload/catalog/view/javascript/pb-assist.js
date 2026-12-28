@@ -72,7 +72,8 @@
   const strict = find('#pb-strict');
   const rank = find('[data-rank]'), scope = find('[type=checkbox]');
   const current = new URLSearchParams(location.search);
-  const category = current.get('path')?.split('_').at(-1);
+  const canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href).searchParams;
+  const category = (canonical.get('path') || current.get('path'))?.split('_').at(-1);
   let catalog, matches = [], worker, timer;
   const words = s => [...new Set(s.toLowerCase().replace(/t[ -]?shirts?/g,'tshirt')
     .split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(the|and|of|for|in|to|with|wholesale|buy|need|bulk|please|under|units|pack|lot|box|pieces)$/.test(w))
@@ -490,6 +491,96 @@
     if (event.key === 'Escape') { event.preventDefault(); dialog.close(); }
   };
   dialog.onclose = stop;
+  let loading;
+  async function loadCatalog() {
+    if (snapshot) return;
+    if (!loading) loading = (async () => {
+      const response = await fetch(new URL('catalog/view/javascript/pb-assist.json?v=2',document.baseURI),{signal:AbortSignal.timeout(12000)});
+      if (!response.ok) throw Error();
+      const rows = await response.json();
+      if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===10)) throw Error();
+      catalog = snapshot = rows;
+      check.disabled = false;
+    })().finally(() => { loading = null; });
+    await loading;
+  }
+  const productHeading = document.querySelector('.pb-pdp-title');
+  const header = productHeading || document.querySelector('.pb-cathead-card');
+  const productId = Number(document.querySelector('#input-product-id')?.value || canonical.get('product_id'));
+  if (header && (productHeading ? productId : category)) {
+    const panel = document.createElement('details');
+    panel.dataset.suggestions = '';
+    panel.style.cssText = 'margin:12px 0;padding:12px 16px;background:#eff5ff;border-radius:12px;overflow-wrap:anywhere;color:#112c50';
+    panel.innerHTML = `
+      <summary style="cursor:pointer;font-weight:600">${productHeading ? 'Explore related products' : 'Find low minimum orders in this category'}</summary>
+      <small>Sample estimates include GST and fees. Shipping is extra. Check pack size and availability before ordering.</small>
+      <label style="display:block;margin:8px 0">Product terms
+        <input type="text" class="form-control" maxlength="80" placeholder="Optional, e.g. cotton">
+      </label>
+      <div aria-live="polite"></div>
+      <button type="button" class="btn btn-outline-primary btn-sm">Review saved offers</button>`;
+    header.after(panel);
+    const filter = panel.querySelector('input'), output = panel.querySelector('div');
+    const review = panel.querySelector('button');
+    review.onclick = async () => {
+      await inputs[0].nextElementSibling.onclick();
+      shelf.open = true;
+      shelf.querySelector('summary').focus();
+    };
+    function suggest() {
+      if (!snapshot) return;
+      const base = productHeading && snapshot.find(row => row[0] === productId);
+      if (productHeading && !base) { output.textContent = 'This listing is outside the sample catalog.'; return; }
+      const text = normalizeRequest(filter.value);
+      const terms = words(text);
+      if (text && (!terms.length || /[\u0900-\u097f]/.test(text))) {
+        output.textContent = 'Try a product term in English.';
+        return;
+      }
+      const reference = base ? words(base[1]) : [];
+      const options = [];
+      for (const [id,title,sku,unit,min,parent,leaf,price,tax,available] of snapshot) {
+        if (min < 1 || min > available || price <= 0) continue;
+        if (base ? id === productId || leaf !== base[6] || unit !== base[3] : category !== parent && category !== leaf) continue;
+        const tokens = words(title);
+        if (!terms.every(term => tokens.includes(term))) continue;
+        const shared = reference.filter(term => tokens.includes(term));
+        if (base && !shared.length) continue;
+        options.push({id,title,unit,min,shared,total:priceFor(min,price,tax).total});
+      }
+      options.sort((a,b) => b.shared.length-a.shared.length || a.total-b.total || a.id-b.id);
+      output.textContent = !options.length ? 'No matching offers here. Try fewer terms or browse the catalog.' :
+        base ? 'Related by title and subcategory. Check specifications.' : 'Lowest estimated starting totals across different order sizes.';
+      for (const {id,title,unit,min,shared,total} of options.slice(0,3)) {
+        const card = document.createElement('div');
+        card.style.cssText = 'padding:10px 0;border-top:1px solid #ccdaef';
+        const detail = document.createElement('div');
+        detail.textContent = min + ' ' + unit + ' · ₹' + total.toLocaleString('en-IN') +
+          (base ? ' · Shared terms: ' + shared.join(', ') : '');
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'btn btn-sm btn-link';
+        save.textContent = picks.has(id) ? 'Already saved' : 'Save minimum order';
+        save.onclick = () => {
+          if (picks.has(id)) { save.textContent = 'Already saved'; return; }
+          if (picks.size >= 5) { save.textContent = 'Remove a saved offer first'; return; }
+          picks.set(id,min);
+          persist('Saved minimum order.');
+          save.textContent = 'Saved';
+        };
+        card.append(link('product/product',{product_id:id},title),detail,save);
+        output.append(card);
+      }
+    }
+    dialog.addEventListener('close',suggest);
+    filter.oninput = suggest;
+    panel.ontoggle = async () => {
+      if (!panel.open) return;
+      output.textContent = 'Loading offers…';
+      try { await loadCatalog(); suggest(); }
+      catch { output.textContent = 'Offers unavailable. Close and reopen to retry.'; }
+    };
+  }
   for (const input of inputs) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -508,12 +599,7 @@
       if (!catalog) {
         status.textContent = 'Loading catalog…';
         try {
-          const response = await fetch(new URL('catalog/view/javascript/pb-assist.json?v=2',document.baseURI),{signal:AbortSignal.timeout(12000)});
-          if (!response.ok) throw Error();
-          const rows = await response.json();
-          if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===10)) throw Error();
-          catalog = snapshot = rows;
-          check.disabled = false;
+          await loadCatalog();
         } catch { status.textContent = 'Catalog unavailable. Close and retry or use standard search.'; return; }
       }
       refreshSaved();
