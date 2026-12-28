@@ -91,9 +91,9 @@ class Nearby extends \Opencart\System\Engine\Controller {
 					$code = $window['period'];
 					if (isset($periods[$code])) {
 						$alternatives[] = [
-							'when' => $periods[$code],
+							'when'  => $periods[$code],
 							'count' => (int)$window['n'],
-							'url' => $path . '&' . http_build_query(['zone' => $zone, 'item' => $item, 'period' => $code])
+							'url'   => $path . '&' . http_build_query(['zone' => $zone, 'item' => $item, 'period' => $code])
 						];
 					}
 				}
