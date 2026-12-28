@@ -12,6 +12,26 @@
     <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ attention }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
+  {% set needs_review = false %}
+  {% for product in products %}
+    {% if product.minimum or not product.stock %}{% set needs_review = true %}{% endif %}
+  {% endfor %}
+  {% if needs_review %}
+    <section class="alert alert-warning" aria-labelledby="pb-cart-review">
+      <h2 class="h6" id="pb-cart-review">Review quantities before checkout</h2>
+      <ul class="mb-0">
+        {% for product in products %}
+          {% if product.minimum or not product.stock %}
+            <li>
+              <a class="alert-link" href="#pb-cart-qty-{{ loop.index }}">{{ product.name|escape }} (line {{ loop.index }})</a>
+              {% if product.minimum %} — {{ product.minimum }}{% endif %}
+              {% if not product.stock %} — Check availability with the seller or change the quantity.{% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
   <div id="output-cart" class="table-responsive">
     <table class="table table-bordered">
       <thead>
@@ -52,10 +72,10 @@
             <td>
               <form method="post" data-oc-target="#shopping-cart">
                 <div class="input-group">
-                  <input type="text" name="quantity" value="{{ product.quantity }}" size="1" class="form-control{% if product.minimum %} is-invalid{% endif %}"/>
+                  <input type="text" name="quantity" id="pb-cart-qty-{{ loop.index }}" inputmode="numeric" aria-label="Quantity for {{ product.name|escape }} (line {{ loop.index }})" style="scroll-margin-top: 180px" value="{{ product.quantity }}" size="1" class="form-control{% if product.minimum %} is-invalid{% endif %}"/>
                   <input type="hidden" name="key" value="{{ product.cart_id }}"/>
-                  <button type="submit" formaction="{{ edit }}" data-bs-toggle="tooltip" title="{{ button_update }}" class="btn btn-primary"><i class="fa-solid fa-rotate"></i></button>
-                  <a href="{{ product.remove }}" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-circle-xmark"></i></a>
+                  <button type="submit" formaction="{{ edit }}" data-bs-toggle="tooltip" title="{{ button_update }}" aria-label="{{ button_update|escape }}" class="btn btn-primary"><i class="fa-solid fa-rotate"></i></button>
+                  <a href="{{ product.remove }}" data-bs-toggle="tooltip" title="{{ button_remove }}" aria-label="{{ button_remove|escape }}" class="btn btn-danger"><i class="fa-solid fa-circle-xmark"></i></a>
                 </div>
               </form>
               {% if product.minimum %}
@@ -88,8 +108,8 @@
   {% endif %}
 
   <div class="p-3 my-3 rounded bg-light border d-flex flex-wrap align-items-center justify-content-between gap-2" style="font-size: 0.82rem; border-color: #E2E8F0 !important;">
-    <div><i class="fa-solid fa-file-invoice text-success me-1"></i> <strong>GST Input Tax Credit (ITC)</strong> eligible tax invoice provided on all commercial consignments.</div>
-    <div class="text-muted"><i class="fa-solid fa-truck-fast text-primary me-1"></i> Pan-India E-Way Bill Commercial Freight</div>
+    <div><i class="fa-solid fa-file-invoice text-success me-1"></i> Confirm GST invoice details with the seller before ordering.</div>
+    <div class="text-muted"><i class="fa-solid fa-truck-fast text-primary me-1"></i> Check freight costs and delivery coverage for your PIN code.</div>
   </div>
 
   <div class="row">
