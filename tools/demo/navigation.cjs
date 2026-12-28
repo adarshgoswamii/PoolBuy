@@ -40,6 +40,20 @@ async function test(){
    assert.equal(await page.inputValue('#pb-amount'),'40')
    assert.equal(await query.inputValue(),'cotton T-shirts')
    assert.equal(await page.inputValue('#pb-budget'),'25000')
+   for (const [request, expected] of [['budget 1.25 lakh','125000'],['२५.५ हजार तक','25500']]) {
+     await query.fill(request)
+     await query.press('Enter')
+     assert.equal(await page.inputValue('#pb-budget'),expected)
+     assert.equal(await query.inputValue(),'cotton T-shirts')
+     assert.equal(await page.inputValue('#pb-amount'),'40')
+   }
+   for (const invalid of ['budget 2,5,000','budget 0.5','budget 25k under 40k']) {
+     await query.fill(invalid)
+     await query.press('Enter')
+     assert.equal(await page.inputValue('#pb-budget'),'25500')
+     assert.equal(await page.locator('#pb-assist section article').count(),0)
+     assert.match(await page.locator('#pb-assist [role=status]').innerText(),/one whole rupee budget/)
+   }
    await query.fill('cotton मोटी')
    await query.press('Enter')
    assert.equal(await page.locator('#pb-assist section article').count(),0)

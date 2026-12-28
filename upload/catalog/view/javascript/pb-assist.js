@@ -218,6 +218,12 @@
       status.textContent = 'Please rephrase unfamiliar terms in English. अनजान शब्द अंग्रेज़ी में लिखें।';
       return;
     }
+    if (parseBudget(normalized) === false) {
+      matches = [];
+      draw([]);
+      status.textContent = 'Enter one whole rupee budget, for example ₹25,000 or 1.25 lakh.';
+      return;
+    }
     const terms = words(normalized);
     matches = [];
     if (!amount.checkValidity() || !budget.checkValidity()) {
@@ -280,29 +286,40 @@
   ]);
   function normalizeRequest(value) {
     return value.trim().replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966))
+      .replace(/(\d)\s*(?:लाख|हजार|हज़ार)(?=\s|$)/g, token => token[0] + (token.includes('लाख') ? ' lakh' : ' k'))
       .replace(/टी[ -]+शर्ट/g,'टीशर्ट')
       .split(/\s+/).map(word => vocabulary.get(word.toLowerCase()) ?? word)
       .filter(Boolean).join(' ')
       .replace(/^(\d+) (?:कर दो|kar do)$/i,'make it $1')
-      .replace(/(^|\s)(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\s*(k|hazar|hazaar|हजार|हज़ार|लाख|lakh)?\s*(?:(?:रुपये|रुपए|rupees|rs)\s+)?(?:तक|के अंदर|tak|ke andar)(?=\s|$)/i,
+      .replace(/(^|\s)(?:budget\s+)?(?:₹|rs\.?|inr)?\s*(\d[\d,.]*)\s*(k|hazar|hazaar|हजार|हज़ार|लाख|lakh)?\s*(?:(?:रुपये|रुपए|rupees|rs)\s+)?(?:तक|के अंदर|tak|ke andar)(?=\s|$)/i,
         (_, space, number, scale) => space + 'budget ' + number +
           (!scale ? '' : /^(लाख|lakh)$/i.test(scale) ? ' lakh' : ' k'));
+  }
+  // Pad the fractional digits before conversion so a budget never rounds up.
+  function parseBudget(text) {
+    const cost = /(?:\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?|₹)\s*([-+.,]?\d[\d,.]*)\s*(lakhs?|k|hazaar|hazar)?\b/gi;
+    const amounts = [...text.matchAll(cost)];
+    if (!amounts.length) return null;
+    const [match] = amounts;
+    const remaining = text.slice(match.index + match[0].length);
+    if (/^[-+.,]/.test(match[1]) || amounts.length > 1 || /^[.,]\d/.test(remaining)) return false;
+    const parts = match[1].split('.');
+    const [whole, fraction = ''] = parts;
+    const places = !match[2] ? 0 : /^lakh/i.test(match[2]) ? 5 : 3;
+    if (parts.length > 2 || fraction.length > places ||
+        !/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(whole)) return false;
+    const rupees = Number(whole.replaceAll(',', '') + fraction.padEnd(places, '0'));
+    if (!Number.isSafeInteger(rupees) || rupees < 1) return false;
+    return {rupees, rest:(text.slice(0, match.index) + ' ' + remaining).trim()};
   }
   function applyRequest() {
     let text = normalizeRequest(query.value);
     if (/[\u0900-\u097f]/.test(text)) return search();
-    const cost = /\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)\s*(k|lakh)?\b/i;
-    const money = text.match(cost);
-    if (money) {
-      const n = Number(money[1].replaceAll(',', '')) *
-        ({k:1000,lakh:100000}[money[2]?.toLowerCase()] || 1);
-      if (!Number.isSafeInteger(n) || n < 1 || /[.]\d/.test(text.slice(money.index + money[0].length, money.index + money[0].length + 2)) ||
-          (money[1].includes(',') && !/^\d{1,3}(?:,\d{2,3})*,\d{3}$/.test(money[1]))) {
-        summary.textContent = 'Enter a whole rupee budget in the field below.';
-        return;
-      }
-      text = text.replace(cost, ' ').trim();
-      budget.value = n;
+    const cap = parseBudget(text);
+    if (cap === false) return search();
+    if (cap) {
+      text = cap.rest;
+      budget.value = cap.rupees;
     }
     text = text.replace(/^(?:find|show me|i need|i want|buy|please find)\s+/i,'')
       .replace(/\s*(?:including gst|with gst)$/i,'').trim();
