@@ -50,6 +50,15 @@
         <button type="button" data-fit-rank hidden>Rank saved titles with AI</button>
         <p data-fit-status aria-live="polite"></p>
       </div>
+      <div data-draft hidden style="margin:12px 0">
+        <label style="width:100%">Review your supplier enquiry
+          <textarea class="form-control" rows="9" maxlength="4000" style="font-size:16px"></textarea>
+        </label>
+        <small>Private draft on this page only. Nothing is sent. Download your edits before leaving.</small>
+        <p data-draft-note role="alert"></p>
+        <button type="button" data-download>Download enquiry</button>
+        <button type="button" data-discard>Discard draft</button>
+      </div>
       <div data-saved></div>
       <button type="button" data-export>Download comparison</button>
       <button type="button" data-clear>Clear saved</button>
@@ -113,9 +122,44 @@
       next.title + ' before shipping. Extra freight of ' + money(gap) + ' would erase the difference.' + advice;
   }
   const fit = find('[data-fit]'), fitButton = find('[data-fit-rank]'), fitStatus = find('[data-fit-status]');
+  const editor = find('[data-draft]'), message = editor.querySelector('textarea');
+  const draftNote = find('[data-draft-note]');
+  let draftId, original;
+  function openDraft(item,qty,missing) {
+    const [id,title,sku,unit] = item;
+    if (!editor.hidden && message.value !== original) {
+      draftNote.textContent = 'Download or discard your edited draft before starting another.';
+      message.focus();
+      return;
+    }
+    const lines = ['Hello,', '', 'Please quote for ' + qty + ' ' + unit + ' of ' + title + ' (SKU ' + sku + ').'];
+    if (fit.value.trim()) lines.push('Our requirement is “' + fit.value.trim() + '”. Can this product meet it?');
+    if (missing.length) lines.push('Please specifically confirm these terms missing from the title: ' + missing.join(', ') + '.');
+    lines.push('', 'Please include the minimum order, pack size, unit price, GST, freight and total payable.',
+      'Can you confirm stock, dispatch time and quote validity?', '', 'Thank you.');
+    draftId = id;
+    original = message.value = lines.join('\\n');
+    draftNote.textContent = '';
+    editor.hidden = false;
+    message.focus();
+  }
+  find('[data-discard]').onclick = () => {
+    editor.hidden = true;
+    original = message.value = '';
+    draftId = null;
+  };
+  find('[data-download]').onclick = () => {
+    if (!message.value.trim()) { draftNote.textContent = 'Enter an enquiry first.'; return; }
+    const file = document.createElement('a');
+    file.href = URL.createObjectURL(new Blob([message.value],{type:'text/plain;charset=utf-8'}));
+    file.download = 'PoolBuy-RFQ-' + draftId + '.txt';
+    file.click();
+    setTimeout(()=>URL.revokeObjectURL(file.href),30000);
+  };
   let fitting = false;
   fit.oninput = refreshSaved;
   function refreshSaved() {
+    if (!editor.hidden) draftNote.textContent = 'Comparison refreshed. Check the draft quantity, requirements and availability before sharing.';
     if (fitting) stop();
     fitStatus.textContent = '';
     find('[data-fit-panel]').hidden = !picks.size;
@@ -142,11 +186,13 @@
       detail.textContent = qty + ' ' + (item?.[3] || 'units') + ' · ' + estimate;
       lines.push(title, detail.textContent, '');
       info.append(item ? link('product/product',{product_id:id},title) : title,detail);
+      let questions = [];
       if (eligible && brief) {
-        candidates.push({id,title});
         const tokens = words(title);
         const hits = terms.filter(term => tokens.includes(term));
         const missing = terms.filter(term => !tokens.includes(term));
+        questions = missing;
+        candidates.push({id,title,draft:() => openDraft(item,qty,missing)});
         const evidence = document.createElement('small');
         evidence.textContent = /[\u0900-\u097f]/.test(brief) || !terms.length ?
           'Ask the seller about: ' + fit.value :
@@ -155,7 +201,13 @@
         info.append(evidence);
         lines.push(evidence.textContent);
       }
-      if (eligible) info.append(link('common/home',{quote:title,qty},'Request quote'));
+      if (eligible) {
+        const draft = document.createElement('button');
+        draft.type = 'button';
+        draft.textContent = 'Draft enquiry';
+        draft.onclick = () => openDraft(item,qty,questions);
+        info.append(link('common/home',{quote:title,qty},'Request quote'),draft);
+      }
       remove.type = 'button';
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label','Remove ' + title);
@@ -172,6 +224,11 @@
       rankTitles(brief,candidates,fitStatus,'AI unavailable. Review the title terms below.', ordered => {
         fitStatus.textContent = 'Closest title by AI: ' + ordered[0].title +
           '. This ranks wording only. Check missing requirements below.';
+        const draft = document.createElement('button');
+        draft.type = 'button';
+        draft.textContent = 'Draft for AI match';
+        draft.onclick = ordered[0].draft;
+        fitStatus.append(' ',draft);
       });
     };
     const guide = comparisonGuide(rows);
