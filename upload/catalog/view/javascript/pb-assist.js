@@ -254,18 +254,23 @@
     return {estimate,total};
   }
   const check = find('[data-check]'), source = find('[data-source]');
-  let snapshot, expiry;
+  let snapshot, expiry, notifyPanel = () => {};
+  let liveRequested = false;
   check.disabled = true;
   function resetSource(message) {
     clearTimeout(expiry);
     catalog = snapshot;
     source.textContent = message;
+    notifyPanel();
     refreshSaved();
     search();
   }
   check.onclick = async () => {
+    if (check.disabled) return;
+    liveRequested = true;
     check.disabled = true;
     source.textContent = 'Checking OpenCart pool prices and capacity…';
+    notifyPanel();
     try {
       const url = new URL('index.php?route=extension/poolbuy/pool.sourcing&language=en-gb',document.baseURI);
       const response = await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -275,6 +280,7 @@
           Number.isSafeInteger(o.min) && o.min > 0 && Number.isSafeInteger(o.capacity) &&
           o.capacity >= o.min && Number.isFinite(o.price) && o.price > 0 && typeof o.unit === 'string')) throw Error();
       const current = new Map(offers.map(o=>[o.id,o]));
+      if (current.size !== offers.length) throw Error();
       catalog = snapshot.filter(row=>current.has(row[0])).map(row=>{
         const o = current.get(row[0]);
         const updated = row.slice();
@@ -292,7 +298,7 @@
       expiry = setTimeout(()=>resetSource('Live check expired · Sample catalog restored. Check again.'),60000);
     } catch {
       resetSource('Live check unavailable · Sample catalog only. Please retry.');
-    } finally { check.disabled = false; }
+    } finally { check.disabled = false; notifyPanel(); }
   };
   function draw(rows) {
     results.replaceChildren();
@@ -513,7 +519,9 @@
     panel.style.cssText = 'margin:12px 0;padding:12px 16px;background:#eff5ff;border-radius:12px;overflow-wrap:anywhere;color:#112c50';
     panel.innerHTML = `
       <summary style="cursor:pointer;font-weight:600">${productHeading ? 'Explore related products' : 'Find low minimum orders in this category'}</summary>
-      <small>Sample estimates include GST and fees. Shipping is extra. Check pack size and availability before ordering.</small>
+      <small>Estimates include GST and fees. Shipping is extra.</small>
+      <button type="button" data-refresh-pools disabled class="btn btn-sm btn-link">Check live pools</button>
+      <small data-pool-status style="display:block" aria-live="polite"></small>
       <label style="display:block;margin:8px 0">Product terms
         <input type="text" class="form-control" maxlength="80" placeholder="Optional, e.g. cotton">
       </label>
@@ -521,7 +529,10 @@
       <button type="button" class="btn btn-outline-primary btn-sm">Review saved offers</button>`;
     header.after(panel);
     const filter = panel.querySelector('input'), output = panel.querySelector('div');
-    const review = panel.querySelector('button');
+    const review = panel.querySelector('button:last-child');
+    const refresh = panel.querySelector('[data-refresh-pools]');
+    refresh.onclick = () => check.click();
+    notifyPanel = suggest;
     review.onclick = async () => {
       await inputs[0].nextElementSibling.onclick();
       shelf.open = true;
@@ -529,6 +540,12 @@
     };
     function suggest() {
       if (!snapshot) return;
+      refresh.disabled = check.disabled;
+      panel.querySelector('[data-pool-status]').textContent = source.textContent;
+      if (liveRequested && (check.disabled || catalog === snapshot)) {
+        output.textContent = check.disabled ? '' : 'Refresh to see current offers. Sample recommendations are hidden.';
+        return;
+      }
       const base = productHeading && snapshot.find(row => row[0] === productId);
       if (productHeading && !base) { output.textContent = 'This listing is outside the sample catalog.'; return; }
       const text = normalizeRequest(filter.value);
@@ -537,11 +554,12 @@
         output.textContent = 'Try a product term in English.';
         return;
       }
+      const baseUnit = base && (catalog.find(row => row[0] === productId) || base)[3];
       const reference = base ? words(base[1]) : [];
       const options = [];
-      for (const [id,title,sku,unit,min,parent,leaf,price,tax,available] of snapshot) {
+      for (const [id,title,sku,unit,min,parent,leaf,price,tax,available] of catalog) {
         if (min < 1 || min > available || price <= 0) continue;
-        if (base ? id === productId || leaf !== base[6] || unit !== base[3] : category !== parent && category !== leaf) continue;
+        if (base ? id === productId || leaf !== base[6] || unit !== baseUnit : category !== parent && category !== leaf) continue;
         const tokens = words(title);
         if (!terms.every(term => tokens.includes(term))) continue;
         const shared = reference.filter(term => tokens.includes(term));

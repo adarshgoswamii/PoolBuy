@@ -28,6 +28,13 @@ async function test(){
    await suggestions.locator('summary').click()
    await suggestions.locator('a').first().waitFor()
    assert.equal(await suggestions.locator('a[href*="product_id=42"]').count(),0)
+   const prices='**/*pool.sourcing*'
+   await page.route(prices,r=>r.fulfill({json:{offers:[{id:43,min:2,unit:'Units',price:100,capacity:4}]}}))
+   await suggestions.locator('[data-refresh-pools]').click()
+   await suggestions.locator('[data-pool-status]').filter({hasText:'open pools checked'}).waitFor()
+   assert.match(await suggestions.innerText(),/2 Units.*₹214/)
+   assert.equal(await suggestions.locator('a').count(),1)
+   await page.unroute(prices)
    await suggestions.locator('summary').click()
    await page.getByText('Request a quote for this product →').click()
    await page.locator('#rfq-product').waitFor()
