@@ -42,6 +42,14 @@
       <summary style="cursor:pointer;font-weight:600">Compare saved offers (<span>0</span>/5)</summary>
       <small>Saved in this browser. Totals use the selected pricing source. Compare like quantities and units.</small>
       <p data-comparison aria-live="polite" style="margin:8px 0;overflow-wrap:anywhere"></p>
+      <div data-fit-panel hidden>
+        <label>What must the product do?
+          <input class="form-control" data-fit maxlength="120" placeholder="e.g. submersible drainage pump">
+        </label>
+        <small>Check title terms below. Optional AI ranks available titles on this device (SmolLM2, about 150 MB). Verify technical suitability with the seller.</small>
+        <button type="button" data-fit-rank hidden>Rank saved titles with AI</button>
+        <p data-fit-status aria-live="polite"></p>
+      </div>
       <div data-saved></div>
       <button type="button" data-export>Download comparison</button>
       <button type="button" data-clear>Clear saved</button>
@@ -104,7 +112,17 @@
       money(low.total) + ' including fees and GST. It costs ' + money(gap) + ' less than ' +
       next.title + ' before shipping. Extra freight of ' + money(gap) + ' would erase the difference.' + advice;
   }
+  const fit = find('[data-fit]'), fitButton = find('[data-fit-rank]'), fitStatus = find('[data-fit-status]');
+  let fitting = false;
+  fit.oninput = refreshSaved;
   function refreshSaved() {
+    if (fitting) stop();
+    fitStatus.textContent = '';
+    find('[data-fit-panel]').hidden = !picks.size;
+    if (!picks.size) fit.value = '';
+    const brief = normalizeRequest(fit.value);
+    const terms = words(brief);
+    const candidates = [];
     const list = find('[data-saved]');
     list.replaceChildren();
     const rows = [];
@@ -124,6 +142,19 @@
       detail.textContent = qty + ' ' + (item?.[3] || 'units') + ' · ' + estimate;
       lines.push(title, detail.textContent, '');
       info.append(item ? link('product/product',{product_id:id},title) : title,detail);
+      if (eligible && brief) {
+        candidates.push({id,title});
+        const tokens = words(title);
+        const hits = terms.filter(term => tokens.includes(term));
+        const missing = terms.filter(term => !tokens.includes(term));
+        const evidence = document.createElement('small');
+        evidence.textContent = /[\u0900-\u097f]/.test(brief) || !terms.length ?
+          'Ask the seller about: ' + fit.value :
+          'Title terms: ' + (hits.join(', ') || 'none') +
+          (missing.length ? ' · Ask the seller about: ' + missing.join(', ') : ' · Verify specifications with the seller.');
+        info.append(evidence);
+        lines.push(evidence.textContent);
+      }
       if (eligible) info.append(link('common/home',{quote:title,qty},'Request quote'));
       remove.type = 'button';
       remove.textContent = 'Remove';
@@ -132,6 +163,17 @@
       entry.append(info,remove);
       list.append(entry);
     }
+    fitButton.hidden = candidates.length < 2 || !window.Worker || !terms.length || /[\u0900-\u097f]/.test(brief);
+    fitButton.onclick = () => {
+      if (fitting) { stop(); return; }
+      fitting = true;
+      rank.disabled = true;
+      fitButton.textContent = 'Cancel AI';
+      rankTitles(brief,candidates,fitStatus,'AI unavailable. Review the title terms below.', ordered => {
+        fitStatus.textContent = 'Closest title by AI: ' + ordered[0].title +
+          '. This ranks wording only. Check missing requirements below.';
+      });
+    };
     const guide = comparisonGuide(rows);
     find('[data-comparison]').textContent = guide;
     if (picks.size >= 2) lines.push(guide);
@@ -230,6 +272,10 @@
     clearTimeout(timer);
     worker?.terminate();
     worker = null;
+    if (fitting) fitStatus.textContent = '';
+    fitting = false;
+    rank.disabled = fitButton.disabled = false;
+    fitButton.textContent = 'Rank saved titles with AI';
     rank.textContent = 'Rank with AI';
   }
   function search() {
@@ -279,27 +325,33 @@
   }
   rank.onclick = () => {
     if (worker) { search(); return; }
-    const fail = () => { stop(); status.textContent = 'AI unavailable. Keyword results are still ready.'; };
+    fitButton.disabled = true;
+    rank.textContent = 'Cancel AI';
+    rankTitles(query.value.trim(),matches,status,'AI unavailable. Keyword results are still ready.', ordered => {
+      draw(ordered);
+      status.textContent = 'Ranked by SmolLM2 on this device';
+      rank.hidden = rank.nextElementSibling.hidden = true;
+    });
+  };
+  function rankTitles(brief,items,output,fallback,done) {
+    const fail = () => { stop(); output.textContent = fallback; };
     try {
       const active = worker = new Worker(new URL('extension/poolbuy/catalog/view/javascript/poolbuy-ranker.js',document.baseURI),{type:'module'});
-      rank.textContent = 'Cancel AI';
-      status.textContent = 'Starting local model…';
+      output.textContent = 'Starting local model…';
       timer = setTimeout(fail,180000);
       active.onerror = () => { if (worker === active) fail(); };
       active.onmessage = ({data}) => {
         if (worker !== active) return;
-        if (typeof data?.status === 'string') { status.textContent = data.status; return; }
+        if (typeof data?.status === 'string') { output.textContent = data.status; return; }
         const ids = data?.ids;
-        if (!Array.isArray(ids) || ids.length !== matches.length ||
-            !matches.every(m => ids.includes(m.id))) return fail();
-        draw(ids.map(id => matches.find(m => m.id === id)));
+        if (!Array.isArray(ids) || ids.length !== items.length ||
+            !items.every(m => ids.includes(m.id))) return fail();
         stop();
-        status.textContent = 'Ranked by SmolLM2 on this device';
-        rank.hidden = rank.nextElementSibling.hidden = true;
+        done(ids.map(id => items.find(m => m.id === id)));
       };
-      active.postMessage({brief:query.value.trim(),items:matches.map(({id,title})=>({id,passage:title}))});
+      active.postMessage({brief,items:items.map(({id,title})=>({id,passage:title}))});
     } catch { fail(); }
-  };
+  }
   // Parse explicit instructions locally. Keep numeric filters editable and inspectable.
   const summary = find('[data-summary]');
   const hint = summary.textContent;
