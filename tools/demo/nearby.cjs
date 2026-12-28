@@ -11,6 +11,8 @@ module.exports=async function verifyNearby(origin){
    const client=await request.newContext()
    clients.push(client)
    const html=await (await client.get(url)).text()
+   assert.doesNotMatch(html,/poolbuy-six\.vercel\.app/)
+   assert.ok(html.includes('./?sourcing=1'))
    const nonce=html.match(/name="nonce" value="([a-f0-9]{64})"/)?.[1]
    assert.ok(nonce,'Missing registration form: '+html.replace(/<[^>]*>/g,' ').trim().slice(0,180))
    const form={...group,nonce,action:'join'}
@@ -19,6 +21,15 @@ module.exports=async function verifyNearby(origin){
    assert.match(result,/Interest saved/)
    if(n<3)assert.match(result,/Fewer than 3 registrations/)
    else assert.ok(result.includes(n+' registrations'))
+   const otherWindow=path+'&'+new URLSearchParams({...group,period:'soon'})
+   const alternate=await (await client.get(otherWindow)).text()
+   if(n<3)assert.doesNotMatch(alternate,/id="pb-other-windows"/)
+   else {
+    const section=alternate.match(/<section id="pb-other-windows">([\s\S]*?)<\/section>/)?.[1]
+    assert.ok(section?.includes(n+' registrations'))
+    assert.match(section,/zone=IN-226&amp;item=Tata&amp;period=now/)
+    assert.doesNotMatch(section,/period=soon/)
+   }
    if(n===5){
     const repeat=await (await client.post(path,{form})).text()
     assert.match(repeat,/5 registrations/)

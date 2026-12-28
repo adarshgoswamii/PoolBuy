@@ -14,12 +14,12 @@
 #pb-local .links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
 </style>
 <main id="pb-local">
-  <div class="links"><a href="./">← Storefront</a><a href="#mine">My registrations</a><a href="https://poolbuy-six.vercel.app/source">AI sourcing lab</a></div>
+  <div class="links"><a href="./">← Storefront</a><a href="#mine">My registrations</a><a href="./?sourcing=1">Smart sourcing</a></div>
   <h1>Buy together nearby</h1>
   <p>Find people interested in the same purchase. Five registrations unlock a group quote request.</p>
   <small>Shared demo · One registration per browser session per group. Entries expire after 24 hours or when the demo restarts. No payment or contact details required.</small>
   {% if message %}<p role="status" class="alert alert-info">{{ message }}</p>{% endif %}
-  {% if not ready %}<p role="alert">Shared groups require the demo database. You can still explore the <a href="https://poolbuy-six.vercel.app/groups">dealer simulator</a>.</p>{% endif %}
+  {% if not ready %}<p role="alert">Shared groups require the demo database. You can still explore the <a href="./">marketplace</a>.</p>{% endif %}
   <div class="pb-grid">
     <section>
       <h2>Find your group</h2>
@@ -58,6 +58,16 @@
       {% endif %}
     </section>
   </div>
+  {% if alternatives %}
+  <section id="pb-other-windows">
+    <h2>Flexible on timing? More groups for {{ item|e }} in {{ zone|e }}</h2>
+    <p>Most registrations first. Opening a group leaves your current registrations unchanged.</p>
+    {% for option in alternatives %}
+      <p><a href="{{ option.url|e }}">{{ option.when|e }} · {{ option.count }} registrations →</a>
+      <small>{% if option.count >= 5 %}Group target reached{% else %}{{ 5 - option.count }} more to unlock a quote request{% endif %}</small></p>
+    {% endfor %}
+  </section>
+  {% endif %}
   {% if zone %}<section><h2>Demand in {{ zone }} · {{ periods[period] }}</h2>
     {% for group in demand %}<p><a href="{{ path|e }}&amp;zone={{ zone }}&amp;period={{ period }}&amp;item={{ group.item|url_encode }}">{{ group.item }} · {{ group.n }} registrations →</a></p>
     {% else %}Groups appear here after three registrations. Refresh to check again.{% endfor %}
@@ -69,6 +79,6 @@
     <small>Reopen a group to share it, check progress or withdraw. Session expiry removes your access to these registrations.</small>
   </section>
   <section><h2>Explore deal terms</h2><p>Practice getting an offer, comparing savings and booking with simulated buyers. This walkthrough is separate from shared registrations.</p>
-  <div class="links"><a href="https://poolbuy-six.vercel.app/groups#calculator">Calculate savings</a><a href="https://poolbuy-six.vercel.app/groups">Try buyer and seller roles</a><a href="https://poolbuy-six.vercel.app/source">Compare catalog offers with AI</a></div></section>
+  <div class="links"><a href="./#pb-savings">Calculate savings</a><a href="./?sourcing=1">Compare catalog offers with AI</a></div></section>
 </main>
 {{ footer }}

@@ -67,7 +67,7 @@ class Nearby extends \Opencart\System\Engine\Controller {
 				return;
 			}
 		}
-		$mine = $demand = [];
+		$mine = $demand = $alternatives = [];
 		$joined = false;
 		$count = 0;
 		if ($ready) {
@@ -83,10 +83,24 @@ class Nearby extends \Opencart\System\Engine\Controller {
 				$joined = (bool)$stats['joined'];
 				$count = (int)$stats['n'];
 				$demand = $this->db->query("SELECT item, COUNT(*) AS n FROM {$table} WHERE zone='{$zone}' AND period='{$period}' AND expires>UTC_TIMESTAMP() GROUP BY item HAVING COUNT(*) >= 3 ORDER BY n DESC,item")->rows;
+				// Suggest only public groups for the same area and item, never individual registrations.
+				$windows = $this->db->query("SELECT period, COUNT(*) AS n FROM {$table}
+					WHERE zone='{$zone}' AND item='{$product}' AND period<>'{$period}' AND expires>UTC_TIMESTAMP()
+					GROUP BY period HAVING COUNT(*) >= 3 ORDER BY n DESC,period")->rows;
+				foreach ($windows as $window) {
+					$code = $window['period'];
+					if (isset($periods[$code])) {
+						$alternatives[] = [
+							'when' => $periods[$code],
+							'count' => (int)$window['n'],
+							'url' => $path . '&' . http_build_query(['zone' => $zone, 'item' => $item, 'period' => $code])
+						];
+					}
+				}
 			}
 		}
 		$this->document->setTitle('Nearby buying groups | PoolBuy');
-		$data = compact('catalog', 'periods', 'zone', 'item', 'period', 'mine', 'joined', 'count', 'demand', 'path', 'url', 'message', 'ready');
+		$data = compact('catalog', 'periods', 'zone', 'item', 'period', 'mine', 'joined', 'count', 'demand', 'alternatives', 'path', 'url', 'message', 'ready');
 		$data['nonce'] = $session['pb_nonce'];
 		$data['invite'] = HTTP_SERVER . $url;
 		$data['header'] = $this->load->controller('common/header');
