@@ -69,9 +69,19 @@
         </div>
 
         {% if reservations %}
+          <nav aria-label="Reservation review" class="pb-mb-lg">
+            {% for row in reservations %}
+              {% if row.can_pay or (row.can_cancel and row.is_urgent and row.seconds_left > 0) %}
+                <p><a class="pb-link" href="#pb-reservation-{{ loop.index }}">
+                  {% if row.can_pay %}Review pending payment{% else %}Review closing pool{% endif %}
+                  — {{ row.title|escape }} ({{ row.reference|escape }})
+                </a></p>
+              {% endif %}
+            {% endfor %}
+          </nav>
           <div class="pb-flex pb-flex-col pb-gap-md">
             {% for row in reservations %}
-              <article class="pb-card pb-card--interactive">
+              <article id="pb-reservation-{{ loop.index }}" tabindex="-1" style="scroll-margin-top:180px" class="pb-card pb-card--interactive">
                 <div class="pb-card__body">
                   <div class="pb-flex pb-gap-md pb-wrap pb-items-start">
                     <img src="{{ row.thumb }}" alt="{{ row.title|escape }}" width="80" height="80" loading="lazy" style="width: 80px; height: 80px; object-fit: cover; border-radius: var(--pb-radius); flex: 0 0 80px;"/>
