@@ -125,6 +125,64 @@
         </div>
       </div>
 
+      <section id="pb-listing-review" class="pb-card pb-mb-lg" aria-label="Listing review" hidden>
+        <div class="pb-card__body">
+          <button type="button" class="pb-btn pb-btn--ghost">Review listing</button>
+          <p class="pb-body-md pb-muted">Optional checks run in this browser. Review does not save or publish.</p>
+          <p role="status"></p>
+          <ul></ul>
+        </div>
+      </section>
+      <script>
+        (() => {
+          const panel = document.getElementById('pb-listing-review');
+          const form = panel.closest('form');
+          const get = name => form.elements.namedItem(name);
+          const summary = panel.querySelector('[role="status"]');
+          const list = panel.querySelector('ul');
+          panel.querySelector('button').onclick = () => {
+            list.replaceChildren();
+            const suggest = (field, message) => {
+              const item = document.createElement('li');
+              const link = document.createElement('a');
+              link.href = '#' + get(field).id;
+              link.className = 'pb-link';
+              link.textContent = message;
+              item.append(link);
+              list.append(item);
+            };
+            const name = get('name').value.trim();
+            const description = get('description').value.trim();
+            const price = get('price').value.trim();
+            const quantity = get('quantity').value.trim();
+            if (!name || name.length < 12) suggest('name', 'Include the product type and a distinguishing detail in the title.');
+            if (!description || description.toLowerCase() === name.toLowerCase()) {
+              suggest('description', 'Describe specifications and what buyers receive beyond the title.');
+            }
+            if (!get('model').value.trim()) suggest('model', 'Add a model code if buyers need to distinguish variants.');
+            if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(price) || !Number.isFinite(Number(price))) {
+              suggest('price', 'Check the price. Use a non-negative number without currency symbols.');
+            } else if (Number(price) === 0) {
+              suggest('price', 'Confirm that the zero price is intentional.');
+            }
+            if (!/^\d+$/.test(quantity)) {
+              suggest('quantity', 'Enter stock as a whole number of zero or more.');
+            } else if (Number(quantity) === 0 && get('status').checked) {
+              suggest('quantity', 'This listing is enabled with no stock. Check availability before saving.');
+            }
+            summary.textContent = list.children.length ?
+              'Items to review before saving: ' + list.children.length :
+              'No basic issues found. Verify specifications, images, price and stock before saving.';
+          };
+          form.addEventListener('input', () => {
+            if (!summary.textContent) return;
+            list.replaceChildren();
+            summary.textContent = 'Listing changed. Run the review again.';
+          });
+          panel.hidden = false;
+        })();
+      </script>
+
       <div class="pb-flex pb-gap-sm pb-wrap">
         <button class="pb-btn pb-btn--primary" type="submit">{{ button_save }}</button>
         <a class="pb-btn pb-btn--ghost" href="{{ back }}">{{ button_back }}</a>
@@ -133,3 +191,4 @@
   </div>
 </div>
 {{ footer }}
+

@@ -1,0 +1,41 @@
+// Run with Playwright installed. Exercise the seller helper without an account or a POST.
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const template = require('node:fs').readFileSync(path.join(__dirname,
+  '../../upload/extension/poolbuy/catalog/view/template/poolbuy/seller_product_form.twig'), 'utf8')
+async function run() {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH})
+  try {
+    const page = await browser.newPage({ viewport: {width: 375, height: 800} })
+    const requests = []
+    page.on('request', request => requests.push(request.url()))
+    const form = template.match(/<form [\s\S]*?<\/form>/)[0].replace(/{[%{][\s\S]*?[%}]}/g, '')
+    await page.setContent(form)
+    await page.evaluate(() => document.querySelector('form').onsubmit = e => { e.preventDefault(); window.sent = true })
+    const review = page.getByRole('button', {name:'Review listing'})
+    const panel = page.locator('#pb-listing-review')
+    await page.fill('#pb-name', 'Pump')
+    await page.fill('#pb-description', 'Pump')
+    await page.fill('#pb-quantity', '0')
+    await page.fill('#pb-price', '0.00')
+    await page.check('#pb-status')
+    await review.click()
+    assert.equal(await panel.locator('li').count(), 5)
+    await panel.locator('a[href="#pb-price"]').click()
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'pb-price')
+    await page.fill('#pb-price', '99.95')
+    assert.equal(await panel.locator('li').count(), 0)
+    await page.fill('#pb-name', 'Submersible pump 5 HP')
+    await page.fill('#pb-description', 'Stainless casing, 5 HP motor')
+    await page.fill('#pb-model', 'P-5')
+    await page.fill('#pb-quantity', '5')
+    await review.click()
+    assert.match(await panel.innerText(), /No basic issues/)
+    assert.equal(await page.inputValue('#pb-price'), '99.95')
+    assert.equal(await page.evaluate(() => !!window.sent), false)
+    assert.deepEqual(requests, [])
+    console.log('Seller review passed')
+  } finally { await browser.close() }
+}
+run().catch(error => { console.error(error); process.exitCode = 1 })
