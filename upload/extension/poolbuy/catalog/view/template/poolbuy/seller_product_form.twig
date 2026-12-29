@@ -145,6 +145,8 @@
             <label>Editable reply
               <textarea rows="8" style="width:100%" data-reply-text></textarea>
             </label>
+            <p role="status" data-reply-warning></p>
+            <button type="button" class="pb-btn pb-btn--ghost" data-copy-reply disabled>Copy reply</button>
             <button type="button" class="pb-btn pb-btn--ghost" data-reset-reply>Clear reply</button>
           </details>
         </div>
@@ -198,14 +200,40 @@
           });
           const reply = panel.querySelector('[data-reply-text]');
           const note = panel.querySelector('[data-reply-note]');
+          const copy = panel.querySelector('[data-copy-reply]');
+          const warning = panel.querySelector('[data-reply-warning]');
+          const sources = [get('name'), panel.querySelector('[data-requested]'), panel.querySelector('[data-terms]')];
+          const details = () => sources.map(field => field.value.trim());
+          let original = null;
+          const refresh = () => {
+            const empty = !reply.value.trim();
+            if (empty) original = null;
+            const changed = original && details().some((value, i) => value !== original[i]);
+            warning.textContent = changed ? 'Product, quantity or terms changed. Restore the original details or clear the reply and prepare a new one.' : '';
+            copy.disabled = empty || Boolean(changed);
+            note.textContent = '';
+          };
+          for (const field of [...sources, reply]) field.addEventListener('input', refresh);
+          copy.onclick = async () => {
+            refresh();
+            if (copy.disabled) return;
+            const draft = reply.value;
+            try {
+              await navigator.clipboard.writeText(draft);
+              if (draft === reply.value && !copy.disabled) note.textContent = 'Reply copied.';
+            } catch {
+              if (draft !== reply.value || copy.disabled) return;
+              reply.focus();
+              reply.select();
+              note.textContent = 'Reply selected. Use your device’s Copy command.';
+            }
+          };
           panel.querySelector('[data-reply]').onclick = () => {
             if (reply.value.trim()) {
               note.textContent = 'Copy or clear your existing reply first.';
               return;
             }
-            const product = get('name').value.trim();
-            const amount = panel.querySelector('[data-requested]').value.trim();
-            const terms = panel.querySelector('[data-terms]').value.trim();
+            const [product, amount, terms] = details();
             if (!product || !amount) {
               note.textContent = 'Enter a product name and the requested quantity with its unit.';
               return;
@@ -214,12 +242,14 @@
               terms ? 'Our proposed terms: ' + terms : 'We will check pricing and lead time for this quantity.',
               'Please confirm your delivery PIN code and required specifications so we can verify availability and freight.',
               '', 'Thank you.'].join('\\n');
+            original = [product, amount, terms];
+            refresh();
             note.textContent = 'Verify price, stock, tax and delivery terms before copying.';
             reply.focus();
           };
           panel.querySelector('[data-reset-reply]').onclick = () => {
             reply.value = '';
-            note.textContent = '';
+            refresh();
           };
           panel.hidden = false;
         })();
@@ -233,4 +263,3 @@
   </div>
 </div>
 {{ footer }}
-
