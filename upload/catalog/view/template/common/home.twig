@@ -1,20 +1,4 @@
 {{ header }}
-<nav aria-label="Buyer tools" style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;padding:10px 12px;gap:8px 24px;background:#eff6ff;font-size:14px;font-weight:600;border-bottom:1px solid #dbeafe">
-  <a style="color:#1647a3" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb">Find a nearby group</a>
-  <button type="button" class="pb-ai-open" data-smart-search>✦ Find products with AI</button>
-  <a style="color:#1647a3" href="#pb-savings">Savings calculator</a>
-  <a style="color:#1647a3" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb#mine">My groups</a>
-</nav>
-<details id="pb-savings" style="max-width:780px;margin:12px auto;padding:14px;background:#f0f6ff;border-radius:12px;color:#10294e">
-  <summary style="cursor:pointer;font-weight:600">How much could I save by buying together?</summary>
-  <form style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
-    <label>Regular ₹ per unit <input class="form-control" required type="number" min="0.01" max="10000000" step="0.01" name="regular"></label>
-    <label>Group ₹ per unit <input class="form-control" required type="number" min="0.01" max="10000000" step="0.01" name="group"></label>
-    <label>Units <input class="form-control" required type="number" min="1" max="1000000" step="1" name="units"></label>
-    <output aria-live="polite" style="width:100%;font-weight:600"></output>
-  </form>
-  <small>Estimate only. Excludes delivery and taxes.</small>
-</details>
 {# The PoolBuy landing page renders full width, outside the bootstrap container,
    so its hero and section bands can span the viewport. Layout module regions are
    preserved below so anything assigned to the Home layout still appears. #}

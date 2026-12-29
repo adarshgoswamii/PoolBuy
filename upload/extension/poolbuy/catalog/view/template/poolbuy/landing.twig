@@ -1,72 +1,33 @@
-{#
-  PoolBuy Wholesale B2B Landing Page
-  Inspired by IndiaMART & Global Wholesale Leaders:
-  - 1400px Balanced Canvas for standard desktop 100% zoom (Ctrl + 0)
-  - Interactive "Post Buy Requirement" Instant RFQ Card
-  - Active Momentum Buying Pool Showcase
-  - 4-Column Verified B2B Wholesale Trust Strip
-  - 12 Major B2B Category Mega-Grid with authentic imagery & subcategories
-  - 8 Trending Factory Wholesale Products with Rupee (₹) pricing, volume tiers & direct MOQ add-to-cart
-  - Collaborative Procurement 4-Step Guide & Closing Supplier/Buyer Portal CTA
-#}
-
-{# 1. Hero Section: Direct Sourcing & Instant RFQ #}
-<section class="pb-hero-section pb-section pb-hero-fit">
-  <div class="pb-container">
-    <div class="row align-items-center g-4 g-xl-5">
-      <div class="col-lg-7">
-        <span class="pb-badge pb-badge--soft pb-mb-md">
-          <i class="fa-solid fa-shield-halved text-success me-1"></i> PoolBuy · Wholesale marketplace demo
-        </span>
-
-        <h1 class="pb-display-lg pb-mb-md" style="font-family: var(--font-heading); font-size: clamp(34px, 4.2vw, 54px); line-height: 1.15; font-weight: 800;">
-          Find wholesale products<br/>
-          <span style="color: #2563EB; font-weight: 800;">and compare group prices</span>
-        </h1>
-
-        <p class="pb-body-lg pb-muted pb-mb-xl" style="max-width: 52rem; font-size: 1.15rem; line-height: 1.6;">
-          Search by product or SKU, check the minimum order and compare estimated costs including fees and GST. Try group buying with sample listings.
-        </p>
-
-        <div class="d-flex flex-wrap gap-3 pb-mb-xl">
-          <a class="pb-btn pb-btn--pill-filled pb-btn--lg" href="{{ marketplace }}">
-            Browse Marketplace <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
-          </a>
-          <a class="pb-btn pb-btn--pill-outline pb-btn--lg" href="{{ contact }}">
-            <i class="fa-solid fa-industry me-1"></i> Supply as Manufacturer
-          </a>
-        </div>
-
-        <div class="pb-stats-strip d-flex flex-wrap gap-4 pt-3 border-top">
-          <div>
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">351</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Sample products</div>
-          </div>
-          <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">14</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Departments</div>
-          </div>
-          <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">185</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Subcategories</div>
-          </div>
-          <div class="border-start ps-4">
-            <div class="pb-display-md" style="font-size: 1.75rem; font-weight: 800; color: #0F294D;">₹ INR</div>
-            <div class="pb-label-sm pb-muted text-uppercase" style="letter-spacing: 0.05em; font-size: 0.8rem;">Demo pricing</div>
-          </div>
+<div class="pb-market">
+  <section class="pb-container" aria-labelledby="pb-market-title">
+    <div class="pb-market-hero">
+      <div class="pb-market-copy">
+        <div class="pb-market-kicker">Wholesale marketplace</div>
+        <h1 id="pb-market-title">Buy together.<br><em>Pay less per unit.</em></h1>
+        <p>Join other buyers to reach bulk pricing. Compare minimum quantities, group prices and estimated costs before you commit.</p>
+        <div class="pb-market-actions">
+          <a href="{{ marketplace }}">Browse marketplace <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a href="#pb-rfq-card">Request a quote</a>
         </div>
       </div>
-
-      <div class="col-lg-5">
-        {# IndiaMART-style Interactive Post Requirement / RFQ Card #}
-        <div class="pb-rfq-card" id="pb-rfq-card">
+      <img src="image/catalog/poolbuy/wholesale.webp" width="1080" height="720" fetchpriority="high" alt="A canvas bag, folded shirts, a steel bottle and packaging"/>
+    </div>
+    <nav aria-label="Buyer tools" class="pb-market-tools">
+      <a href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Nearby groups</a>
+      <button type="button" data-smart-search><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Find products with AI</button>
+      <a href="#pb-savings"><i class="fa-solid fa-calculator" aria-hidden="true"></i>Savings calculator</a>
+      <a href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb#mine"><i class="fa-solid fa-user-group" aria-hidden="true"></i>My groups</a>
+    </nav>
+    <details class="pb-market-panel" id="pb-rfq-card">
+      <summary>Request a wholesale quote</summary>
+        <div class="pb-rfq-card">
           <div class="pb-rfq-header">
             <div class="d-flex align-items-center justify-content-between mb-2">
               <span class="pb-rfq-badge"><i class="fa-solid fa-bolt text-warning me-1"></i> INSTANT RFQ</span>
               <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i> Sample data</span>
             </div>
-            <h3 class="pb-rfq-title">Try a sample quote request</h3>
-            <p class="pb-rfq-sub">Get direct wholesale price quotes tailored to your exact bulk specifications.</p>
+            <h3 class="pb-rfq-title">What do you need?</h3>
+            <p class="pb-rfq-sub">Use sample details to try a wholesale quote request.</p>
           </div>
 
           <!-- Success Confirmation View (Hidden Initially) -->
@@ -93,7 +54,7 @@
               This demo request does not guarantee a response from a supplier.
             </p>
             <div class="d-flex flex-column gap-2">
-              <a href="#" id="pb-rfq-success-track-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 text-center text-white" style="background: #2563EB !important; border-color: #2563EB !important;">
+              <a href="#" id="pb-rfq-success-track-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 text-center text-white" style="background: var(--forest) !important; border-color: var(--forest) !important;">
                 <i class="fa-solid fa-file-invoice me-1"></i> Track This Requirement
               </a>
               <button type="button" id="pb-rfq-reset-btn" class="btn btn-link btn-sm text-secondary text-decoration-none">
@@ -189,7 +150,7 @@
               <div id="rfq-error-attachment" class="text-danger small mt-1 d-none"></div>
             </div>
 
-            <button type="submit" id="pb-rfq-submit-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 pb-rfq-submit" style="background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important;">
+            <button type="submit" id="pb-rfq-submit-btn" class="pb-btn pb-btn--pill-filled w-100 py-2 pb-rfq-submit" style="background: var(--forest) !important; border-color: var(--forest) !important; color: #FFFFFF !important;">
               <i class="fa-solid fa-paper-plane me-2"></i> Submit demo request
             </button>
             <div class="text-center mt-2">
@@ -199,14 +160,75 @@
             </div>
           </form>
         </div>
-      </div>
+    </details>
+    <details class="pb-market-panel" id="pb-savings">
+      <summary style="cursor:pointer;font-weight:600">How much could I save by buying together?</summary>
+  <form style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+    <label>Regular ₹ per unit <input class="form-control" required type="number" min="0.01" max="10000000" step="0.01" name="regular"></label>
+    <label>Group ₹ per unit <input class="form-control" required type="number" min="0.01" max="10000000" step="0.01" name="group"></label>
+    <label>Units <input class="form-control" required type="number" min="1" max="1000000" step="1" name="units"></label>
+    <output aria-live="polite" style="width:100%;font-weight:600"></output>
+  </form>
+  <small>Estimate only. Excludes delivery and taxes.</small>
+    </details>
+  </section>
+  <script>
+    (() => {
+      const quote = document.getElementById('pb-rfq-card');
+      const savings = document.getElementById('pb-savings');
+      quote.parentElement.classList.add('pb-panels-ready');
+      function reveal(hash) {
+        const panel = hash === '#pb-rfq-card' ? quote : hash === '#pb-savings' ? savings : null;
+        if (!panel) return;
+        (panel === quote ? savings : quote).open = false;
+        panel.open = true;
+        panel.querySelector('summary').focus({preventScroll: true});
+        panel.scrollIntoView({block: 'start'});
+      }
+      window.addEventListener('hashchange', () => reveal(location.hash));
+      document.querySelectorAll('.pb-market a[href^="#pb-"]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          reveal(link.hash);
+        });
+      });
+      const params = new URLSearchParams(location.search);
+      if (params.has('pb_group') || params.has('quote')) quote.open = true;
+      if (location.hash) window.addEventListener('DOMContentLoaded', () => reveal(location.hash), {once:true});
+    })();
+  </script>
+  {% if categories %}
+  <section class="pb-container pb-departments" aria-labelledby="pb-department-title">
+    <div class="pb-market-heading">
+      <h2 id="pb-department-title">Shop by category</h2>
+      <a href="{{ categories_all }}">All categories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
     </div>
-  </div>
-</section>
-
+    <div class="pb-department-grid">
+      {% for category in categories|slice(0, 6) %}
+        {% set label = category.name|lower %}
+        {% set icon = 'boxes-stacked' %}
+        {% if 'fashion' in label %}{% set icon = 'shirt' %}
+        {% elseif 'jewell' in label %}{% set icon = 'gem' %}
+        {% elseif 'workwear' in label %}{% set icon = 'helmet-safety' %}
+        {% elseif 'home' in label %}{% set icon = 'couch' %}
+        {% elseif 'beauty' in label %}{% set icon = 'pump-soap' %}
+        {% elseif 'baby' in label %}{% set icon = 'baby-carriage' %}
+        {% elseif 'electr' in label %}{% set icon = 'plug' %}
+        {% elseif 'food' in label %}{% set icon = 'wheat-awn' %}
+        {% endif %}
+        <a href="{{ category.href }}" title="{{ category.name|escape }}">
+          <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
+          <span>{% if 'workwear' in label %}Workwear &amp; uniforms{% else %}{{ category.name }}{% endif %}</span>
+          {% if category.product_total > 0 %}<small>{{ category.product_total }} products</small>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 {# 2. Live Procurement Momentum - Auto-Rotating Trending Products Carousel #}
 {% if trending_pools and trending_pools|length > 0 %}
-<section class="pb-container pb-mb-2xl pb-reveal">
+<section class="pb-container pb-mb-2xl">
   <div class="pb-trending-pool{% if trending_pools|length > 1 %} pb-trending-pool--carousel{% endif %}"
        id="pb-trending-pool-carousel"
        role="region"
@@ -229,25 +251,26 @@
               <!-- Left: Image box -->
               <div class="col-lg-3 col-md-4 text-center">
                 <a href="{{ pool_item.href }}" tabindex="{% if loop.first %}0{% else %}-1{% endif %}">
+                  {% if pool_item.thumb and 'placeholder' not in pool_item.thumb and 'no_image' not in pool_item.thumb %}
                   <img src="{{ pool_item.thumb }}"
                        alt="{{ pool_item.title|escape }}"
                        width="160"
                        height="160"
                        class="pb-featured-pool-img img-fluid"
                        {% if loop.first %}loading="eager"{% else %}loading="lazy"{% endif %}/>
+                  {% else %}<i class="fa-solid fa-box-open pb-stock-icon" aria-hidden="true"></i>{% endif %}
                 </a>
               </div>
 
               <!-- Center: Badges, Title, Progress -->
               <div class="col-lg-6 col-md-8">
                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                  <span class="badge" style="background: #0F294D; color: #FFFFFF; font-weight: 700; padding: 6px 12px; border-radius: 6px;">
-                    <i class="fa-solid fa-fire text-warning me-1"></i> LIVE GROUP POOL
+                  <span class="badge" style="background: var(--forest); color: #FFFFFF; font-weight: 700; padding: 6px 12px; border-radius: 6px;">
+                    <i class="fa-solid fa-fire text-warning me-1"></i> Group order
                   </span>
                   {% if pool_item.is_urgent %}
                     <span class="badge bg-warning text-dark"><i class="fa-regular fa-clock me-1"></i> Closing Soon</span>
                   {% endif %}
-                  <span class="text-muted small"><i class="fa-solid fa-tag me-1"></i> Save up to 40% vs Retail</span>
                 </div>
 
                 <h3 class="pb-featured-pool-title mb-2">
@@ -261,12 +284,12 @@
                 <div class="pb-progress-wrap mb-2">
                   <div class="d-flex justify-content-between small fw-semibold mb-1">
                     <span>Pool Target: {{ pool_item.moq_target }} {{ pool_item.unit_label|escape }}</span>
-                    <span class="fw-bold" style="color: #2563EB;">{{ text_filled|format(pool_item.reserved_qty, pool_item.moq_target) }} ({{ pool_item.fill }}%)</span>
+                    <span class="fw-bold" style="color: var(--moss);">{{ text_filled|format(pool_item.reserved_qty, pool_item.moq_target) }} ({{ pool_item.fill }}%)</span>
                   </div>
                   <div class="progress" style="height: 10px; border-radius: 6px; background-color: #E2E8F0;">
                     <div class="progress-bar progress-bar-striped progress-bar-animated pb-trending-pool__progress-bar"
                          role="progressbar"
-                         style="width: {{ pool_item.fill }}%; background: linear-gradient(90deg, #06B6D4 0%, #2563EB 100%);"
+                         style="width: {{ pool_item.fill }}%; background: linear-gradient(90deg, #06B6D4 0%, var(--moss) 100%);"
                          aria-valuenow="{{ pool_item.fill }}"
                          aria-valuemin="0"
                          aria-valuemax="100"></div>
@@ -277,14 +300,14 @@
               <!-- Right: Price & Join Button -->
               <div class="col-lg-3 text-lg-end text-start">
                 <div class="pb-price-callout mb-3">
-                  <div class="text-muted small text-uppercase font-weight-bold">Pool Wholesale Price</div>
-                  <div class="display-6 fw-bold pb-trending-pool__price" style="color: #0F294D;">{{ pool_item.unit_price_text }}</div>
+                  <div class="text-muted small text-uppercase font-weight-bold">Group price</div>
+                  <div class="display-6 fw-bold pb-trending-pool__price" style="color: var(--forest);">{{ pool_item.unit_price_text }}</div>
                   {% if pool_item.has_retail_saving %}
                     <div class="text-muted small text-decoration-line-through">Retail: {{ pool_item.retail_price_text }}</div>
                   {% endif %}
                 </div>
                 <a href="{{ pool_item.href }}" class="pb-btn pb-btn--pill-filled w-100 text-center" tabindex="{% if loop.first %}0{% else %}-1{% endif %}">
-                  Join This Pool &rsaquo;
+                  Join this pool &rsaquo;
                 </a>
               </div>
             </div>
@@ -302,6 +325,7 @@
         <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
       </button>
 
+      <button type="button" class="pb-rotation" aria-label="Pause automatic slides" hidden><i aria-hidden="true" class="fa-solid fa-pause"></i></button>
       <div class="pb-trending-pool__dots" role="tablist" aria-label="Choose trending pool slide">
         {% for pool_item in trending_pools %}
           <button type="button"
@@ -316,96 +340,9 @@
   </div>
 </section>
 {% endif %}
-
-{# 3. Trust Guarantee Banner #}
-<section class="pb-container pb-reveal pb-mb-2xl">
-  <div class="rabreez-trust-card">
-    <div class="rabreez-trust-item">
-      <div class="rabreez-trust-icon"><i class="fa-solid fa-certificate"></i></div>
-      <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Cost breakdown</span>
-        <span class="rabreez-trust-sub">See estimated fees and GST</span>
-      </div>
-    </div>
-    <div class="rabreez-trust-item">
-      <div class="rabreez-trust-icon"><i class="fa-solid fa-truck-fast"></i></div>
-      <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Group buying</span>
-        <span class="rabreez-trust-sub">Explore nearby buying groups</span>
-      </div>
-    </div>
-    <div class="rabreez-trust-item">
-      <div class="rabreez-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
-      <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">Savings calculator</span>
-        <span class="rabreez-trust-sub">Compare group and regular prices</span>
-      </div>
-    </div>
-    <div class="rabreez-trust-item">
-      <div class="rabreez-trust-icon"><i class="fa-solid fa-headset"></i></div>
-      <div class="rabreez-trust-text">
-        <span class="rabreez-trust-title">AI sourcing</span>
-        <span class="rabreez-trust-sub">Rank matching products on your device</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-{# 4. 14 Core B2B Wholesale Product Categories #}
-{% if categories %}
-<section class="pb-container pb-section pb-reveal pb-section--categories">
-  <div class="pb-section-header">
-    <div class="pb-section-header__title-group">
-      <span class="pb-badge pb-badge--soft pb-mb-xs">
-        <i class="fa-solid fa-layer-group text-primary me-1" aria-hidden="true"></i> PRODUCT CATEGORIES
-      </span>
-      <h2 class="pb-section-title">
-        Explore Products by Category
-      </h2>
-      <p class="pb-section-subtitle">Source products directly from manufacturers, wholesalers and suppliers.</p>
-    </div>
-    <a href="{{ categories_all }}" class="pb-btn pb-btn--pill-outline pb-section-header__action">
-      View All Categories <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
-    </a>
-  </div>
-
-  <div class="pb-grid pb-grid--6cols pb-category-grid">
-    {% for category in categories %}
-      <div class="pb-card pb-cat-card">
-        <a href="{{ category.href }}" class="pb-card__image-box" aria-label="{{ category.name|escape }}">
-          <img src="{{ category.image }}" alt="{{ category.name|escape }}" width="150" height="150" class="pb-card__image" loading="lazy" onerror="this.onerror=null;this.src='image/placeholder.png';"/>
-        </a>
-        <div class="pb-card__body">
-          <h3 class="pb-card__title">
-            <a href="{{ category.href }}" title="{{ category.name|escape }}">{{ category.name }}</a>
-          </h3>
-          <div class="pb-card__count-wrap">
-            {% if category.product_total > 0 %}
-              <span class="pb-card__count-pill">{{ category.product_total }} Products</span>
-            {% else %}
-              <span class="pb-card__count-pill" style="background: #F1F5F9; color: #475569;">Wholesale Direct</span>
-            {% endif %}
-          </div>
-          <div class="pb-card__subs">
-            {% if category.subcategories %}
-              {% for sub in category.subcategories|slice(0, 3) %}
-                <a href="{{ sub.href }}" class="pb-card__sub-item" title="{{ sub.name|escape }}">{{ sub.name }}</a>
-              {% endfor %}
-            {% endif %}
-          </div>
-          <a href="{{ category.href }}" class="pb-card__btn">
-            Explore Category
-          </a>
-        </div>
-      </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
 {# 5. 8 Trending Factory Wholesale Products #}
 {% if trending_products %}
-<section class="pb-section pb-reveal pb-section--trending" style="background: #F8FAFC; border-block: 1px solid #E2E8F0;">
+<section class="pb-section pb-section--trending" style="background: #F8FAFC; border-block: 1px solid #E2E8F0;">
   <div class="pb-container">
     <div class="pb-section-header">
       <div class="pb-section-header__title-group">
@@ -413,12 +350,12 @@
           <i class="fa-solid fa-bolt text-primary me-1" aria-hidden="true"></i> FACTORY DIRECT DEALS
         </span>
         <h2 class="pb-section-title">
-          Trending Wholesale Products &amp; Bulk Deals
+          Trending products
         </h2>
         <p class="pb-section-subtitle">Explore sample group orders and quantity discounts</p>
       </div>
       <a href="{{ marketplace }}" class="pb-btn pb-btn--pill-outline pb-section-header__action">
-        Explore All Wholesale Deals <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
+        View marketplace <i class="fa-solid fa-arrow-right ms-1" aria-hidden="true"></i>
       </a>
     </div>
 
@@ -426,7 +363,9 @@
       {% for product in trending_products %}
         <div class="pb-card pb-product-card">
           <a href="{{ product.href }}" class="pb-card__image-box" aria-label="{{ product.name|escape }}">
-            <img src="{{ product.thumb }}" alt="{{ product.name|escape }}" width="150" height="150" class="pb-card__image" loading="lazy" onerror="this.onerror=null;this.src='image/placeholder.png';"/>
+            {% if product.thumb and 'placeholder' not in product.thumb and 'no_image' not in product.thumb %}
+            <img src="{{ product.thumb }}" alt="{{ product.name|escape }}" width="150" height="150" class="pb-card__image" loading="lazy" />
+            {% else %}<i class="fa-solid fa-box-open pb-stock-icon" aria-hidden="true"></i>{% endif %}
           </a>
           <div class="pb-card__body">
             <h3 class="pb-card__title">
@@ -437,13 +376,13 @@
               {% if product.pool and product.pool.seller_name %}
                 <i class="fa-solid fa-industry me-1 text-primary"></i> {{ product.pool.seller_name|escape }}
               {% else %}
-                <i class="fa-solid fa-industry me-1 text-primary"></i> DIRECT FACTORY OEM
+                <i class="fa-solid fa-industry me-1 text-primary"></i> Sample listing
               {% endif %}
             </div>
 
             <div class="pb-card__price-row">
               {% if product.pool %}
-                <div class="pb-card__price" style="color: #1E40AF;">{{ product.pool.unit_price_text }}</div>
+                <div class="pb-card__price" style="color: var(--forest);">{{ product.pool.unit_price_text }}</div>
                 {% if product.pool.has_retail_saving %}
                   <span class="text-muted text-decoration-line-through small ms-1" style="font-size: 11px;">{{ product.pool.retail_price_text }}</span>
                 {% endif %}
@@ -455,7 +394,7 @@
                 {% endif %}
               {% endif %}
             </div>
-            <div class="text-muted mb-2" style="font-size: 0.70rem;">Excl. {{ product.gst_rate }}% GST &bull; Collective Pool Savings</div>
+            <div class="text-muted mb-2" style="font-size: 0.70rem;">Excl. {{ product.gst_rate }}% GST &bull; Before delivery</div>
 
             {# Reserved Pool Status Area (Uniform min-height on all cards) #}
             <div class="pb-card-pool-status mb-3" style="min-height: 48px;">
@@ -483,10 +422,10 @@
               {% else %}
                 <div class="d-flex flex-column justify-content-center p-2 rounded" style="background: #F8FAFC; border: 1px dashed #E2E8F0; min-height: 48px;">
                   <div class="d-flex align-items-center justify-content-between" style="font-size: 0.72rem;">
-                    <span class="text-dark fw-semibold"><i class="fa-solid fa-industry text-primary me-1"></i> Factory Direct</span>
-                    <span class="text-muted">Instant PO</span>
+                    <span class="text-dark fw-semibold"><i class="fa-solid fa-industry text-primary me-1"></i> Standard order</span>
+                    <span class="text-muted">Direct</span>
                   </div>
-                  <div class="text-muted text-truncate mt-1" style="font-size: 0.68rem;">Standard consignment supply</div>
+                  <div class="text-muted text-truncate mt-1" style="font-size: 0.68rem;">Check the product for details</div>
                 </div>
               {% endif %}
             </div>
@@ -494,7 +433,7 @@
             {# Pinned Bottom Actions Area #}
             <div class="pb-card-actions mt-auto">
               {% if product.pool and product.pool.is_open %}
-                <a href="{{ product.pool.join }}" class="pb-card__btn" style="background: #2563EB;">
+                <a href="{{ product.pool.join }}" class="pb-card__btn" style="background: var(--moss);">
                   <i class="fa-solid fa-users me-1"></i> Join Pool
                 </a>
                 <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.78rem;">
@@ -518,7 +457,7 @@
                   </a>
                 </div>
               {% else %}
-                <a href="{{ product.href }}" class="pb-card__btn" style="background: #0F294D;">
+                <a href="{{ product.href }}" class="pb-card__btn" style="background: var(--forest);">
                   <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> View Details
                 </a>
                 <div class="d-flex justify-content-between align-items-center mt-2" style="font-size: 0.78rem;">
@@ -540,7 +479,7 @@
 {% endif %}
 
 {# 6. How Collaborative B2B Procurement Works #}
-<section id="how-it-works" class="pb-container pb-section pb-reveal">
+<section id="how-it-works" class="pb-container pb-section">
   <div class="pb-text-center pb-mb-2xl">
     <span class="pb-badge pb-badge--soft pb-mb-xs">
       <i class="fa-solid fa-handshake text-primary me-1"></i> COLLABORATIVE SOURCING
@@ -562,22 +501,22 @@
 </section>
 
 {# 7. Closing Supplier / Buyer Portal CTA #}
-<section class="pb-container pb-section pb-reveal">
+<section class="pb-container pb-section">
   <div class="pb-cta rabreez-cta-banner">
     <h2 class="pb-display-lg pb-mb-md" style="font-family: var(--font-heading); color: #FFFFFF; font-size: clamp(28px, 3.5vw, 42px); font-weight: 800;">
-      Grow Your Wholesale Business with PoolBuy
+      Ready to start trading?
     </h2>
     <div class="rabreez-heading-flourish rabreez-heading-flourish--light"><span>&#10022;</span></div>
     <p class="pb-body-lg pb-cta__lead pb-mb-xl" style="max-width: 44rem; margin-inline: auto; color: rgba(255, 255, 255, 0.9);">
       Explore the buyer and supplier workflows with fictional details.
     </p>
     <div class="pb-flex pb-wrap pb-justify-center pb-gap-md">
-      <a class="pb-btn pb-btn--pill-gold pb-btn--lg" href="{{ register }}">Create Free Buyer Account</a>
-      <a class="pb-btn pb-btn--pill-outline-light pb-btn--lg" href="{{ contact }}">Register as Manufacturer</a>
+      <a class="pb-btn pb-btn--pill-gold pb-btn--lg" href="{{ register }}">Create a buyer account</a>
+      <a class="pb-btn pb-btn--pill-outline-light pb-btn--lg" href="{{ contact }}">Contact our team</a>
     </div>
   </div>
 </section>
-
+</div>
 <script type="text/javascript"><!--
 (function() {
     var carousel = document.getElementById('pb-trending-pool-carousel');
@@ -654,7 +593,19 @@
         }
     }
 
+    const rotation = carousel.querySelector('.pb-rotation');
+    let stopped = false;
+    if (rotation && !prefersReducedMotion) {
+        rotation.hidden = false;
+        rotation.addEventListener('click', function() {
+            stopped = !stopped;
+            rotation.setAttribute('aria-label', stopped ? 'Resume automatic slides' : 'Pause automatic slides');
+            rotation.firstElementChild.className = stopped ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+            resetTimer();
+        });
+    }
     function startTimer() {
+        if (stopped) return;
         if (prefersReducedMotion || timer !== null) return;
         timer = setInterval(function() {
             if (!isPaused) {

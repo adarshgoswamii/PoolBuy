@@ -40,6 +40,8 @@
   {% for analytic in analytics %}
     {{ analytic }}
   {% endfor %}
+  <link rel="stylesheet" href="catalog/view/stylesheet/poolbuy-market.css?v=1"/>
+  <script defer src="catalog/view/javascript/market.js?v=1"></script>
 </head>
 <body class="pb">
 <a class="pb-skip-link" href="#pb-main">Skip to main content</a>
@@ -51,7 +53,7 @@
     <div class="pb-container pb-topbar__inner">
       <!-- Left side: Phone & Email -->
       <div class="pb-topbar__left">
-        <span class="pb-topbar__link">Marketplace demo · Use sample data</span>
+        <span class="pb-topbar__link">Demo store · Use sample data</span>
         {% if topbar_phone_primary and topbar_phone_primary.display != '+91 80000 00000' %}
           <div class="pb-topbar__phone-wrap">
             <a href="tel:{{ topbar_phone_primary.tel|escape }}" class="pb-topbar__link pb-topbar__phone" title="Call {{ topbar_phone_primary.display|escape }}">
@@ -116,10 +118,6 @@
           </div>
         </div>
 
-        <a href="{{ topbar_book_call_url }}" class="pb-topbar__btn-book" aria-label="{{ text_topbar_book_call|default('Book a Call') }}">
-          <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
-          <span>{{ text_topbar_book_call|default('Book a Call') }}</span>
-        </a>
       </div>
     </div>
   </div>
@@ -127,7 +125,7 @@
   <header class="pb-header">
     <div class="pb-container pb-header__inner">
       <a class="pb-brand" href="{{ home }}" title="{{ text_pb_marketplace }}" aria-label="{{ text_pb_marketplace }}">
-        <span class="pb-brand-logo-icon"><i class="fa-solid fa-cubes-stacked" aria-hidden="true"></i></span>
+        <span class="pb-brand-logo-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
         <div class="pb-brand-text-group">
           <span class="pb-brand-text">{{ name }}</span>
           <span class="pb-brand-tagline">{{ text_pb_marketplace_short }}</span>
