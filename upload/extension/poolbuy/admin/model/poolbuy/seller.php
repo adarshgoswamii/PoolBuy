@@ -13,6 +13,8 @@ class Seller extends \Opencart\System\Engine\Model {
 	/**
 	 * Account status and publish permission are independent. Exclude unlinked catalogue suppliers.
 	 *
+	 * @param int $start
+	 *
 	 * @return array{counts: array<string, mixed>, rows: array<int, array<string, mixed>>}
 	 */
 	public function getReviewQueue(int $start): array {
