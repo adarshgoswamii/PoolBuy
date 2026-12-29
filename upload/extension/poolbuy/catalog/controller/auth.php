@@ -419,6 +419,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 			$json['error']['general'] = 'Check the city or contact the store about manufacturer registration.';
 			$this->response->addHeader('Content-Type: application/json');
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -441,6 +442,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 		];
 
 		$this->db->query('START TRANSACTION');
+
 		try {
 			// Call OpenCart's native model (triggers native events, emails & approvals)
 			$this->load->model('account/customer');
@@ -474,6 +476,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 			$json['error']['general'] = 'Registration could not be saved. Please retry.';
 			$this->response->addHeader('Content-Type: application/json');
 			$this->response->setOutput(json_encode($json));
+
 			return;
 		}
 
@@ -550,14 +553,18 @@ class Auth extends \Opencart\System\Engine\Controller {
 		return true;
 	}
 
-	/** Public demo mode is set by the disposable container, never by the request. */
+	/**
+	 * Public demo mode is set by the disposable container, never by the request.
+	 */
 	private function isSellerDemo(): bool {
 		return defined('POOLBUY_SELLER_DEMO') && POOLBUY_SELLER_DEMO === true
 			&& DB_DATABASE === 'poolbuy_demo' && in_array(DB_HOSTNAME, ['127.0.0.1', 'demo-db'], true)
 			&& $this->config->get('module_poolbuy_status');
 	}
 
-	/** Only a signed-in customer or the holder of a recent registration session can see status. */
+	/**
+	 * Only a signed-in customer or the holder of a recent registration session can see status.
+	 */
 	public function application(): void {
 		$this->response->addHeader('Cache-Control: private, no-store');
 		$lang = 'language=' . $this->config->get('config_language');
@@ -565,14 +572,14 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$receipt = $this->session->data['pb_application'] ?? [];
 		$id = $logged ? (int)$this->customer->getId() : (int)(($receipt['expires'] ?? 0) > time() ? $receipt['id'] : 0);
 		$data = [
-			'logged' => $logged,
-			'demo' => $this->isSellerDemo(),
-			'state' => 'unknown',
+			'logged'  => $logged,
+			'demo'    => $this->isSellerDemo(),
+			'state'   => 'unknown',
 			'refresh' => $this->url->link('extension/poolbuy/auth.application', $lang, true),
-			'login' => $this->url->link('account/login', $lang, true),
-			'hub' => $this->url->link('extension/poolbuy/seller', $lang, true),
-			'apply' => $this->url->link('extension/poolbuy/seller.register', $lang, true),
-			'notice' => $this->session->data['pb_demo_notice'] ?? ''
+			'login'   => $this->url->link('account/login', $lang, true),
+			'hub'     => $this->url->link('extension/poolbuy/seller', $lang, true),
+			'apply'   => $this->url->link('extension/poolbuy/seller.register', $lang, true),
+			'notice'  => $this->session->data['pb_demo_notice'] ?? ''
 		];
 		unset($this->session->data['pb_demo_notice']);
 		if ($id && $this->config->get('module_poolbuy_status')) {
@@ -603,7 +610,9 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput($this->load->view('extension/poolbuy/poolbuy/application', $data));
 	}
 
-	/** Create a fresh, unverified draft workspace. No shared password or approval override. */
+	/**
+	 * Create a fresh, unverified draft workspace. No shared password or approval override.
+	 */
 	public function demoSeller(): void {
 		$lang = 'language=' . $this->config->get('config_language');
 		$token = $this->request->post['nonce'] ?? null;
@@ -613,12 +622,14 @@ class Auth extends \Opencart\System\Engine\Controller {
 			|| !$expected || !is_string($token) || !hash_equals($expected, $token)) {
 			$this->response->addHeader('HTTP/1.1 403 Forbidden');
 			$this->response->setOutput('Demo access unavailable. Open Seller access from the storefront and try again.');
+
 			return;
 		}
 		unset($this->session->data['pb_demo_nonce']);
 		if (!$this->checkRateLimit('seller_demo', 6, 300)) {
 			$this->session->data['pb_demo_notice'] = 'Too many demo sessions. Try again later.';
 			$this->response->redirect($this->url->link('extension/poolbuy/auth.application', $lang, true));
+
 			return;
 		}
 		$this->load->model('account/customer');
@@ -626,9 +637,16 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$tag = bin2hex(random_bytes(12));
 		$email = 'seller-' . $tag . '@example.invalid';
 		$password = bin2hex(random_bytes(24));
-		$profile = ['customer_group_id' => 1, 'firstname' => 'Demo', 'lastname' => 'Seller',
-			'email' => $email, 'telephone' => '', 'custom_field' => []];
+		$profile = [
+			'customer_group_id' => 1,
+			'firstname'         => 'Demo',
+			'lastname'          => 'Seller',
+			'email'             => $email,
+			'telephone'         => '',
+			'custom_field'      => []
+		];
 		$this->db->query('START TRANSACTION');
+
 		try {
 			$id = $this->model_account_customer->addCustomer($profile + ['password' => $password, 'newsletter' => 0]);
 			$this->model_extension_poolbuy_poolbuy_seller->addSeller($id, [
@@ -643,6 +661,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 			$this->customer->logout();
 			$this->session->data['pb_demo_notice'] = 'Could not start a demo session. Try again later.';
 			$this->response->redirect($this->url->link('extension/poolbuy/auth.application', $lang, true));
+
 			return;
 		}
 		unset($this->session->data['order_id'], $this->session->data['login_token'],

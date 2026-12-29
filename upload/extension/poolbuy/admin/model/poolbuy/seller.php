@@ -10,7 +10,11 @@ namespace Opencart\Admin\Model\Extension\Poolbuy\Poolbuy;
  * @package Opencart\Admin\Model\Extension\Poolbuy\Poolbuy
  */
 class Seller extends \Opencart\System\Engine\Model {
-	/** Account status and publish permission are independent. Exclude unlinked catalogue suppliers. */
+	/**
+	 * Account status and publish permission are independent. Exclude unlinked catalogue suppliers.
+	 *
+	 * @return array{counts: array<string, mixed>, rows: array<int, array<string, mixed>>}
+	 */
 	public function getReviewQueue(int $start): array {
 		$from = " FROM `" . DB_PREFIX . "poolbuy_seller` s
 			INNER JOIN `" . DB_PREFIX . "customer` c ON c.customer_id = s.customer_id";
