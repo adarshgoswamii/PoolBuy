@@ -42,13 +42,20 @@ public final class OfferPolicy {
         }
     }
 
+    static boolean validTerms(Offer offer) {
+        return validFields(offer) && linePaise(offer.unitPrice(), 1).isPresent();
+    }
+
+    private static boolean validFields(Offer offer) {
+        return !blank(offer.title()) && !blank(offer.unit()) && positive(offer.minimum())
+                && positive(offer.remaining()) && (offer.maximum() == 0 || positive(offer.maximum()));
+    }
+
     public static Decision evaluate(Offer offer, Request request) {
         long quantity = request.quantity();
         var total = linePaise(offer.unitPrice(), quantity);
         var reasons = EnumSet.noneOf(Reason.class);
-        if (blank(offer.title()) || blank(offer.unit()) || total.isEmpty()
-                || !positive(offer.minimum()) || !positive(offer.remaining())
-                || (offer.maximum() != 0 && !positive(offer.maximum()))) {
+        if (!validFields(offer) || total.isEmpty()) {
             reasons.add(Reason.INCOMPLETE_TERMS);
         }
         if (quantity < offer.minimum()) reasons.add(Reason.BELOW_MINIMUM);
