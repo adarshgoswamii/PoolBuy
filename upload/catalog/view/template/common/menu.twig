@@ -20,9 +20,9 @@
       <div class="pb-b2b-navbar-left">
         <!-- 1. Browse Categories Button & Two-Panel Mega Dropdown -->
         <div class="dropdown pb-browse-cat-dropdown" id="pbBrowseCatDropdownWrap">
-          <button type="button" class="pb-browse-cat-btn dropdown-toggle" id="browseCatDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+          <button type="button" class="pb-browse-cat-btn dropdown-toggle" id="browseCatDropdown" aria-expanded="false" aria-haspopup="true">
             <i class="fa-solid fa-bars me-2" aria-hidden="true"></i>
-            <span>Browse Categories</span>
+            <span>Categories</span>
             <i class="fa-solid fa-chevron-down ms-2 pb-chevron-icon" aria-hidden="true"></i>
           </button>
 
@@ -137,8 +137,12 @@
         </div>
 
         <div class="dropdown" id="pb-feature-wrap">
-          <button class="pb-b2b-nav-link dropdown-toggle" id="pb-features" type="button" data-bs-toggle="dropdown" aria-expanded="false">Features</button>
+          <button class="pb-b2b-nav-link dropdown-toggle" id="pb-features" type="button" data-bs-toggle="dropdown" aria-expanded="false">Features <kbd hidden aria-hidden="true">Ctrl K</kbd></button>
           <ul class="dropdown-menu pb-b2b-menu-popover" aria-labelledby="pb-features">
+            <li class="pb-jump" hidden>
+              <input type="search" autocomplete="off" placeholder="Find a feature…" aria-label="Find a feature">
+              <span role="status" hidden>No matching feature. Try “quote” or “order”.</span>
+            </li>
             <li><a class="dropdown-item" href="{{ marketplace }}#pb-sourcing">Compare offers with AI</a></li>
             <li><a class="dropdown-item" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb">Nearby groups and invitations</a></li>
             <li><a class="dropdown-item" href="index.php?route=extension/poolbuy/nearby&amp;language=en-gb#mine">My local registrations</a></li>
@@ -154,12 +158,19 @@
             <li><a class="dropdown-item" href="{{ account }}">My commitments</a></li>
             <li><a class="dropdown-item" href="{{ order }}">Order history</a></li>
             <li><a class="dropdown-item" href="{{ how_it_works }}">Buying guide</a></li>
+            {% if poolbuy_seller %}
+              <li><a class="dropdown-item" href="{{ poolbuy_seller }}">Seller Hub</a></li>
+              <li><a class="dropdown-item" href="{{ seller_product }}">Manage products</a></li>
+              <li><a class="dropdown-item" href="{{ seller_order }}">Seller orders</a></li>
+            {% else %}
+              <li><a class="dropdown-item" href="{{ seller_register }}">Start selling</a></li>
+            {% endif %}
           </ul>
         </div>
         <!-- 2. For Buyer Dropdown -->
         <div class="dropdown pb-nav-dropdown">
           <button type="button" class="pb-b2b-nav-link dropdown-toggle" id="forBuyerDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <span>For Buyer</span>
+            <span>For buyers</span>
             <i class="fa-solid fa-chevron-down ms-1 pb-chevron-icon" aria-hidden="true"></i>
           </button>
           <ul class="dropdown-menu pb-b2b-menu-popover" aria-labelledby="forBuyerDropdown">
@@ -177,12 +188,12 @@
         <!-- 3. For Seller Dropdown -->
         <div class="dropdown pb-nav-dropdown">
           <button type="button" class="pb-b2b-nav-link dropdown-toggle" id="forSellerDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <span>For Seller</span>
+            <span>For sellers</span>
             <i class="fa-solid fa-chevron-down ms-1 pb-chevron-icon" aria-hidden="true"></i>
           </button>
           <ul class="dropdown-menu pb-b2b-menu-popover" aria-labelledby="forSellerDropdown">
             {% if poolbuy_seller %}
-              <li><a href="{{ poolbuy_seller }}" class="dropdown-item"><i class="fa-solid fa-chart-line me-2 text-primary" aria-hidden="true"></i> Seller Portal</a></li>
+              <li><a href="{{ poolbuy_seller }}" class="dropdown-item"><i class="fa-solid fa-chart-line me-2 text-primary" aria-hidden="true"></i> Seller Hub</a></li>
               <li><a href="{{ seller_form }}" class="dropdown-item"><i class="fa-solid fa-plus-circle me-2 text-success" aria-hidden="true"></i> Create a Buying Pool</a></li>
               <li><a href="{{ seller_product }}" class="dropdown-item"><i class="fa-solid fa-boxes-stacked me-2 text-info" aria-hidden="true"></i> Manage Factory Products</a></li>
               <li><a href="{{ seller_order }}" class="dropdown-item"><i class="fa-solid fa-truck-ramp-box me-2 text-primary" aria-hidden="true"></i> Wholesale Orders &amp; Shipments</a></li>
@@ -201,10 +212,9 @@
             <i class="fa-solid fa-chevron-down ms-1 pb-chevron-icon" aria-hidden="true"></i>
           </button>
           <ul class="dropdown-menu pb-b2b-menu-popover" aria-labelledby="helpDropdown">
-            <li><a href="{{ how_it_works }}" class="dropdown-item"><i class="fa-solid fa-handshake me-2 text-primary" aria-hidden="true"></i> How Group Procurement Works</a></li>
-            <li><a href="{{ contact }}" class="dropdown-item"><i class="fa-solid fa-file-invoice me-2 text-info" aria-hidden="true"></i> GST &amp; ITC Compliance Guide</a></li>
-            <li><a href="{{ contact }}" class="dropdown-item"><i class="fa-solid fa-truck me-2 text-primary" aria-hidden="true"></i> Nationwide Freight &amp; Logistics</a></li>
-            <li><a href="{{ contact }}" class="dropdown-item"><i class="fa-brands fa-whatsapp me-2 text-success" aria-hidden="true"></i> Dedicated Support &amp; WhatsApp</a></li>
+            <li><a href="{{ contact }}" class="dropdown-item" data-pb-help-open>Ask PoolBuy AI</a></li>
+            <li><a href="{{ how_it_works }}" class="dropdown-item">How group buying works</a></li>
+            <li><a href="{{ contact }}" class="dropdown-item">Contact support</a></li>
           </ul>
         </div>
       </div>
@@ -213,11 +223,11 @@
       <div class="pb-b2b-navbar-right">
         <a href="{{ rfq_action }}" class="pb-btn-post-rfq">
           <i class="fa-solid fa-paper-plane me-1" aria-hidden="true"></i>
-          <span>Post Your Requirement</span>
+          <span>Request a quote</span>
         </a>
-        <a href="{{ seller_register }}" class="pb-btn-list-biz">
+        <a href="{% if poolbuy_seller %}{{ poolbuy_seller }}{% else %}{{ seller_register }}{% endif %}" class="pb-btn-list-biz">
           <i class="fa-solid fa-store me-1" aria-hidden="true"></i>
-          <span>List Your Business</span>
+          <span>{% if poolbuy_seller %}Seller Hub{% else %}Start selling{% endif %}</span>
         </a>
       </div>
     </nav>
@@ -547,16 +557,30 @@ document.addEventListener('DOMContentLoaded', function() {
     document.body.appendChild(mobileBackdrop);
   }
 
+  let previousOverflow = '';
+  if (mobileDrawer) mobileDrawer.inert = true;
+
   function openMobileDrawer() {
+    if (!mobileDrawer || mobileDrawer.classList.contains('pb-drawer-open')) return;
+    previousOverflow = document.body.style.overflow;
+    mobileDrawer.inert = false;
+    mobileDrawer.setAttribute('aria-hidden', 'false');
+    triggerBtn.setAttribute('aria-expanded', 'true');
+    mobileCloseBtn.focus({preventScroll:true});
     if (mobileDrawer) mobileDrawer.classList.add('pb-drawer-open');
     if (mobileBackdrop) mobileBackdrop.classList.add('pb-backdrop-active');
     document.body.style.overflow = 'hidden';
   }
 
   function closeMobileDrawer() {
+    if (!mobileDrawer || !mobileDrawer.classList.contains('pb-drawer-open')) return;
+    triggerBtn.setAttribute('aria-expanded', 'false');
+    triggerBtn.focus({preventScroll:true});
+    mobileDrawer.setAttribute('aria-hidden', 'true');
+    mobileDrawer.inert = true;
     if (mobileDrawer) mobileDrawer.classList.remove('pb-drawer-open');
     if (mobileBackdrop) mobileBackdrop.classList.remove('pb-backdrop-active');
-    document.body.style.overflow = '';
+    document.body.style.overflow = previousOverflow;
     showMobileLevel1();
   }
 
@@ -579,15 +603,35 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
+  window.matchMedia('(min-width: 992px)').addEventListener('change', () => {
+    closeMobileDrawer();
+    closeMegaMenu(true);
+  });
+  mobileDrawer?.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const controls = [...mobileDrawer.querySelectorAll('button:not(:disabled),a[href]')].filter(el => el.offsetWidth);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  let selectedCategory;
   mobileCatBtns.forEach(function(btn) {
     btn.addEventListener('click', function() {
       const target = btn.getAttribute('data-target');
       const catName = btn.getAttribute('data-cat-name');
+      selectedCategory = btn;
       showMobileLevel2(target, catName);
+      mobileBackBtn.focus();
     });
   });
 
-  if (mobileBackBtn) mobileBackBtn.addEventListener('click', showMobileLevel1);
+  if (mobileBackBtn) mobileBackBtn.addEventListener('click', () => { showMobileLevel1(); selectedCategory?.focus(); });
   if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeMobileDrawer);
   if (mobileBackdrop) mobileBackdrop.addEventListener('click', closeMobileDrawer);
 });

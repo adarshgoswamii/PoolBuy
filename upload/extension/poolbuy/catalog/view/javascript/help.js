@@ -91,19 +91,19 @@
   root.innerHTML = `
     <style>
       *{box-sizing:border-box}
-      dialog{background:white;color:#132d4e;border:0;border-radius:18px;padding:0;width:min(440px,94vw);max-height:89vh;max-height:89dvh;box-shadow:0 20px 80px #061d4340;font:15px/1.5 system-ui;text-align:left}
+      dialog{background:white;color:#173831;border:0;border-radius:18px;padding:0;width:min(440px,94vw);max-height:89vh;max-height:89dvh;box-shadow:0 20px 80px #061d4340;font:15px/1.5 system-ui;text-align:left}
       dialog::backdrop{background:#071d3d70}
       header,form,nav{display:flex;align-items:center;gap:8px}
-      header{position:sticky;top:0;justify-content:space-between;padding:14px 18px;background:#103875;color:white}
+      header{position:sticky;top:0;justify-content:space-between;padding:14px 18px;background:#163f35;color:white}
       h2,h3,p{margin:0}h2{font-size:19px}h3{font-size:16px}
-      main{padding:18px}p{margin:8px 0}small{display:block;color:#49627f;font-size:13px}
+      main{padding:18px}p{margin:8px 0}small{display:block;color:#52665f;font-size:13px}
       input,button,a{font:inherit;border-radius:10px;padding:10px;min-height:44px}
-      button,a{cursor:pointer;color:#154a9f;background:#eff5ff;border:0;font-weight:600;text-align:left}
-      input{flex:1;min-width:0;border:1px solid #879ab1;background:white;color:#132d4e}
-      form{margin:10px 0}form button,button[aria-pressed=true]{background:#124bbb;color:white}
+      button,a{cursor:pointer;color:#175645;background:#edf4ee;border:0;font-weight:600;text-align:left}
+      input{flex:1;min-width:0;border:1px solid #879ab1;background:white;color:#173831}
+      form{margin:10px 0}form button,button[aria-pressed=true]{background:#19604e;color:white}
       :focus-visible{outline:3px solid #de8800;outline-offset:2px}
       nav{flex-wrap:wrap;margin:10px 0}
-      section:not(:empty){background:#eef7ff;border-left:3px solid #1460c6;padding:12px;margin:14px 0}
+      section:not(:empty){background:#f0f5ed;border-left:3px solid #aa522d;padding:12px;margin:14px 0}
       a{display:inline-block;padding-left:0;text-decoration:underline}
       ul{list-style:none;margin:0;padding:0}li button{width:100%;background:white;border-bottom:1px solid #dae4f3;border-radius:0;padding:12px 0}
       header button{background:#ffffff21;color:white}
