@@ -42,6 +42,14 @@ foreach (['login'=>'beforeLogin','register'=>'beforeRegister','forgotten'=>'befo
     $db->query("INSERT INTO oc_event (code,description,`trigger`,action,status,sort_order) VALUES
     ('pb_demo_$route','PoolBuy sign-in pages','catalog/controller/account/$route/before','extension/poolbuy/event/auth.$method',1,1)");
 }
+// Native addCustomer only accepts groups enabled for storefront registration.
+$db->query("INSERT INTO oc_customer_group (customer_group_id,approval,sort_order) VALUES (3,1,3)
+    ON DUPLICATE KEY UPDATE approval=1");
+$db->query("INSERT IGNORE INTO oc_customer_group_description (customer_group_id,language_id,name,description)
+    SELECT 3,language_id,'Manufacturer','Seller applicant' FROM oc_language");
+$db->query("DELETE FROM oc_setting WHERE store_id=0 AND `key`='config_customer_group_display'");
+$db->query("INSERT INTO oc_setting (store_id,code,`key`,value,serialized) VALUES
+    (0,'config','config_customer_group_display','[1,3]',1)");
 // The restored registration wizard expects these fields in a fresh demo.
 $fields = [29 => ['Company', 'text'], 30 => ['Business type', 'select'], 31 => ['GSTIN', 'text'], 32 => ['PAN', 'text']];
 foreach ($fields as $id => [$name, $type]) {

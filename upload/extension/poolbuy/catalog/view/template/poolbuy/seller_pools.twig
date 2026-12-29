@@ -17,7 +17,11 @@
 
   {{ tabs }}
 
-  {% if not is_approved %}
+  {% if demo_workspace %}
+    <div class="pb-alert pb-mb-lg" style="background:#edf4ea;color:#163f35" role="status">
+      Temporary demo seller · Prepare drafts in Products. Publishing is disabled. Use fictional data only.
+    </div>
+  {% elseif not is_approved %}
     <div class="pb-alert pb-alert--warning pb-mb-lg" role="status">
       <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
       <div>

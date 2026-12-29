@@ -15,6 +15,42 @@
     </div>
   </div>
   <div class="container-fluid">
+    <section class="card mb-4" aria-labelledby="pb-review-heading">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h4 mb-0" id="pb-review-heading">Seller approvals</h2>
+          {% if account_queue %}<a class="btn btn-outline-primary" href="{{ account_queue }}">Review customer accounts</a>{% endif %}
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3"><div class="border rounded p-3">Account review<strong class="d-block fs-3">{{ counts.pending }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="border rounded p-3">Draft access<strong class="d-block fs-3">{{ counts.drafts }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="border rounded p-3">Publishing enabled<strong class="d-block fs-3">{{ counts.enabled }}</strong></div></div>
+          <div class="col-6 col-md-3"><div class="border rounded p-3">Inactive accounts<strong class="d-block fs-3">{{ counts.disabled - counts.pending }}</strong></div></div>
+        </div>
+        <p>Approve sign-in in Customer Approvals first. Then review the linked seller, enable Status and save to allow publishing. Only mark GST verified after a separate check.</p>
+        {% if reviews %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead><tr><th>Business</th><th>Submitted</th><th>Account</th><th>Publishing</th><th>GSTIN</th><th>Review</th></tr></thead>
+              <tbody>
+                {% for row in reviews %}
+                  <tr>
+                    <th scope="row">{{ row.name|escape }} <small class="text-muted">#{{ row.seller_id }}</small></th>
+                    <td>{{ row.date_added|escape }}</td>
+                    <td>{% if row.active %}Active{% elseif row.awaiting %}Pending{% else %}Inactive{% endif %}</td>
+                    <td>{% if row.active %}Drafts only{% else %}Blocked{% endif %}</td>
+                    <td>{% if row.gst_verified %}Verified{% else %}Unverified{% endif %}</td>
+                    <td>{% if can_review %}<a class="btn btn-sm btn-outline-primary" href="{{ row.edit }}">Review seller</a>{% else %}Read only{% endif %}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}<p class="text-muted">No linked sellers to review on this page.</p>{% endif %}
+        {% if previous_review %}<a class="btn btn-light" href="{{ previous_review }}">Previous</a>{% endif %}
+        {% if next_review %}<a class="btn btn-light" href="{{ next_review }}">Next</a>{% endif %}
+      </div>
+    </section>
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-store" aria-hidden="true"></i> {{ text_list }}</div>
       <div class="card-body">

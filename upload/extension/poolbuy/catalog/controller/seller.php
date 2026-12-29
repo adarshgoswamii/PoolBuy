@@ -48,6 +48,7 @@ class Seller extends \Opencart\System\Engine\Controller {
 		$data['heading_title'] = $this->language->get('heading_title');
 		$data['seller_name'] = (string)$seller['name'];
 		$data['is_approved'] = (bool)$seller['status'];
+		$data['demo_workspace'] = (int)($this->session->data['pb_demo_seller'] ?? 0) === (int)$this->customer->getId();
 		$data['pb_active'] = 'pools';
 
 		$data['add'] = $this->url->link('extension/poolbuy/seller.form', 'language=' . $language);
