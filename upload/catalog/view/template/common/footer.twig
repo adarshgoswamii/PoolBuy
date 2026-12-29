@@ -8,13 +8,8 @@
             <i class="fa-solid fa-diagram-project pb-primary-text" style="font-size: 22px; color: #38BDF8;" aria-hidden="true"></i>
             <span class="pb-headline-sm" style="font-family: var(--font-heading); color: #FFFFFF; font-weight: 700;">PoolBuy</span>
           </div>
-          <p class="pb-body-md pb-muted pb-mb-md">The global standard for collaborative wholesale procurement.</p>
-          <div class="rabreez-social-links">
-            <a href="#" class="rabreez-social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#" class="rabreez-social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" class="rabreez-social-btn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-            <a href="#" class="rabreez-social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-          </div>
+          <p class="pb-body-md pb-muted pb-mb-md">Join a buying group, compare offers or sell wholesale.</p>
+
         </div>
 
         <div>
@@ -22,17 +17,17 @@
           <ul class="pb-footer__list">
             <li><a href="index.php?route=extension/poolbuy/pool">Marketplace</a></li>
             <li><a href="index.php?route=common/home#how-it-works">How it Works</a></li>
-            <li><a href="{{ manufacturer }}">Seller Center</a></li>
-            <li><a href="{{ special }}">Pricing</a></li>
+            <li><a href="index.php?route=extension/poolbuy/seller">Seller Hub</a></li>
+            <li><a href="{{ special }}">Special offers</a></li>
           </ul>
         </div>
 
         <div>
           <h2 class="pb-footer__title">Support</h2>
           <ul class="pb-footer__list">
-            <li><a href="{{ contact }}">Help Center</a></li>
-            <li><a href="{{ contact }}">GST Compliance</a></li>
-            <li><a href="{{ contact }}">Seller Support</a></li>
+            <li><a href="{{ contact }}" data-pb-help-open>Ask PoolBuy AI &amp; browse FAQs</a></li>
+            <li><a href="index.php?route=extension/poolbuy/rfq">My quotations</a></li>
+            <li><a href="{{ contact }}">Contact support</a></li>
             <li><a href="{{ sitemap }}">Sitemap</a></li>
           </ul>
         </div>
@@ -64,9 +59,14 @@
   </footer>
 </div>
 
-<a href="{{ contact }}" class="rabreez-floating-wa" title="Quick Assistance" aria-label="Quick Assistance">
-  <i class="fa-brands fa-whatsapp"></i>
+<a href="{{ contact }}" data-pb-help-open class="pb-help-launch" aria-label="Open PoolBuy help">
+  <i class="fa-solid fa-circle-question" aria-hidden="true"></i> Help
 </a>
+<style>
+.pb-help-launch{position:fixed;right:16px;bottom:20px;z-index:990;background:#124bbb;color:white!important;border-radius:24px;padding:11px 16px;font:600 15px/22px system-ui;text-decoration:none;box-shadow:0 3px 14px #09255432}
+@media(max-width:991px){.pb-help-launch{bottom:calc(80px + env(safe-area-inset-bottom));right:12px}}
+</style>
+<script defer src="extension/poolbuy/catalog/view/javascript/help.js"></script>
 
 {# Mobile bottom navigation, hidden from 992px up by the stylesheet #}
 <nav class="pb-bottom-nav" aria-label="Mobile">

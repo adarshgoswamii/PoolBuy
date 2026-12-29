@@ -1,6 +1,11 @@
 {# Seller portal tab strip. Shared by the pools, products and orders screens.
    The current tab is marked with aria-current so it is announced, not just coloured. #}
-<nav aria-label="{{ text_portal }}" class="pb-mb-lg">
+<nav aria-label="{{ text_portal }}" data-pb-seller-hub class="pb-flex pb-wrap pb-items-center pb-gap-md pb-mb-lg">
+  {% if pb_active != 'pools' %}
+    <a class="pb-link pb-headline-sm" href="{{ pools }}">
+      <i class="fa-solid fa-store" aria-hidden="true"></i> {{ text_portal }}
+    </a>
+  {% endif %}
   <ul class="pb-flex pb-gap-sm pb-wrap" style="list-style: none; padding: 0; margin: 0;">
     <li>
       <a class="pb-btn pb-btn--sm {{ pb_active == 'pools' ? 'pb-btn--primary' : 'pb-btn--light' }}"
@@ -18,6 +23,11 @@
       <a class="pb-btn pb-btn--sm {{ pb_active == 'orders' ? 'pb-btn--primary' : 'pb-btn--light' }}"
          href="{{ orders }}"{% if pb_active == 'orders' %} aria-current="page"{% endif %}>
         <i class="fa-solid fa-receipt" aria-hidden="true"></i> {{ tab_orders }}
+      </a>
+    </li>
+    <li>
+      <a class="pb-btn pb-btn--sm pb-btn--light" href="{{ pools }}#pb-settlements">
+        <i class="fa-solid fa-wallet" aria-hidden="true"></i> Settlements
       </a>
     </li>
   </ul>

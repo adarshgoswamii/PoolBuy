@@ -1,7 +1,7 @@
 <?php
 // Heading
 $_['heading_title']        = 'Your Products';
-$_['text_portal']          = 'Seller Portal';
+$_['text_portal']          = 'PoolBuy Seller Hub';
 $_['text_subtitle']        = 'Your catalogue. Products you add here become available to attach a pool to.';
 
 // List
