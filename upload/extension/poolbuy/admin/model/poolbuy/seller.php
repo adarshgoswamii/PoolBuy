@@ -11,6 +11,31 @@ namespace Opencart\Admin\Model\Extension\Poolbuy\Poolbuy;
  */
 class Seller extends \Opencart\System\Engine\Model {
 	/**
+	 * Account status and publish permission are independent. Exclude unlinked catalogue suppliers.
+	 *
+	 * @param int $start
+	 *
+	 * @return array{counts: array<string, mixed>, rows: array<int, array<string, mixed>>}
+	 */
+	public function getReviewQueue(int $start): array {
+		$from = " FROM `" . DB_PREFIX . "poolbuy_seller` s
+			INNER JOIN `" . DB_PREFIX . "customer` c ON c.customer_id = s.customer_id";
+		$waiting = "EXISTS (SELECT 1 FROM `" . DB_PREFIX . "customer_approval` a
+			WHERE a.customer_id = c.customer_id AND a.type = 'customer')";
+		$totals = $this->db->query("SELECT COUNT(*) AS total,
+			COUNT(CASE WHEN c.status = 0 AND " . $waiting . " THEN 1 END) AS pending,
+			COUNT(CASE WHEN c.status = 1 AND s.status = 0 THEN 1 END) AS drafts,
+			COUNT(CASE WHEN c.status = 1 AND s.status = 1 THEN 1 END) AS enabled,
+			COUNT(CASE WHEN c.status = 0 THEN 1 END) AS disabled" . $from)->row;
+		$rows = $this->db->query("SELECT s.seller_id, s.name, s.date_added, s.gst_verified, s.status,
+			c.status AS active, " . $waiting . " AS awaiting" . $from . "
+			WHERE c.status = 0 OR s.status = 0
+			ORDER BY awaiting DESC, active DESC, s.seller_id DESC LIMIT " . max(0, $start) . ", 10")->rows;
+
+		return ['counts' => $totals, 'rows' => $rows];
+	}
+
+	/**
 	 * Add Seller
 	 *
 	 * @param array<string, mixed> $data

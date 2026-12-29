@@ -120,4 +120,4 @@ $_['error_password_match']    = 'Passwords do not match.';
 $_['error_agree']             = 'You must agree to the Terms of Service & Privacy Policy.';
 $_['text_secure_login_badge'] = 'Secure login &bull; GST-verified B2B marketplace';
 $_['text_approval_pending']   = 'Account Submitted for Approval';
-$_['text_approval_desc']      = 'Thank you for registering as a Manufacturer. Our compliance team verifies GSTIN credentials within 1-2 business days. You will receive an email once approved.';
+$_['text_approval_desc'] = 'An administrator must review this account before sign-in.';

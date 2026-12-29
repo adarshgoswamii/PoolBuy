@@ -917,19 +917,18 @@
                 generalAlert.style.display = 'block';
               }
             } else if (json.approval_pending) {
-              // Show approval pending screen
+              if (json.application) {
+                window.location.assign('index.php?route=extension/poolbuy/auth.application');
+                return;
+              }
               const card = document.querySelector('.pb-auth-card');
               if (card) {
-                card.innerHTML = `
-                  <div style="text-align: center; padding: 2rem 1rem;">
-                    <div style="width: 64px; height: 64px; background: #EFF6FF; border-radius: 50%; color: #2563EB; font-size: 2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem;">
-                      <i class="fa-solid fa-hourglass-half"></i>
-                    </div>
-                    <h2 style="font-size: 1.45rem; font-weight: 700; margin-bottom: 0.75rem;">Account Submitted for Approval</h2>
-                    <p style="color: #64748B; font-size: 0.9rem; line-height: 1.5; margin-bottom: 2rem;">${json.message || 'Thank you for registering as a Manufacturer. Our compliance team verifies GSTIN credentials within 1-2 business days. You will receive an email once approved.'}</p>
-                    <a href="index.php?route=common/home" class="pb-auth-btn-primary" style="display: inline-flex; text-decoration: none;">Return to Marketplace</a>
-                  </div>
-                `;
+                const notice = document.createElement('p');
+                notice.textContent = json.message || 'Your account is awaiting review.';
+                const home = document.createElement('a');
+                home.href = 'index.php?route=common/home';
+                home.textContent = 'Return to marketplace';
+                card.replaceChildren(notice, home);
               }
             } else if (json.redirect) {
               if (submitBtn) {

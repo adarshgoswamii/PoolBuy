@@ -44,10 +44,10 @@
             <tr>
               <td class="text-center"><input type="checkbox" name="selected[]" value="{{ seller.seller_id }}" class="form-check-input"/></td>
               <td class="text-start">
-                {{ seller.name }}
+                {{ seller.name|escape }}
                 {% if seller.verified_seller %}<span class="badge bg-success ms-1"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Verified</span>{% endif %}
               </td>
-              <td class="text-start">{{ seller.location }}</td>
+              <td class="text-start">{{ seller.location|escape }}</td>
               <td class="text-start">
                 {% if seller.gst_number %}
                   <code>{{ seller.gst_number }}</code>

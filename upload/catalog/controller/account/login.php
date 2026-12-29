@@ -146,7 +146,15 @@ class Login extends \Opencart\System\Engine\Controller {
 			$customer_info = $this->model_account_customer->getCustomerByEmail($post_info['email']);
 
 			if ($customer_info && !$customer_info['status']) {
-				$json['error']['warning'] = $this->language->get('error_approved');
+				// A pending manufacturer can view status, never sign in through this branch.
+				if ((int)$customer_info['customer_group_id'] === 3 && $this->config->get('module_poolbuy_status')
+					&& password_verify(html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'), $customer_info['password'])) {
+					$this->session->data['pb_application'] = ['id' => (int)$customer_info['customer_id'], 'expires' => time() + 1800];
+					$json['redirect'] = $this->url->link('extension/poolbuy/auth.application', 'language=' . $this->config->get('config_language'), true);
+				} else {
+					$json['error']['warning'] = $this->language->get('error_login');
+					$this->model_account_customer->addLoginAttempt($post_info['email']);
+				}
 			} elseif (!$this->customer->login($post_info['email'], html_entity_decode($post_info['password'], ENT_QUOTES, 'UTF-8'))) {
 				$json['error']['warning'] = $this->language->get('error_login');
 
@@ -155,6 +163,7 @@ class Login extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			unset($this->session->data['pb_application']);
 			// Remove form token from session
 			unset($this->session->data['login_token']);
 

@@ -12,6 +12,7 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/healthz') {
     }
     exit;
 }
+define('POOLBUY_SELLER_DEMO', true);
 chdir('/preview/upload');
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';

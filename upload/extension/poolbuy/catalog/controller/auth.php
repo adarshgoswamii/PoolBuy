@@ -336,7 +336,7 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$gstin = strtoupper(trim((string)($customFields[31] ?? '')));
 		$pan = strtoupper(trim((string)($customFields[32] ?? '')));
 
-		if (empty($company)) {
+		if (empty($company) || ($customerGroupId === 3 && !oc_validate_length($company, 3, 128))) {
 			$json['error']['custom_field_29'] = $this->language->get('error_company');
 		}
 
@@ -413,6 +413,16 @@ class Auth extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
+		if ($customerGroupId === 3 && (!$this->config->get('module_poolbuy_status')
+			|| !in_array(3, (array)$this->config->get('config_customer_group_display'))
+			|| !oc_validate_length($city, 2, 128))) {
+			$json['error']['general'] = 'Check the city or contact the store about manufacturer registration.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
+
 		// Build customer payload for OpenCart's native model
 		$customerData = [
 			'customer_group_id' => $customerGroupId,
@@ -431,25 +441,44 @@ class Auth extends \Opencart\System\Engine\Controller {
 			'status'     => 1
 		];
 
-		// Call OpenCart's native model (triggers native events, emails & approvals)
-		$this->load->model('account/customer');
-		$customerId = $this->model_account_customer->addCustomer($customerData);
+		$this->db->query('START TRANSACTION');
 
-		// Save delivery address to OpenCart's native address book
-		$this->load->model('account/address');
-		$this->model_account_address->addAddress($customerId, [
-			'firstname'    => $firstname,
-			'lastname'     => $lastname,
-			'company'      => $company,
-			'address_1'    => $address1,
-			'address_2'    => $address2,
-			'postcode'     => $postcode,
-			'city'         => $city,
-			'zone_id'      => $zoneId,
-			'country_id'   => 99, // India
-			'custom_field' => [],
-			'default'      => 1
-		]);
+		try {
+			// Call OpenCart's native model (triggers native events, emails & approvals)
+			$this->load->model('account/customer');
+			$customerId = $this->model_account_customer->addCustomer($customerData);
+
+			// Save delivery address to OpenCart's native address book
+			$this->load->model('account/address');
+			$this->model_account_address->addAddress($customerId, [
+				'firstname'    => $firstname,
+				'lastname'     => $lastname,
+				'company'      => $company,
+				'address_1'    => $address1,
+				'address_2'    => $address2,
+				'postcode'     => $postcode,
+				'city'         => $city,
+				'zone_id'      => $zoneId,
+				'country_id'   => 99, // India
+				'custom_field' => [],
+				'default'      => 1
+			]);
+
+			if ($customerGroupId === 3) {
+				$this->load->model('extension/poolbuy/poolbuy/seller');
+				$this->model_extension_poolbuy_poolbuy_seller->addSeller($customerId, [
+					'name' => $company, 'gst_number' => $gstin, 'location' => $city
+				]);
+			}
+			$this->db->query('COMMIT');
+		} catch (\Throwable $error) {
+			$this->db->query('ROLLBACK');
+			$json['error']['general'] = 'Registration could not be saved. Please retry.';
+			$this->response->addHeader('Content-Type: application/json');
+			$this->response->setOutput(json_encode($json));
+
+			return;
+		}
 
 		// Check if customer group requires admin approval
 		$this->load->model('account/customer_group');
@@ -457,6 +486,10 @@ class Auth extends \Opencart\System\Engine\Controller {
 
 		if (!empty($groupInfo['approval'])) {
 			$json['approval_pending'] = true;
+			if ($customerGroupId === 3) {
+				$this->session->data['pb_application'] = ['id' => $customerId, 'expires' => time() + 1800];
+				$json['application'] = true;
+			}
 			$json['message'] = $this->language->get('text_approval_desc');
 			$this->response->addHeader('Content-Type: application/json');
 			$this->response->setOutput(json_encode($json));
@@ -518,5 +551,124 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$this->cache->set($cacheKey, $attempts + 1, $periodSeconds);
 
 		return true;
+	}
+
+	/**
+	 * Public demo mode is set by the disposable container, never by the request.
+	 */
+	private function isSellerDemo(): bool {
+		return defined('POOLBUY_SELLER_DEMO') && POOLBUY_SELLER_DEMO === true
+			&& DB_DATABASE === 'poolbuy_demo' && in_array(DB_HOSTNAME, ['127.0.0.1', 'demo-db'], true)
+			&& $this->config->get('module_poolbuy_status');
+	}
+
+	/**
+	 * Only a signed-in customer or the holder of a recent registration session can see status.
+	 */
+	public function application(): void {
+		$this->response->addHeader('Cache-Control: private, no-store');
+		$lang = 'language=' . $this->config->get('config_language');
+		$logged = (bool)$this->customer->isLogged();
+		$receipt = $this->session->data['pb_application'] ?? [];
+		$id = $logged ? (int)$this->customer->getId() : (int)(($receipt['expires'] ?? 0) > time() ? $receipt['id'] : 0);
+		$data = [
+			'logged'  => $logged,
+			'demo'    => $this->isSellerDemo(),
+			'state'   => 'unknown',
+			'refresh' => $this->url->link('extension/poolbuy/auth.application', $lang, true),
+			'login'   => $this->url->link('account/login', $lang, true),
+			'hub'     => $this->url->link('extension/poolbuy/seller', $lang, true),
+			'apply'   => $this->url->link('extension/poolbuy/seller.register', $lang, true),
+			'notice'  => $this->session->data['pb_demo_notice'] ?? ''
+		];
+		unset($this->session->data['pb_demo_notice']);
+		if ($id && $this->config->get('module_poolbuy_status')) {
+			$row = $this->db->query("SELECT c.status AS enabled, c.customer_group_id, s.seller_id, s.status AS publishing,
+				s.gst_verified, EXISTS(SELECT 1 FROM `" . DB_PREFIX . "customer_approval` a
+				WHERE a.customer_id = c.customer_id AND a.type = 'customer') AS waiting
+				FROM `" . DB_PREFIX . "customer` c LEFT JOIN `" . DB_PREFIX . "poolbuy_seller` s ON s.customer_id = c.customer_id
+				WHERE c.customer_id = " . $id . " AND c.store_id = " . (int)$this->config->get('config_store_id') . " LIMIT 1")->row;
+			if ($row && ($logged || (int)$row['customer_group_id'] === 3)) {
+				if (!$row['enabled']) {
+					$data['state'] = $row['waiting'] ? 'pending' : 'inactive';
+				} elseif (!$row['seller_id']) {
+					$data['state'] = 'apply';
+				} else {
+					$data['state'] = $row['publishing'] ? 'approved' : 'draft';
+				}
+				$data['gst_verified'] = !empty($row['gst_verified']);
+			}
+		}
+		if ($data['demo'] && !$logged) {
+			$this->session->data['pb_demo_nonce'] ??= bin2hex(random_bytes(32));
+			$data['nonce'] = $this->session->data['pb_demo_nonce'];
+			$data['demo_action'] = $this->url->link('extension/poolbuy/auth.demoSeller', $lang, true);
+		}
+		$this->document->setTitle('Seller application | PoolBuy');
+		$data['header'] = $this->load->controller('common/header');
+		$data['footer'] = $this->load->controller('common/footer');
+		$this->response->setOutput($this->load->view('extension/poolbuy/poolbuy/application', $data));
+	}
+
+	/**
+	 * Create a fresh, unverified draft workspace. No shared password or approval override.
+	 */
+	public function demoSeller(): void {
+		$lang = 'language=' . $this->config->get('config_language');
+		$token = $this->request->post['nonce'] ?? null;
+		$expected = $this->session->data['pb_demo_nonce'] ?? '';
+		if (!$this->isSellerDemo() || $this->customer->isLogged()
+			|| ($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST'
+			|| !$expected || !is_string($token) || !hash_equals($expected, $token)) {
+			$this->response->addHeader('HTTP/1.1 403 Forbidden');
+			$this->response->setOutput('Demo access unavailable. Open Seller access from the storefront and try again.');
+
+			return;
+		}
+		unset($this->session->data['pb_demo_nonce']);
+		if (!$this->checkRateLimit('seller_demo', 6, 300)) {
+			$this->session->data['pb_demo_notice'] = 'Too many demo sessions. Try again later.';
+			$this->response->redirect($this->url->link('extension/poolbuy/auth.application', $lang, true));
+
+			return;
+		}
+		$this->load->model('account/customer');
+		$this->load->model('extension/poolbuy/poolbuy/seller');
+		$tag = bin2hex(random_bytes(12));
+		$email = 'seller-' . $tag . '@example.invalid';
+		$password = bin2hex(random_bytes(24));
+		$profile = [
+			'customer_group_id' => 1,
+			'firstname'         => 'Demo',
+			'lastname'          => 'Seller',
+			'email'             => $email,
+			'telephone'         => '',
+			'custom_field'      => []
+		];
+		$this->db->query('START TRANSACTION');
+
+		try {
+			$id = $this->model_account_customer->addCustomer($profile + ['password' => $password, 'newsletter' => 0]);
+			$this->model_extension_poolbuy_poolbuy_seller->addSeller($id, [
+				'name' => 'Sample Studio ' . substr($tag, 0, 8), 'location' => 'Lucknow'
+			]);
+			if (!$this->customer->login($email, $password) || (int)$this->customer->getId() !== $id) {
+				throw new \RuntimeException('Demo sign-in unavailable');
+			}
+			$this->db->query('COMMIT');
+		} catch (\Throwable $error) {
+			$this->db->query('ROLLBACK');
+			$this->customer->logout();
+			$this->session->data['pb_demo_notice'] = 'Could not start a demo session. Try again later.';
+			$this->response->redirect($this->url->link('extension/poolbuy/auth.application', $lang, true));
+
+			return;
+		}
+		unset($this->session->data['order_id'], $this->session->data['login_token'],
+			$this->session->data['shipping_method'], $this->session->data['payment_method']);
+		$this->session->data['customer'] = ['customer_id' => $id] + $profile;
+		$this->session->data['customer_token'] = oc_token(26);
+		$this->session->data['pb_demo_seller'] = $id;
+		$this->response->redirect($this->url->link('extension/poolbuy/seller', $lang, true));
 	}
 }

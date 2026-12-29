@@ -1,0 +1,51 @@
+{{ header }}
+<div class="pb-container pb-section" style="max-width:800px;margin:auto;padding-block:42px">
+  <p class="pb-label-md" style="color:#37654e;letter-spacing:.12em">POOLBUY SELLER HUB</p>
+  <h1 class="pb-display-lg pb-mb-lg">Seller access</h1>
+  {% if notice %}<p role="alert" class="pb-alert pb-alert--warning">{{ notice|escape }}</p>{% endif %}
+  <section class="pb-card pb-mb-lg" aria-labelledby="pb-review-state">
+    <div class="pb-card__body" style="padding:clamp(18px,4vw,32px)">
+      <h2 id="pb-review-state" class="pb-headline-md">
+        {% if state == 'pending' %}Account approval pending
+        {% elseif state == 'inactive' %}Account inactive
+        {% elseif state == 'approved' %}Seller publishing enabled
+        {% elseif state == 'draft' %}Draft access only
+        {% elseif state == 'apply' %}Complete your seller profile
+        {% else %}Track your application{% endif %}
+      </h2>
+      {% if state == 'unknown' %}
+        <p>Use the browser where you registered or sign in with your registration details. For privacy, there is no public email or GSTIN lookup.</p>
+      {% elseif state == 'inactive' %}
+        <p>This account is disabled and has no open account review. Contact the store administrator for details.</p>
+      {% else %}
+        <dl style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0">
+          <dt>Account</dt><dd>{% if state == 'pending' %}Awaiting review{% else %}Active{% endif %}</dd>
+          <dt>Seller publishing</dt><dd>{% if state == 'approved' %}Enabled{% elseif state == 'apply' %}Profile needed{% else %}Not enabled{% endif %}</dd>
+          <dt>GSTIN</dt><dd>{% if gst_verified %}Marked verified by admin{% else %}Not verified{% endif %}</dd>
+        </dl>
+        {% if state == 'pending' %}<p>Registration received. An administrator must enable your account before you can sign in. Publishing needs separate approval.</p>{% endif %}
+        {% if state == 'draft' %}<p>You can prepare products and pools. Only a store administrator can enable publishing.</p>{% endif %}
+      {% endif %}
+      <div class="pb-flex pb-wrap pb-gap-sm">
+        {% if not logged %}<a class="pb-btn pb-btn--ghost" href="{{ login }}">Sign in</a>
+        {% elseif state == 'apply' %}<a class="pb-btn pb-btn--ghost" href="{{ apply }}">Apply to sell</a>
+        {% else %}<a class="pb-btn pb-btn--ghost" href="{{ hub }}">Open Seller Hub</a>{% endif %}
+        {% if state != 'unknown' %}<a class="pb-btn pb-btn--ghost" href="{{ refresh }}">Refresh status</a>{% endif %}
+      </div>
+    </div>
+  </section>
+  {% if demo %}
+    <section style="background:#e9efe3;border-radius:18px;padding:clamp(18px,4vw,32px);color:#163f35">
+      <h2 class="pb-headline-md">Try Seller Hub</h2>
+      <p>This public demo has no approval team, GST verification or outgoing email. Registrations and drafts can disappear on restart. Use fictional details only.</p>
+      {% if not logged %}
+        <p>Start a separate temporary account to explore products, pools and orders. It cannot publish or approve your application.</p>
+        <form method="post" action="{{ demo_action }}">
+          <input type="hidden" name="nonce" value="{{ nonce|escape }}"/>
+          <button type="submit" class="pb-btn" style="background:#163f35;color:white;padding:13px 20px;border-radius:10px">Log in as demo seller →</button>
+        </form>
+      {% else %}<p>Sign out before starting a separate demo.</p>{% endif %}
+    </section>
+  {% endif %}
+</div>
+{{ footer }}

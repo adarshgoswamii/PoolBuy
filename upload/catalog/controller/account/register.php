@@ -47,6 +47,8 @@ class Register extends \Opencart\System\Engine\Controller {
 
 		// Create form token
 		$this->session->data['register_token'] = oc_token(26);
+		$this->session->data['login_token'] = oc_token(26);
+		$data['pb_login_action'] = $this->url->link('account/login.login', 'language=' . $this->config->get('config_language') . '&login_token=' . $this->session->data['login_token']);
 
 		$data['register'] = $this->url->link('account/register.register', 'language=' . $this->config->get('config_language') . '&register_token=' . $this->session->data['register_token']);
 

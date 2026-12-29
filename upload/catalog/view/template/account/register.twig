@@ -12,7 +12,7 @@
   <link href="extension/poolbuy/catalog/view/stylesheet/pb-auth.css" type="text/css" rel="stylesheet"/>
   <script src="catalog/view/javascript/jquery/jquery-3.7.1.min.js" type="text/javascript"></script>
   <script src="catalog/view/javascript/bootstrap/js/bootstrap.bundle.min.js" type="text/javascript"></script>
-  <script src="extension/poolbuy/catalog/view/javascript/pb-auth.js" defer type="text/javascript"></script>
+  <script src="extension/poolbuy/catalog/view/javascript/pb-auth.js?v=3" defer type="text/javascript"></script>
   <noscript>
     <style>
       html.pb-auth-html, body.pb-auth-body, .pb-auth-wrapper, .pb-auth-left, .pb-auth-card, .pb-auth-step-body {
@@ -91,9 +91,10 @@
         <h1 class="pb-auth-panel-heading">Welcome back</h1>
         <p class="pb-auth-panel-subtext">Sign in to access B2B factory pricing and collaborative pool orders</p>
 
-        <form id="pb-auth-form-login" action="index.php?route=account/login.login" method="post" novalidate>
+        <form id="pb-auth-form-login" action="{{ pb_login_action }}" method="post" novalidate>
 <p role="note" style="font-size:14px;color:#154875;background:#eef6ff;padding:10px;border-radius:8px">Demo data resets on restart. Use fictional details and a unique test password.</p>
           <div class="pb-auth-step-body pb-auth-card-body-login">
+            <a href="index.php?route=extension/poolbuy/auth.application" style="display:block;color:#174d3f;background:#edf4eb;border-radius:9px;font-size:14px;padding:10px 14px;margin-bottom:12px">Seller access &amp; application status →</a>
             <!-- Email Field with Floating Label -->
             <div class="pb-auth-field">
               <div class="pb-auth-input-group">

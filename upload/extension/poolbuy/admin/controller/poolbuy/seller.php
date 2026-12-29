@@ -34,6 +34,27 @@ class Seller extends \Opencart\System\Engine\Controller {
 		$data['add'] = $this->url->link(self::ROUTE . '.form', 'user_token=' . $this->session->data['user_token']);
 		$data['delete'] = $this->url->link(self::ROUTE . '.delete', 'user_token=' . $this->session->data['user_token']);
 
+		$this->load->model('extension/poolbuy/poolbuy/seller');
+		$page = min(1000000, max(1, (int)($this->request->get['review_page'] ?? 1)));
+		$queue = $this->model_extension_poolbuy_poolbuy_seller->getReviewQueue(($page - 1) * 10);
+		$token = 'user_token=' . $this->session->data['user_token'];
+		$data['counts'] = $queue['counts'];
+		$data['reviews'] = [];
+		foreach ($queue['rows'] as $row) {
+			$row['edit'] = $this->url->link(self::ROUTE . '.form', $token . '&seller_id=' . (int)$row['seller_id']);
+			$data['reviews'][] = $row;
+		}
+		if ($this->user->hasPermission('access', 'customer/customer_approval')) {
+			$data['account_queue'] = $this->url->link('customer/customer_approval', $token);
+		}
+		$data['can_review'] = $this->user->hasPermission('modify', self::ROUTE);
+		if ($page > 1) {
+			$data['previous_review'] = $this->url->link(self::ROUTE, $token . '&review_page=' . ($page - 1));
+		}
+		if ($page * 10 < (int)$queue['counts']['total'] - (int)$queue['counts']['enabled']) {
+			$data['next_review'] = $this->url->link(self::ROUTE, $token . '&review_page=' . ($page + 1));
+		}
+
 		$data['list'] = $this->getList();
 
 		$data['header'] = $this->load->controller('common/header');
