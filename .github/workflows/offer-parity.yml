@@ -1,0 +1,29 @@
+name: Offer parity
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'upload/extension/poolbuy/catalog/view/javascript/sourcing.js'
+      - '.github/workflows/offer-parity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test backend/parity.test.cjs tools/poolbuy/sourcing.test.cjs

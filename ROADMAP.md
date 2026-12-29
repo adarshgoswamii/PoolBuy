@@ -1,0 +1,26 @@
+# PoolBuy migration roadmap
+
+## Baseline and first audit pass
+
+The starting point is commit 4ade2a5 on backup/pre-java-4ade2a5. OpenCart still owns accounts, seller access, catalogue, nearby demand, quotes and checkout. The Next.js simulation uses separate tab data. The hosted demo rebuilds MariaDB on restart. Never attach durable data to its reset scripts.
+
+The seller PR's earlier lint failure was followed by a passing lint run on 63c7cf3. The demo acceptance workflow runs navigation (including nearby groups) and registration but does not explicitly run tools/demo/seller-access.cjs. Verify this scenario against an isolated store before enabling it in CI.
+
+## P0 — Reliability before cutover
+
+- [ ] Finish mapping database writes, redirects, background tasks, dependency versions and deployment health checks. Verify the seller receipt, session isolation and draft access on a fresh container.
+- [ ] Separate disposable seed data from persistent storage. Rehearse backup, restart, restore and rollback before changing hosting.
+- [ ] Check mobile and desktop buyer journeys, including slow startup and unavailable AI.
+
+## P1 — Read-only sourcing
+
+- [x] Port the OpenCart comparison rules into a Java 21 domain class. Keep production traffic on the existing implementation.
+- [x] Compare 963 fixture combinations for integer paise totals, eligibility and all exclusion reasons. Run `node --test backend/parity.test.cjs tools/poolbuy/sourcing.test.cjs` with Node 24 and JDK 21. Live Ollama is optional.
+- [ ] Add a Spring Boot adapter with validation, OpenAPI and integration tests. Resolve offer terms from trusted catalogue records. Never accept client prices or verification flags as checkout authority.
+- [ ] Compare results in staging and retain the OpenCart path for rollback. Scope parity to offer eligibility, excluding retrieval, ranking, taxes, shipping and inventory reservation.
+
+## P2 — Transactional workflows
+
+- [ ] Add PostgreSQL migrations and integration tests for group membership, expiry, duplicate requests and simultaneous joins. Define one writer per record before migration.
+- [ ] Test quote acceptance and reservation under retries, stock contention and cancellation. Document seller permissions, performance measurements and recovery procedures.
+- [ ] Complete feature parity and a rollback rehearsal. Obtain approval before retiring OpenCart.
