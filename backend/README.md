@@ -33,6 +33,6 @@ curl -i http://127.0.0.1:8080/api/v1/offers/check \
 
 - The API listens on loopback. The server reads from the configured `POOLBUY_STORE_ORIGIN` (default http://127.0.0.1:8309). Each check fetches a fresh snapshot without passing browser credentials. Keep this internal until access controls and request limits have been reviewed.
 - OpenCart selects current open offers from up to 500 recent pools. A missing offer returns 404. Buyer limits and stock are already combined in capacity. The API cannot distinguish which constraint was exceeded.
-- The snapshot omits seller verification. Results label it UNKNOWN. Requiring verification therefore excludes every offer until a trusted status is available.
+- The store supplies the marketplace verified-seller badge independently of GST status. Older snapshots without a badge return UNKNOWN. Only VERIFIED passes a verified-only filter.
 - There is no reservation, checkout, account change or database write. Revalidate stock and price transactionally at purchase time. An unavailable source returns 503. No sample prices are substituted.
 - The storefront continues using its original implementation. Stopping the Java process leaves OpenCart unchanged.

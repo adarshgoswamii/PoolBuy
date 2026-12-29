@@ -35,7 +35,7 @@
                   },
                   "verifiedOnly": {
                     "type": "boolean",
-                    "description": "True excludes offers with unknown verification."
+                    "description": "Require the marketplace verified-seller badge. Missing verification never qualifies."
                   }
                 },
                 "required": [
@@ -84,7 +84,9 @@
                     "sellerVerification": {
                       "type": "string",
                       "enum": [
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "VERIFIED",
+                        "UNVERIFIED"
                       ]
                     },
                     "eligible": {

@@ -124,6 +124,20 @@ class OfferControllerTest {
     }
 
     @Test
+    void trustsOnlyTheStoreBadge() throws Exception {
+        var verified = REQUEST.replace("false","true");
+        reply.set(SNAPSHOT.replace(ROW, ROW.replace("{","{\"verifiedSeller\":true,\"title\":\"Bottle\",")));
+        check(verified).andExpect(status().isOk()).andExpect(jsonPath("$.eligible").value(true))
+                .andExpect(jsonPath("$.sellerVerification").value("VERIFIED"));
+        reply.set(SNAPSHOT.replace(ROW, ROW.replace("{","{\"verifiedSeller\":false,\"gstVerified\":true,")));
+        check(verified).andExpect(status().isOk()).andExpect(jsonPath("$.eligible").value(false))
+                .andExpect(jsonPath("$.sellerVerification").value("UNVERIFIED"));
+        reply.set(SNAPSHOT.replace(ROW, ROW.replace("{","{\"verifiedSeller\":\"true\",")));
+        check(verified).andExpect(status().isServiceUnavailable());
+        check(REQUEST.replace("{","{\"verifiedSeller\":true,")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void missingOrExpired() throws Exception {
         check(REQUEST.replace(":7,",":8,")).andExpect(status().isNotFound());
         reply.set("{\"offers\":[]}");

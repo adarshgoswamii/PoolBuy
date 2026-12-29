@@ -34,13 +34,16 @@ final class OpenCartCatalog {
                 .header("Accept", "application/json").GET().build();
     }
 
-    Optional<OfferPolicy.Offer> find(int productId) {
+    enum Verification { UNKNOWN, VERIFIED, UNVERIFIED }
+    record Entry(OfferPolicy.Offer offer, Verification verification) {}
+
+    Optional<Entry> find(int productId) {
         try {
             var response = client.send(snapshot, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200 || response.body().length > 1_048_576) throw new Unavailable();
             var offers = json.readTree(response.body()).path("offers");
             if (!offers.isArray() || offers.size() > 500) throw new Unavailable();
-            OfferPolicy.Offer selected = null;
+            Entry selected = null;
             for (var row : offers) {
                 if (positiveInt(row.path("id")) != productId) continue;
                 var price = row.path("price");
@@ -50,10 +53,16 @@ final class OpenCartCatalog {
                 if (selected != null || !price.isNumber() || !unit.isTextual()
                         || unit.textValue().isBlank() || min > capacity) throw new Unavailable();
                 // OpenCart already folds the buyer ceiling and tracked stock into capacity.
-                // Neither seller status nor title is present in this snapshot.
-                selected = new OfferPolicy.Offer("Product " + productId, unit.textValue(),
-                        price.decimalValue().toString(), min, 0, capacity, false);
-                if (!OfferPolicy.validTerms(selected)) throw new Unavailable();
+                var badge = row.path("verifiedSeller");
+                if (!badge.isMissingNode() && !badge.isBoolean()) throw new Unavailable();
+                var verification = badge.isMissingNode() ? Verification.UNKNOWN
+                        : badge.booleanValue() ? Verification.VERIFIED : Verification.UNVERIFIED;
+                var title = row.path("title");
+                if (!title.isMissingNode() && !title.isTextual()) throw new Unavailable();
+                var offer = new OfferPolicy.Offer(title.asText("Product " + productId), unit.textValue(),
+                        price.decimalValue().toString(), min, 0, capacity, verification == Verification.VERIFIED);
+                if (!OfferPolicy.validTerms(offer)) throw new Unavailable();
+                selected = new Entry(offer, verification);
             }
             return Optional.ofNullable(selected);
         } catch (InterruptedException ex) {

@@ -611,11 +611,13 @@ class Pool extends \Opencart\System\Engine\Controller {
 				}
 
 				$offers[$id] = [
-					'id'       => $id,
-					'price'    => (float)$view['unit_price'],
-					'min'      => (int)$view['min_qty_per_buyer'],
-					'capacity' => $capacity,
-					'unit'     => $view['unit_label']
+					'id'             => $id,
+					'price'          => (float)$view['unit_price'],
+					'min'            => (int)$view['min_qty_per_buyer'],
+					'capacity'       => $capacity,
+					'unit'           => $view['unit_label'],
+					'title'          => $view['title'],
+					'verifiedSeller' => $view['verified_seller']
 				];
 			}
 		}
