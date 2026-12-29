@@ -16,7 +16,8 @@ The seller PR's earlier lint failure was followed by a passing lint run on 63c7c
 
 - [x] Port the OpenCart comparison rules into a Java 21 domain class. Keep production traffic on the existing implementation.
 - [x] Compare 963 fixture combinations for integer paise totals, eligibility and all exclusion reasons. Run `node --test backend/parity.test.cjs tools/poolbuy/sourcing.test.cjs` with Node 24 and JDK 21. Live Ollama is optional.
-- [ ] Add a Spring Boot adapter with validation, OpenAPI and integration tests. Resolve offer terms from trusted catalogue records. Never accept client prices or verification flags as checkout authority.
+- [x] Add a [Spring Boot adapter](backend/README.md) with input validation, OpenAPI and tests. Read current terms from OpenCart and reject client prices and verification flags.
+- [ ] Extend the store snapshot with trusted verification data, benchmark repeated reads and review access controls before any public routing.
 - [ ] Compare results in staging and retain the OpenCart path for rollback. Scope parity to offer eligibility, excluding retrieval, ranking, taxes, shipping and inventory reservation.
 
 ## P2 — Transactional workflows

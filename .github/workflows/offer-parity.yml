@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - 'upload/extension/poolbuy/catalog/controller/pool.php'
+      - 'upload/extension/poolbuy/catalog/model/poolbuy/pool.php'
+      - 'tools/demo/seed-catalog.php'
+      - 'compose.demo.yaml'
       - 'upload/extension/poolbuy/catalog/view/javascript/sourcing.js'
       - '.github/workflows/offer-parity.yml'
   workflow_dispatch:
@@ -13,7 +17,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,3 +33,29 @@ jobs:
       - run: node --test backend/parity.test.cjs tools/poolbuy/sourcing.test.cjs
       - name: Verify the Spring Boot API against a local OpenCart stub
         run: mvn -B -ntp -f backend/pom.xml verify
+      - name: Compare the packaged API with a disposable OpenCart and MariaDB store
+        run: |
+          set -euo pipefail
+          docker compose -f compose.demo.yaml up -d --build
+          java -jar backend/target/poolbuy-backend-*.jar > "$RUNNER_TEMP/api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 90); do
+            if curl -fs --max-time 5 http://127.0.0.1:8080/openapi.json >/dev/null &&
+               curl -fs --max-time 5 http://127.0.0.1:8309/ >/dev/null; then
+              node backend/check-store.cjs
+              exit 0
+            fi
+            kill -0 "$api_pid"
+            sleep 2
+          done
+          echo "Local API or OpenCart did not become ready"
+          exit 1
+      - name: Diagnose startup or integration failures
+        if: failure()
+        run: |
+          if test -f "$RUNNER_TEMP/api.log"; then tail -80 "$RUNNER_TEMP/api.log"; fi
+          docker compose -f compose.demo.yaml logs --tail 60 preview
+      - name: Remove the disposable store
+        if: always()
+        run: docker compose -f compose.demo.yaml down -v

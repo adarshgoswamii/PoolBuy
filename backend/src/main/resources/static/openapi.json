@@ -1,0 +1,149 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PoolBuy offer checks",
+    "version": "0.1.0",
+    "description": "Read-only estimates for the currently visible OpenCart pool snapshot. No checkout or inventory reservation."
+  },
+  "paths": {
+    "/api/v1/offers/check": {
+      "post": {
+        "operationId": "checkOffer",
+        "summary": "Check one product at the current snapshot price",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "productId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "budgetPaise": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Whole paise. ₹1 equals 100 paise."
+                  },
+                  "verifiedOnly": {
+                    "type": "boolean",
+                    "description": "True excludes offers with unknown verification."
+                  }
+                },
+                "required": [
+                  "productId",
+                  "quantity",
+                  "budgetPaise",
+                  "verifiedOnly"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "productId": 7,
+                "quantity": 20,
+                "budgetPaise": 450000,
+                "verifiedOnly": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evaluated at the current tier. Inspect eligible and reasons.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "productId": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    },
+                    "totalPaise": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "sellerVerification": {
+                      "type": "string",
+                      "enum": [
+                        "UNKNOWN"
+                      ]
+                    },
+                    "eligible": {
+                      "type": "boolean"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "BELOW_MINIMUM",
+                          "INSUFFICIENT_CAPACITY",
+                          "SELLER_VERIFICATION_REQUIRED",
+                          "OVER_BUDGET"
+                        ]
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "productId",
+                    "unit",
+                    "quantity",
+                    "totalPaise",
+                    "sellerVerification",
+                    "eligible",
+                    "reasons"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "productId": 7,
+                  "unit": "pieces",
+                  "quantity": 20,
+                  "totalPaise": 450000,
+                  "sellerVerification": "UNKNOWN",
+                  "eligible": true,
+                  "reasons": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, duplicate or unexpected fields, or invalid input."
+          },
+          "404": {
+            "description": "Product absent from the current snapshot of up to 500 pools."
+          },
+          "415": {
+            "description": "Use application/json."
+          },
+          "422": {
+            "description": "Line total outside the precision range of the storefront."
+          },
+          "503": {
+            "description": "OpenCart unavailable or inconsistent. No cached price is substituted."
+          }
+        }
+      }
+    }
+  }
+}
