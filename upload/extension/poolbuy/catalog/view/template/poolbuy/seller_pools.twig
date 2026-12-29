@@ -48,7 +48,14 @@
     <div class="pb-stat">
       <p class="pb-stat__label">{{ text_active_pools }}</p>
       <p class="pb-stat__value pb-tnum pb-mb-0">{{ stats.active_pools }}</p>
-      <p class="pb-stat__meta"><i class="fa-regular fa-hourglass" aria-hidden="true"></i> {{ text_closing_soon|format(stats.closing_soon) }}</p>
+      <p class="pb-stat__meta"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> {{ text_closing_soon|format(stats.closing_soon) }}</p>
+      {% if stats.active_pools and filter_status != 'active' %}
+        {% for status in statuses %}
+          {% if status.code == 'active' %}
+            <a class="pb-link pb-label-md" href="{{ status.href }}#pb-campaigns">{{ button_review_active }}</a>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
     </div>
     <div class="pb-stat">
       <p class="pb-stat__label">{{ text_average_fill }}</p>
@@ -56,14 +63,13 @@
     </div>
   </div>
 
-  <div class="pb-flex pb-gap-sm pb-wrap pb-mb-md">
-    <a class="pb-btn pb-btn--sm {{ filter_status ? 'pb-btn--light' : 'pb-btn--primary' }}" href="{{ all_href }}">{{ text_all }}</a>
+  <h2 id="pb-campaigns" tabindex="-1" class="pb-headline-sm pb-mb-md" style="scroll-margin-top: 8rem;">{{ text_campaigns }}</h2>
+  <nav aria-label="{{ text_filter_pools }}" class="pb-flex pb-gap-sm pb-wrap pb-mb-md">
+    <a class="pb-btn pb-btn--sm {{ filter_status ? 'pb-btn--light' : 'pb-btn--primary' }}" href="{{ all_href }}#pb-campaigns"{% if not filter_status %} aria-current="true"{% endif %}>{{ text_all }}</a>
     {% for status in statuses %}
-      <a class="pb-btn pb-btn--sm {{ status.active ? 'pb-btn--primary' : 'pb-btn--light' }}" href="{{ status.href }}">{{ status.text }}</a>
+      <a class="pb-btn pb-btn--sm {{ status.active ? 'pb-btn--primary' : 'pb-btn--light' }}" href="{{ status.href }}#pb-campaigns"{% if status.active %} aria-current="true"{% endif %}>{{ status.text }}</a>
     {% endfor %}
-  </div>
-
-  <h2 class="pb-headline-sm pb-mb-md">{{ text_campaigns }}</h2>
+  </nav>
 
   {% if pools %}
     <div class="pb-card">
@@ -126,6 +132,11 @@
       <div>{{ pagination }}</div>
       <div class="pb-label-md pb-muted pb-tnum">{{ results }}</div>
     </div>
+  {% elseif filter_status %}
+    <div class="pb-empty">
+      <p class="pb-headline-sm pb-mb-sm">{{ text_empty_filter }}</p>
+      <a class="pb-btn pb-btn--light" href="{{ all_href }}#pb-campaigns">{{ button_clear_filter }}</a>
+    </div>
   {% else %}
     <div class="pb-empty">
       <div class="pb-empty__icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
@@ -134,8 +145,8 @@
       <a class="pb-btn pb-btn--primary" href="{{ add }}">{{ button_add_pool }}</a>
     </div>
   {% endif %}
+  <h2 id="pb-settlements" tabindex="-1" class="pb-headline-sm pb-mb-md pb-mt-xl" style="scroll-margin-top: 8rem;">{{ text_settlements }}</h2>
   {% if settlements %}
-    <h2 class="pb-headline-sm pb-mb-md pb-mt-xl">{{ text_settlements }}</h2>
 
     {# Totals are grouped per currency. Adding different currencies together would
        produce a number that means nothing, so it is never done. #}
@@ -205,6 +216,8 @@
         </table>
       </div>
     </div>
+  {% else %}
+    <p class="pb-body-md pb-muted">{{ text_no_settlements }}</p>
   {% endif %}
 </div>
 {{ footer }}

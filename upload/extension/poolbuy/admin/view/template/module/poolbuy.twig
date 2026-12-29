@@ -3,8 +3,9 @@
   <div class="page-header">
     <div class="container-fluid">
       <div class="float-end">
-        <button type="submit" form="form-poolbuy" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save" aria-hidden="true"></i></button>
-        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply" aria-hidden="true"></i></a></div>
+        <button type="button" class="btn btn-outline-primary" data-pb-help-open hidden>PoolBuy AI · Help</button>
+        <button type="submit" form="form-poolbuy" data-bs-toggle="tooltip" aria-label="{{ button_save }}" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save" aria-hidden="true"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" aria-label="{{ button_back }}" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply" aria-hidden="true"></i></a></div>
       <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
         {% for breadcrumb in breadcrumbs %}
@@ -19,7 +20,7 @@
     {% else %}
       <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> {{ text_schema_missing }}</div>
     {% endif %}
-    <div class="card mb-3">
+    <nav class="card mb-3" aria-label="{{ text_nav_manage }}">
       <div class="card-header"><i class="fa-solid fa-compass" aria-hidden="true"></i> {{ text_nav_manage }}</div>
       <div class="card-body">
         <div class="row g-2">
@@ -32,13 +33,29 @@
           {% endfor %}
         </div>
       </div>
-    </div>
+    </nav>
+    <details class="card mb-3">
+      <summary class="card-header">{{ text_console_help }}</summary>
+      <ul class="my-3 me-3">
+        <li>{{ text_console_demo }}</li>
+        <li>{{ text_console_lifecycle }}</li>
+        <li>{{ text_console_privacy }}</li>
+      </ul>
+    </details>
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-pencil" aria-hidden="true"></i> {{ text_edit }}</div>
       <div class="card-body">
+        <nav id="pb-settings-jump" aria-label="{{ text_settings_jump }}" hidden>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" class="btn btn-light" aria-controls="input-currency-code">{{ text_pricing }}</button>
+            <button type="button" class="btn btn-light" aria-controls="input-pool-duration">{{ text_pools }}</button>
+            <button type="button" class="btn btn-light" aria-controls="input-gateway">{{ text_payments }}</button>
+            <button type="button" class="btn btn-light" aria-controls="input-rate-limit">{{ text_automation }}</button>
+          </div>
+        </nav>
         <form id="form-poolbuy" action="{{ save }}" method="post" data-oc-toggle="ajax">
           <div class="row mb-3">
-            <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+            <label for="input-status" class="col-sm-3 col-form-label">{{ entry_status }}</label>
             <div class="col-sm-9">
               <div class="form-check form-switch form-switch-lg">
                 <input type="hidden" name="module_poolbuy_status" value="0"/>
@@ -93,7 +110,7 @@
               </div>
             </div>
             <div class="row mb-3">
-              <label class="col-sm-3 col-form-label">{{ entry_retro_pricing }}</label>
+              <label for="input-retro-pricing" class="col-sm-3 col-form-label">{{ entry_retro_pricing }}</label>
               <div class="col-sm-9">
                 <div class="form-check form-switch form-switch-lg">
                   <input type="hidden" name="module_poolbuy_retro_pricing" value="0"/>
@@ -164,7 +181,7 @@
               </div>
             </div>
             <div class="row mb-3">
-              <label class="col-sm-3 col-form-label">{{ text_run_lifecycle }}</label>
+              <div class="col-sm-3 col-form-label">{{ text_run_lifecycle }}</div>
               <div class="col-sm-9">
                 <button type="button" id="button-run-lifecycle" class="btn btn-outline-primary">
                   <i class="fa-solid fa-play" aria-hidden="true"></i> {{ button_run_lifecycle }}
@@ -179,6 +196,18 @@
   </div>
 </div>
 <script type="text/javascript"><!--
+(() => {
+    const jump = document.getElementById('pb-settings-jump');
+    jump.querySelectorAll('button[aria-controls]').forEach(button => {
+        const field = document.getElementById(button.getAttribute('aria-controls'));
+        button.addEventListener('click', () => {
+            field.focus({preventScroll: true});
+            field.scrollIntoView({block: 'center'});
+        });
+    });
+    jump.hidden = false;
+})();
+
 document.getElementById('button-regenerate-token').addEventListener('click', function() {
     // Generated client-side purely for convenience; the server regenerates the
     // token anyway if the field is ever submitted empty.
@@ -217,4 +246,5 @@ document.getElementById('button-run-lifecycle').addEventListener('click', functi
     });
 });
 //--></script>
+<script defer src="../extension/poolbuy/catalog/view/javascript/help.js" data-workspace="console"></script>
 {{ footer }}

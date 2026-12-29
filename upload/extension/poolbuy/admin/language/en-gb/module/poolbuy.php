@@ -1,6 +1,6 @@
 <?php
 // Heading
-$_['heading_title']          = 'PoolBuy';
+$_['heading_title']          = 'PoolBuy Console';
 
 // Text
 $_['text_extension']         = 'Extensions';
@@ -8,7 +8,12 @@ $_['text_success']           = 'Success: You have modified the PoolBuy settings!
 $_['text_edit']              = 'PoolBuy Marketplace Settings';
 $_['text_pricing']           = 'Pricing &amp; Tax';
 $_['text_pools']             = 'Pool Defaults';
-$_['text_nav_manage']        = 'Manage';
+$_['text_nav_manage']        = 'Marketplace operations';
+$_['text_settings_jump']      = 'Go to a setting';
+$_['text_console_help']       = 'Operator guide';
+$_['text_console_demo']       = 'For demos, choose Mock in Payments. It marks payments as paid immediately without moving money. Keep live credentials out of demo stores.';
+$_['text_console_lifecycle']  = 'Save your settings before running the lifecycle. It processes all pools and can create orders. Check Pools and Payments &amp; Settlements afterwards.';
+$_['text_console_privacy']    = 'Keep payment keys, cron tokens and admin links private. Do not paste them into help requests.';
 $_['text_nav_pools']         = 'Pools';
 $_['text_nav_sellers']       = 'Sellers';
 $_['text_nav_promotions']    = 'Promotions';

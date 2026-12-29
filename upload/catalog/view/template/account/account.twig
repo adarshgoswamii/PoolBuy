@@ -11,8 +11,21 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1 class="h3 fw-bold mb-3">{{ text_my_account }}</h1>
+      {% if pb_pools_url %}
+        <nav class="p-3 border rounded-3 mb-4" aria-labelledby="pb-buyer-title">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 mb-0 fw-bold" id="pb-buyer-title">{{ text_pb_buying }}</h2>
+            <a href="{{ pb_help_url }}" data-pb-help-open><i class="fa-regular fa-circle-question me-1" aria-hidden="true"></i>{{ text_pb_help }}</a>
+          </div>
+          <div class="row row-cols-1 row-cols-md-2 g-2">
+            <div class="col"><a class="btn btn-light w-100 text-start p-3" href="{{ pb_pools_url }}"><i class="fa-solid fa-layer-group me-2 text-primary" aria-hidden="true"></i>{{ text_pb_pool_activity }}</a></div>
+            <div class="col"><a class="btn btn-light w-100 text-start p-3" href="{{ pb_rfqs_url }}"><i class="fa-solid fa-file-invoice me-2 text-primary" aria-hidden="true"></i>{{ text_pb_quote_activity }}</a></div>
+            <div class="col"><a class="btn btn-light w-100 text-start p-3" href="{{ pb_nearby_url }}"><i class="fa-solid fa-location-dot me-2 text-primary" aria-hidden="true"></i>{{ text_pb_nearby }}</a></div>
+            <div class="col"><a class="btn btn-light w-100 text-start p-3" href="{{ order }}"><i class="fa-solid fa-box me-2 text-primary" aria-hidden="true"></i>{{ text_order }}</a></div>
+          </div>
+        </nav>
+      {% endif %}
       <ul class="list-unstyled mb-4">
-        <li class="mb-3"><a href="index.php?route=extension/poolbuy/account" class="btn btn-sm btn-primary" style="background: #0F294D; border-color: #0F294D;"><i class="fa-solid fa-cubes-stacked me-2"></i> My Active Buying Pools &amp; Volume Commitments</a></li>
         <li class="mb-1"><a href="{{ edit }}">{{ text_edit }}</a></li>
         <li class="mb-1"><a href="{{ password }}">{{ text_password }}</a></li>
         <li class="mb-1"><a href="{{ address }}">{{ text_address }}</a></li>

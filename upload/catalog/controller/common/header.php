@@ -228,7 +228,7 @@ class Header extends \Opencart\System\Engine\Controller {
 		// Language keys for Top Utility Bar
 		$data['text_topbar_about'] = $this->language->get('text_topbar_about');
 		$data['text_topbar_contact'] = $this->language->get('text_topbar_contact');
-		$data['text_topbar_seller'] = $this->language->get('text_topbar_seller');
+		$data['text_topbar_seller'] = $this->language->get($data['poolbuy_seller'] ? 'text_pb_seller_hub' : 'text_topbar_seller');
 		$data['text_topbar_help'] = $this->language->get('text_topbar_help');
 		$data['text_topbar_book_call'] = $this->language->get('text_topbar_book_call');
 		$data['text_topbar_more'] = $this->language->get('text_topbar_more');
@@ -237,7 +237,14 @@ class Header extends \Opencart\System\Engine\Controller {
 
 		$data['topbar_about_url'] = $this->url->link('information/information', 'language=' . $language . '&information_id=1');
 		$data['topbar_contact_url'] = $this->url->link('information/contact', 'language=' . $language);
-		$data['topbar_seller_url'] = !empty($data['poolbuy_seller']) ? $data['poolbuy_seller'] : $this->url->link('extension/poolbuy/seller.register', 'language=' . $language);
+		$data['topbar_seller_url'] = '';
+		if ($this->config->get('module_poolbuy_status')) {
+			$data['topbar_seller_url'] = $data['poolbuy_seller'] ?: $this->url->link('extension/poolbuy/seller.register', 'language=' . $language);
+			if ($this->customer->isLogged()) {
+				$data['pb_pools_url'] = $this->url->link('extension/poolbuy/account', 'language=' . $language);
+				$data['pb_rfqs_url'] = $this->url->link('extension/poolbuy/rfq', 'language=' . $language);
+			}
+		}
 		$data['topbar_help_url'] = $this->url->link('information/contact', 'language=' . $language);
 		$data['topbar_book_call_url'] = $this->url->link('information/contact', 'language=' . $language);
 

@@ -1,15 +1,20 @@
 <?php
 // Heading
-$_['heading_title']       = 'Seller Portal';
+$_['heading_title']       = 'PoolBuy Seller Hub';
 $_['text_subtitle']       = 'Manage your wholesale pools and track reservation progress.';
 
 // Stats
 $_['text_total_volume']   = 'Total committed volume';
 $_['text_active_pools']   = 'Active pools';
 $_['text_average_fill']   = 'Average fill rate';
-$_['text_closing_soon']   = '%d reaching MOQ soon';
+$_['text_closing_soon']   = '%d at 80%% or more of the minimum order quantity';
 
 // List
+$_['text_filter_pools']     = 'Filter campaigns by status';
+$_['text_empty_filter']     = 'No pools match this status';
+$_['button_clear_filter']   = 'Show all pools';
+$_['text_no_settlements']   = 'No settlements have been recorded for your pools yet.';
+$_['button_review_active']  = 'Review active pools';
 $_['text_campaigns']      = 'Your Pool Campaigns';
 $_['text_settlements']       = 'Settlements';
 $_['text_settlement_pool']   = 'Pool';
@@ -138,7 +143,7 @@ $_['button_apply']           = 'Submit application';
 $_['text_register_pending']  = 'Applications are reviewed by the marketplace team. You can prepare pools as drafts straight away, and publish them once your account is approved.';
 
 // Errors
-$_['error_login']        = 'Sign in to use the seller portal.';
+$_['error_login']        = 'Sign in to use PoolBuy Seller Hub.';
 $_['error_not_seller']   = 'Your account is not registered as a seller.';
 $_['error_unavailable']  = 'The PoolBuy marketplace is currently unavailable.';
 $_['error_business_name'] = 'Business name must be between 3 and 128 characters.';

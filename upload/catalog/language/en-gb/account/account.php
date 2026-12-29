@@ -24,3 +24,9 @@ $_['text_transactions']   = 'Transactions';
 $_['text_affiliate_add']  = 'Register for an affiliate account';
 $_['text_affiliate_edit'] = 'Edit your affiliate information';
 $_['text_tracking']       = 'Custom Affiliate Tracking Code';
+
+$_['text_pb_buying']         = 'PoolBuy Marketplace';
+$_['text_pb_pool_activity']  = 'My buying pools and commitments';
+$_['text_pb_quote_activity'] = 'My quote requests';
+$_['text_pb_nearby']         = 'Find nearby buying groups';
+$_['text_pb_help']           = 'Buying help';

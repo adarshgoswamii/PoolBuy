@@ -1,7 +1,7 @@
 <?php
 // Heading
 $_['heading_title']        = 'Your Orders';
-$_['text_portal']          = 'Seller Portal';
+$_['text_portal']          = 'PoolBuy Seller Hub';
 $_['text_subtitle']        = 'Orders raised from your pools once they reached MOQ and closed.';
 $_['text_order']           = 'Order #%d';
 

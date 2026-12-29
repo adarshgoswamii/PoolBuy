@@ -42,6 +42,14 @@ class Account extends \Opencart\System\Engine\Controller {
 			$data['success'] = '';
 		}
 
+		if ($this->config->get('module_poolbuy_status')) {
+			$language = 'language=' . $this->config->get('config_language');
+			$data['pb_pools_url'] = $this->url->link('extension/poolbuy/account', $language);
+			$data['pb_rfqs_url'] = $this->url->link('extension/poolbuy/rfq', $language);
+			$data['pb_nearby_url'] = $this->url->link('extension/poolbuy/nearby', $language);
+			$data['pb_help_url'] = $this->url->link('information/contact', $language);
+		}
+
 		$data['edit'] = $this->url->link('account/edit', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 		$data['password'] = $this->url->link('account/password', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
 		$data['address'] = $this->url->link('account/address', 'language=' . $this->config->get('config_language') . '&customer_token=' . $this->session->data['customer_token']);
