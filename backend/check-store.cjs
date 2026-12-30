@@ -18,7 +18,14 @@ async function check(input) {
 }
 
 async function main() {
-  const schema = await fetch(base + '/openapi.json', {signal: AbortSignal.timeout(30000)});
+  let schema;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    schema = await fetch(base + '/openapi.json', {signal: AbortSignal.timeout(30000)});
+    if (mode !== '--railway' || schema.status !== 503 || attempt === 3) break;
+    console.warn('Hosted contract returned 503. Retrying in five seconds.');
+    await schema.body?.cancel();
+    await new Promise(resolve => setTimeout(resolve, 5000));
+  }
   assert.equal(schema.status, 200, 'Offer contract unavailable at ' + base);
   const spec = await schema.json();
   const operation = spec.paths['/api/v1/offers/check'].post;
