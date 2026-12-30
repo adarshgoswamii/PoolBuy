@@ -1,5 +1,6 @@
 <?php
 // Only for a fresh, isolated MariaDB fixture. No storefront configuration is loaded.
+use Opencart\Catalog\Model\Extension\Poolbuy\Poolbuy\Promotion;
 use Opencart\Catalog\Model\Extension\Poolbuy\Poolbuy\Reservation;
 use Opencart\System\Engine\Registry;
 use Opencart\System\Library\DB\MySQLi as StoreConnection;
@@ -8,6 +9,9 @@ require __DIR__ . '/../../upload/system/engine/registry.php';
 require __DIR__ . '/../../upload/system/engine/model.php';
 require __DIR__ . '/../../upload/system/library/db/mysqli.php';
 require __DIR__ . '/../../upload/extension/poolbuy/catalog/model/poolbuy/reservation.php';
+
+require __DIR__ . '/../../upload/extension/poolbuy/catalog/model/poolbuy/promotion.php';
+require __DIR__ . '/../../upload/extension/poolbuy/system/library/pool_calculator.php';
 
 define('DB_PREFIX', 'case_');
 
@@ -30,6 +34,7 @@ class PausedConnection extends StoreConnection {
 function reservationModel(StoreConnection $connection): Reservation {
 	$registry = new Registry();
 	$registry->set('db', $connection);
+	$registry->set('model_extension_poolbuy_poolbuy_promotion', new Promotion($registry));
 	$registry->set('log', new class {
 		public function write(string $message): void {
 			throw new RuntimeException($message);
@@ -81,3 +86,37 @@ verifyResult(!$closing->getReturn(), 'Closed pool allowed cancellation');
 verifyResult($db->query("SELECT status FROM case_poolbuy_reservation WHERE reservation_id = 2")->row['status'] === 'confirmed', 'Lost confirmed reservation');
 verifyResult($db->query("SELECT * FROM case_poolbuy_pool_event WHERE type = 'reservation_cancelled'")->num_rows === 1, 'Duplicate cancellation event');
 echo "Ownership, duplicate cancellation, promotion, capacity, pool closure and event checks passed.\n";
+
+$db->query("CREATE TABLE case_product (product_id INT PRIMARY KEY, quantity INT, subtract INT, status INT) ENGINE=InnoDB");
+$db->query("INSERT INTO case_product VALUES (10, 5, 1, 1), (11, 0, 0, 1)");
+$db->query("ALTER TABLE case_poolbuy_pool ADD product_id INT, ADD date_start DATETIME, ADD date_end DATETIME, ADD moq_target INT DEFAULT 10, ADD min_qty_per_buyer INT DEFAULT 1, ADD max_qty_per_buyer INT DEFAULT 0");
+$db->query("ALTER TABLE case_poolbuy_reservation MODIFY reservation_id INT AUTO_INCREMENT, ADD unit_price_locked DECIMAL(15,4), ADD address_id INT, ADD shipping_method TEXT, ADD shipping_cost DECIMAL(15,4), ADD reference VARCHAR(40), ADD date_added DATETIME");
+$db->query("ALTER TABLE case_poolbuy_promotion ADD pool_id INT DEFAULT 0, ADD scope VARCHAR(10) DEFAULT 'buyer', ADD max_redemptions INT, ADD status INT DEFAULT 1, ADD type VARCHAR(16) DEFAULT 'fixed', ADD value DECIMAL(15,4) DEFAULT 5");
+$db->query("ALTER TABLE case_poolbuy_promotion_redemption ADD redemption_id INT AUTO_INCREMENT UNIQUE, ADD customer_id INT, ADD discount_amount DECIMAL(15,4), ADD date_added DATETIME");
+$db->query("INSERT INTO case_poolbuy_promotion (promotion_id, redemptions_used, max_redemptions) VALUES (4, 0, 1)");
+
+foreach ([2 => 10, 3 => 10, 4 => 11] as $pool_id => $product_id) {
+	$db->query("INSERT INTO case_poolbuy_pool (pool_id, status, reserved_qty, product_id, date_start, date_end) VALUES (" . $pool_id . ", 'active', 0, " . $product_id . ", NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY)");
+}
+
+$plain = ['unit_price' => 20.0];
+$discounted = $plain + ['promotion_id' => 4, 'discount_total' => 5.0];
+$competing = new Fiber(fn() => $first->addReservation(3, 42, 3, $plain));
+verifyResult($competing->start() === 'before transaction', 'Missing join synchronization point');
+$winner = $second->addReservation(2, 41, 3, $discounted);
+verifyResult($winner['success'] && $winner['reserved_qty'] === 3, 'Discounted reservation failed');
+$competing->resume();
+verifyResult($competing->getReturn()['error'] === 'stock_changed', 'Two pools oversold the same product');
+verifyResult($second->addReservation(2, 41, 1, $plain)['error'] === 'already_joined', 'Duplicate commitment');
+verifyResult($second->addReservation(3, 42, 2, $discounted)['error'] === 'quote_changed', 'Lost discount accepted');
+verifyResult(!$db->query("SELECT * FROM case_poolbuy_reservation WHERE pool_id = 3")->num_rows, 'Failed discount left a reservation');
+verifyResult(!$db->query("SELECT * FROM case_poolbuy_pool_event WHERE pool_id = 3")->num_rows, 'Failed discount left an event');
+verifyResult($second->addReservation(3, 42, 2, $plain)['success'], 'Last available units could not be reserved');
+verifyResult($second->cancelReservation($winner['reservation_id'], 41), 'Unable to release stock and promotion');
+verifyResult($second->addReservation(2, 43, 3, $discounted)['success'], 'Released stock or promotion not reusable');
+verifyResult($second->addReservation(4, 44, 1, $discounted)['error'] === 'quote_changed', 'Promotion ceiling ignored');
+verifyResult($second->addReservation(4, 44, 10, $plain)['success'], 'Untracked product incorrectly blocked');
+verifyResult($second->addReservation(4, 45, 1, $plain)['error'] === 'full', 'Pool limit ignored');
+$db->query("UPDATE case_poolbuy_pool SET date_start = NOW() + INTERVAL 1 HOUR WHERE pool_id = 4");
+verifyResult($second->addReservation(4, 45, 1, $plain)['error'] === 'closed', 'Future pool accepted');
+echo "Stock sharing, retries, discount rollback, release and pool limits passed.\n";

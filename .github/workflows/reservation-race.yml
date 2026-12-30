@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'upload/extension/poolbuy/catalog/model/poolbuy/reservation.php'
+      - 'upload/extension/poolbuy/catalog/controller/join.php'
+      - 'upload/extension/poolbuy/catalog/model/poolbuy/promotion.php'
+      - 'upload/extension/poolbuy/catalog/view/template/poolbuy/join.twig'
+      - 'upload/extension/poolbuy/catalog/language/en-gb/poolbuy/join.php'
+      - 'upload/extension/poolbuy/system/library/pool_calculator.php'
       - 'tools/demo/reservation-race.php'
       - '.github/workflows/reservation-race.yml'
   workflow_dispatch:
@@ -11,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  cancellations:
+  reservations:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     services:
@@ -31,9 +36,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Check cancellation interleavings on two connections
+      - name: Check joins and cancellations on two connections
         env:
           RESERVATION_TEST_PORT: ${{ job.services.db.ports[3306] }}
         run: |
           php -l upload/extension/poolbuy/catalog/model/poolbuy/reservation.php
+          php -l upload/extension/poolbuy/catalog/controller/join.php
+          php -l upload/extension/poolbuy/catalog/language/en-gb/poolbuy/join.php
           php tools/demo/reservation-race.php

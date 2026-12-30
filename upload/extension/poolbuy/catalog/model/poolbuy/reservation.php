@@ -1,5 +1,8 @@
 <?php
 namespace Opencart\Catalog\Model\Extension\Poolbuy\Poolbuy;
+
+use Opencart\System\Library\Extension\Poolbuy\PoolCalculator;
+
 /**
  * Class Reservation
  *
@@ -66,12 +69,37 @@ class Reservation extends \Opencart\System\Engine\Model {
 			$pool_info = $pool->row;
 
 			// Only an active pool inside its window accepts commitments
-			if ((string)$pool_info['status'] !== 'active' || strtotime((string)$pool_info['date_end']) <= time()) {
+			if ((string)$pool_info['status'] !== 'active' || strtotime((string)$pool_info['date_start']) > time() || strtotime((string)$pool_info['date_end']) <= time()) {
 				$this->db->query("ROLLBACK");
 
 				$result['error'] = 'closed';
 
 				return $result;
+			}
+
+			// Serialize pools sharing a product before the first consistent read.
+			// Converted orders are accounted for by OpenCart's own stock deduction.
+			$product_id = (int)$pool_info['product_id'];
+			$product = $this->db->query("SELECT `quantity`, `subtract`, `status` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "' FOR UPDATE");
+
+			if (!$product->num_rows || !$product->row['status']) {
+				$this->db->query("ROLLBACK");
+
+				$result['error'] = 'closed';
+
+				return $result;
+			}
+
+			if ($product->row['subtract']) {
+				$held = $this->db->query("SELECT COALESCE(SUM(r.`quantity`), 0) AS `total` FROM `" . DB_PREFIX . "poolbuy_reservation` r INNER JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (p.`pool_id` = r.`pool_id`) WHERE p.`product_id` = '" . (int)$product_id . "' AND p.`status` IN ('active', 'reached', 'closed') AND r.`status` IN ('pending', 'confirmed')");
+
+				if ($quantity > (int)$product->row['quantity'] - (int)$held->row['total']) {
+					$this->db->query("ROLLBACK");
+
+					$result['error'] = 'stock_changed';
+
+					return $result;
+				}
 			}
 
 			// Authoritative total, recomputed from the rows rather than the cache
@@ -154,6 +182,23 @@ class Reservation extends \Opencart\System\Engine\Model {
 			$this->db->query($sql);
 
 			$reservation_id = $this->db->getLastId();
+
+			// Revalidate the original discount under lock and claim it before commit.
+			$promotion_id = (int)($data['promotion_id'] ?? 0);
+			$discount = round((float)($data['discount_total'] ?? 0), PoolCalculator::SCALE);
+
+			if ($promotion_id > 0 || $discount > 0) {
+				$offer = $this->db->query("SELECT * FROM `" . DB_PREFIX . "poolbuy_promotion` WHERE `promotion_id` = '" . (int)$promotion_id . "' AND (`pool_id` = '" . (int)$pool_id . "' OR (`scope` = 'buyer' AND `pool_id` = '0')) FOR UPDATE");
+				$resolved = PoolCalculator::resolveDiscount($offer->row, $quantity, $quantity * $unit_price);
+
+				if (!$resolved['valid'] || $resolved['discount'] !== $discount || !$this->model_extension_poolbuy_poolbuy_promotion->claim($promotion_id, $reservation_id, $customer_id, $discount)) {
+					$this->db->query("ROLLBACK");
+
+					$result['error'] = 'quote_changed';
+
+					return $result;
+				}
+			}
 
 			// Refresh the cached total from the rows, so the cache can never drift
 			$new_total = $reserved + $quantity;
