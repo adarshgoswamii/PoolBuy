@@ -1,4 +1,12 @@
-# Read-only offer API
+# PoolBuy backend
+
+## Hosted demo
+
+Run `node backend/check-store.cjs --railway` with Node 24 from the repository root to compare the [live offer contract](https://poolbuy-production.up.railway.app/openapi.json) and responses with OpenCart. Use `--release-local` for the combined Docker image on port 8309. Without a flag the check expects separate local services.
+
+[Apache](../deploy/site.conf) proxies selected routes to Spring Boot on loopback. The [demo launcher](../deploy/launch.sh) enables both membership profiles. A signed-in buyer can POST to `/index.php?route=extension/poolbuy/auth.buyerToken` with the session cookie and `X-PoolBuy-Request: nearby` header. OpenCart issues a short-lived bearer token for the nearby API. Keep tokens out of logs. Demo keys and both databases are disposable.
+
+## Local offer API
 
 Run these commands from the repository root with Java 21, Maven, Node 24 and Docker Compose. Use the disposable local demo only. Starting the demo seeds a fresh database.
 
@@ -31,11 +39,11 @@ curl -i http://127.0.0.1:8080/api/v1/offers/check \
 
 ## Boundaries
 
-- The API listens on loopback. The server reads from the configured `POOLBUY_STORE_ORIGIN` (default http://127.0.0.1:8309). Each check fetches a fresh snapshot without passing browser credentials. Keep this internal until access controls and request limits have been reviewed.
+- The API listens on loopback. The server reads from the configured `POOLBUY_STORE_ORIGIN` (default http://127.0.0.1:8309). Each check fetches a fresh snapshot without passing browser credentials. Review request limits before scaling public access.
 - OpenCart selects current open offers from up to 500 recent pools. A missing offer returns 404. Buyer limits and stock are already combined in capacity. The API cannot distinguish which constraint was exceeded.
 - The store supplies the marketplace verified-seller badge independently of GST status. Older snapshots without a badge return UNKNOWN. Only VERIFIED passes a verified-only filter.
 - There is no reservation, checkout, account change or database write. Revalidate stock and price transactionally at purchase time. An unavailable source returns 503. No sample prices are substituted.
-- The storefront continues using its original implementation. Stopping the Java process leaves OpenCart unchanged.
+- The storefront continues using its original implementation. The combined demo supervises both processes and exits if either fails.
 
 ## Nearby membership
 
@@ -81,6 +89,6 @@ The [membership contract](nearby.openapi.json) describes the optional endpoints.
 | `/api/v1/nearby/join` | `nearby.write` | Join or renew for 24 hours |
 | `/api/v1/nearby/leave` | `nearby.write` | Leave the selected group |
 
-Send a bearer access token and JSON such as `{"zone":"IN-226","item":"Tata","period":"now"}`. Extra fields including a member ID are rejected. Exact counts below three are withheld. The service does not issue tokens, accept OpenCart cookies or merge anonymous interest into buyer accounts. Leave the profiles disabled on the live demo. Before enabling public traffic, connect the actual identity provider, test key rotation and rate limits, and agree how anonymous sessions should transition.
+Send a bearer access token and JSON such as `{"zone":"IN-226","item":"Tata","period":"now"}`. Extra fields including a member ID are rejected. Exact counts below three are withheld. The service does not issue tokens, accept OpenCart cookies or merge anonymous interest into buyer accounts. Before using persistent customer data, integrate a durable identity provider, test key rotation and rate limits, and agree how anonymous sessions should transition.
 
 Run `node backend/check-nearby-catalog.cjs` from the repository root to compare the API and documentation with the 42 OpenCart selections. Integration tests generate ephemeral signing keys and need no real credentials.
