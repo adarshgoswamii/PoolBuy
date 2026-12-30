@@ -103,6 +103,21 @@ async function convert(buyers) {
     assert.equal(summary.success, true);
     return summary.orders;
   }
+  // A write failure must leave both commitments retryable and no partial orders.
+  sql("CREATE TRIGGER test_history_failure BEFORE INSERT ON oc_order_history FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Simulated history failure'");
+  try {
+    assert.equal(await run(), 0, 'History failure must prevent conversion');
+    for (const {buyer, pool} of buyers) {
+      assert.equal(sql('SELECT COUNT(*) FROM oc_order WHERE customer_id=' + buyer), '0');
+      assert.equal(sql("SELECT COUNT(*) FROM oc_poolbuy_reservation WHERE status='confirmed' AND order_id=0 AND customer_id=" + buyer + " AND pool_id=" + pool), '1');
+      assert.equal(sql("SELECT COUNT(*) FROM oc_poolbuy_pool_event WHERE type='reservation_converted' AND pool_id=" + pool), '0');
+    }
+    assert.equal(sql('SELECT COUNT(*) FROM oc_poolbuy_payment'), '0');
+    assert.equal(sql('SELECT COUNT(*) FROM oc_order_product'), '0');
+  } finally {
+    sql('DROP TRIGGER test_history_failure');
+  }
+  console.log('Simulated history failure rolled back both orders, product rows, events and payments');
   const first = await run();
   if (first !== buyers.length) {
     console.log('Pool state', sql('SELECT status,reserved_qty,moq_target FROM oc_poolbuy_pool WHERE pool_id IN (' + ids + ')'));
@@ -120,6 +135,7 @@ async function convert(buyers) {
       "WHERE r.status='converted' AND pm.status='pending' AND pm.gateway='mock' " +
       "AND o.order_status_id>0 AND o.total>0 AND pm.amount=o.total " +
       "AND r.customer_id=" + buyer + " AND r.pool_id=" + pool);
+    assert.equal(sql('SELECT COUNT(*) FROM oc_order_history h JOIN oc_order o ON o.order_id=h.order_id WHERE o.customer_id=' + buyer), '1');
     assert.equal(confirmed, '1', 'Expected one linked order, product and pending payment with matching totals');
   }
   console.log('Pool closure, order and mock payment reconciliation, and repeat run passed');

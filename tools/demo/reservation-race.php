@@ -34,6 +34,16 @@ class PausedConnection extends StoreConnection {
 function reservationModel(StoreConnection $connection): Reservation {
 	$registry = new Registry();
 	$registry->set('db', $connection);
+	$registry->set('config', new class {
+		public function get(string $key): mixed {
+			return match ($key) {
+				'config_order_status_id' => 1,
+				'config_processing_status' => [2],
+				'config_complete_status' => [5],
+				default => null
+			};
+		}
+	});
 	$registry->set('model_extension_poolbuy_poolbuy_promotion', new Promotion($registry));
 	$registry->set('log', new class {
 		public function write(string $message): void {
@@ -87,10 +97,12 @@ verifyResult($db->query("SELECT status FROM case_poolbuy_reservation WHERE reser
 verifyResult($db->query("SELECT * FROM case_poolbuy_pool_event WHERE type = 'reservation_cancelled'")->num_rows === 1, 'Duplicate cancellation event');
 echo "Ownership, duplicate cancellation, promotion, capacity, pool closure and event checks passed.\n";
 
+$db->query("CREATE TABLE case_order (order_id INT PRIMARY KEY, order_status_id INT) ENGINE=InnoDB");
+$db->query("CREATE TABLE case_poolbuy_payment (order_id INT PRIMARY KEY, reservation_id INT, status VARCHAR(24)) ENGINE=InnoDB");
 $db->query("CREATE TABLE case_product (product_id INT PRIMARY KEY, quantity INT, subtract INT, status INT) ENGINE=InnoDB");
 $db->query("INSERT INTO case_product VALUES (10, 5, 1, 1), (11, 0, 0, 1)");
 $db->query("ALTER TABLE case_poolbuy_pool ADD product_id INT, ADD date_start DATETIME, ADD date_end DATETIME, ADD moq_target INT DEFAULT 10, ADD min_qty_per_buyer INT DEFAULT 1, ADD max_qty_per_buyer INT DEFAULT 0");
-$db->query("ALTER TABLE case_poolbuy_reservation MODIFY reservation_id INT AUTO_INCREMENT, ADD unit_price_locked DECIMAL(15,4), ADD address_id INT, ADD shipping_method TEXT, ADD shipping_cost DECIMAL(15,4), ADD reference VARCHAR(40), ADD date_added DATETIME");
+$db->query("ALTER TABLE case_poolbuy_reservation MODIFY reservation_id INT AUTO_INCREMENT, ADD order_id INT DEFAULT 0, ADD unit_price_locked DECIMAL(15,4), ADD address_id INT, ADD shipping_method TEXT, ADD shipping_cost DECIMAL(15,4), ADD reference VARCHAR(40), ADD date_added DATETIME");
 $db->query("ALTER TABLE case_poolbuy_promotion ADD pool_id INT DEFAULT 0, ADD scope VARCHAR(10) DEFAULT 'buyer', ADD max_redemptions INT, ADD status INT DEFAULT 1, ADD type VARCHAR(16) DEFAULT 'fixed', ADD value DECIMAL(15,4) DEFAULT 5");
 $db->query("ALTER TABLE case_poolbuy_promotion_redemption ADD redemption_id INT AUTO_INCREMENT UNIQUE, ADD customer_id INT, ADD discount_amount DECIMAL(15,4), ADD date_added DATETIME");
 $db->query("INSERT INTO case_poolbuy_promotion (promotion_id, redemptions_used, max_redemptions) VALUES (4, 0, 1)");
@@ -164,3 +176,23 @@ verifyResult((int)$db->query("SELECT redemptions_used FROM case_poolbuy_promotio
 verifyResult(!$db->query("SELECT * FROM case_poolbuy_promotion_redemption WHERE promotion_id = 5")->num_rows, 'Redemption survived rollback');
 verifyResult(!$db->query("SELECT * FROM case_poolbuy_reservation WHERE customer_id = 53")->num_rows, 'Reservation survived rollback');
 echo "Batched availability, tier changes and late transaction rollback passed.\n";
+
+$db->query("INSERT INTO case_order VALUES (901, 1)");
+$db->query("UPDATE case_poolbuy_reservation SET status='converted', order_id=901 WHERE pool_id=2 AND customer_id=43");
+$db->query("INSERT INTO case_poolbuy_payment SELECT 901, reservation_id, 'pending' FROM case_poolbuy_reservation WHERE order_id=901");
+$db->query("UPDATE case_poolbuy_pool SET status='fulfilled' WHERE pool_id=2");
+verifyResult($second->getHeldQuantities([10])[10] === 5, 'Pending invoice released inventory');
+verifyResult($second->addReservation(3, 54, 1, $plain)['error'] === 'stock_changed', 'Unpaid order oversold stock');
+
+foreach (['failed', 'refunded'] as $state) {
+	$db->query("UPDATE case_poolbuy_payment SET status='" . $state . "' WHERE order_id=901");
+	verifyResult($second->getHeldQuantities([10])[10] === 2, 'Unsuccessful payment held inventory');
+}
+
+$db->query("UPDATE case_poolbuy_payment SET status='paid' WHERE order_id=901");
+verifyResult($second->getHeldQuantities([10])[10] === 5, 'Payment before order history left a stock gap');
+foreach ([2, 5] as $status) {
+	$db->query("UPDATE case_order SET order_status_id=" . $status . " WHERE order_id=901");
+	verifyResult($second->getHeldQuantities([10])[10] === 2, 'Processed order counted twice');
+}
+echo "Pending, failed, refunded, processing and completed inventory checks passed.\n";

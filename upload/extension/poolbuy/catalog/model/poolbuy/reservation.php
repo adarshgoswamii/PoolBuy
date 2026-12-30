@@ -19,7 +19,7 @@ class Reservation extends \Opencart\System\Engine\Model {
 	private const HOLDING = "'pending', 'confirmed', 'converted'";
 
 	/**
-	 * Pending and confirmed commitments share product stock across pools.
+	 * Open commitments and pending invoices share product stock across pools.
 	 *
 	 * @param int[] $product_ids
 	 *
@@ -32,7 +32,21 @@ class Reservation extends \Opencart\System\Engine\Model {
 			return [];
 		}
 
-		$query = $this->db->query("SELECT p.`product_id`, SUM(r.`quantity`) AS `total` FROM `" . DB_PREFIX . "poolbuy_reservation` r INNER JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (p.`pool_id` = r.`pool_id`) WHERE p.`product_id` IN (" . implode(',', $ids) . ") AND p.`status` IN ('active', 'reached', 'closed') AND r.`status` IN ('pending', 'confirmed') GROUP BY p.`product_id`");
+		// OpenCart deducts stock when an order enters processing or completion.
+		// Pending invoices still hold units even after their pool is fulfilled.
+		$deducted = array_map('intval', array_merge((array)$this->config->get('config_processing_status'), (array)$this->config->get('config_complete_status')));
+		$pending = (int)$this->config->get('config_order_status_id') ?: ((int)$this->config->get('config_processing_status_id') ?: 1);
+		$waiting = in_array($pending, $deducted, true) ? '0' : '0,' . $pending;
+
+		$sql = "SELECT p.`product_id`, SUM(r.`quantity`) AS `total` FROM `" . DB_PREFIX . "poolbuy_reservation` r";
+		$sql .= " INNER JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (p.`pool_id` = r.`pool_id`)";
+		$sql .= " LEFT JOIN `" . DB_PREFIX . "order` o ON (o.`order_id` = r.`order_id`)";
+		$sql .= " LEFT JOIN `" . DB_PREFIX . "poolbuy_payment` pm ON (pm.`order_id` = r.`order_id` AND pm.`reservation_id` = r.`reservation_id`)";
+		$sql .= " WHERE p.`product_id` IN (" . implode(',', $ids) . ")";
+		$sql .= " AND ((p.`status` IN ('active', 'reached', 'closed') AND r.`status` IN ('pending', 'confirmed'))";
+		$sql .= " OR (r.`status` = 'converted' AND o.`order_status_id` IN (" . $waiting . ") AND pm.`status` IN ('pending', 'paid')))";
+
+		$query = $this->db->query($sql . " GROUP BY p.`product_id`");
 		$held = [];
 
 		foreach ($query->rows as $row) {
@@ -102,7 +116,6 @@ class Reservation extends \Opencart\System\Engine\Model {
 			}
 
 			// Serialize pools sharing a product before the first consistent read.
-			// Converted orders are accounted for by OpenCart's own stock deduction.
 			$product_id = (int)$pool_info['product_id'];
 			$product = $this->db->query("SELECT `quantity`, `subtract`, `status` FROM `" . DB_PREFIX . "product` WHERE `product_id` = '" . (int)$product_id . "' FOR UPDATE");
 
