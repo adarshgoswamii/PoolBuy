@@ -338,6 +338,18 @@ class Join extends \Opencart\System\Engine\Controller {
 		// clamped to what the pool can actually accept.
 		$raw_quantity = $this->request->post['quantity'] ?? $this->request->get['quantity'] ?? $view['min_qty_per_buyer'];
 
+		if (!empty($pool['track_stock'])) {
+			$product_id = (int)$pool['product_id'];
+			$held = $this->model_extension_poolbuy_poolbuy_reservation->getHeldQuantities([$product_id]);
+			$view['remaining'] = min((int)$view['remaining'], max(0, (int)$pool['stock_units'] - ($held[$product_id] ?? 0)));
+
+			if ($view['remaining'] < $view['min_qty_per_buyer']) {
+				$data['blocked'] = 'stock';
+
+				return;
+			}
+		}
+
 		$quantity = PoolCalculator::clampQuantity(
 			(int)$raw_quantity,
 			(int)$view['min_qty_per_buyer'],
@@ -427,6 +439,9 @@ class Join extends \Opencart\System\Engine\Controller {
 		}
 
 		$breakdown = PoolCalculator::priceBreakdown($quantity, $unit_price, $gst_rate, $fee_rate, 0.0, $discount);
+
+		// A stale confirmation must return to review. Posted totals never set the price.
+		$data['reviewed_total'] = number_format($breakdown['total'], PoolCalculator::SCALE, '.', '');
 
 		$data['breakdown'] = [
 			'quantity'        => $breakdown['quantity'],
@@ -577,6 +592,13 @@ class Join extends \Opencart\System\Engine\Controller {
 					break;
 				}
 
+				if ((int)$raw_quantity !== $quantity || ($this->request->post['reviewed_total'] ?? '') !== $data['reviewed_total']) {
+					$data['step'] = self::STEP_BREAKDOWN;
+					$data['error'] = $this->language->get('error_quote_changed');
+
+					break;
+				}
+
 				$result = $this->model_extension_poolbuy_poolbuy_reservation->addReservation($pool_id, $customer_id, $quantity, [
 					'address_id'      => $address_id,
 					'unit_price'      => $unit_price,
@@ -593,31 +615,6 @@ class Join extends \Opencart\System\Engine\Controller {
 
 				if ($result['success']) {
 					unset($this->session->data['pb_join_token']);
-					// Take the redemption only now that a commitment actually exists.
-					// A buyer-scoped code consumes one of its limited uses; a
-					// pool-level code applies to everyone and is not rationed per
-					// buyer, so it is recorded without competing for a quota.
-					if ($promotion_id > 0 && $discount > 0 && !empty($result['reservation_id'])) {
-						$claimed = $this->model_extension_poolbuy_poolbuy_promotion->claim(
-							$promotion_id,
-							(int)$result['reservation_id'],
-							$customer_id,
-							$discount
-						);
-
-						// Lost the race for the last redemption between quoting and
-						// committing. The commitment stands - it is valid without the
-						// discount - but the buyer must not be charged as if the code
-						// had applied, so the discount is removed and said out loud.
-						if (!$claimed && !$pool_promotion) {
-							$this->model_extension_poolbuy_poolbuy_reservation->clearDiscount((int)$result['reservation_id']);
-
-							$discount = 0.0;
-							$data['promo']['applied'] = false;
-							$data['promo']['error'] = $this->language->get('error_promo_exhausted');
-						}
-					}
-
 					$data['step'] = self::STEP_CONFIRMED;
 					$data['reference'] = $result['reference'];
 					$data['confirmed_quantity'] = $quantity;

@@ -89,6 +89,8 @@ $_['text_blocked_closed']        = 'This pool is no longer accepting commitments
 $_['text_blocked_closed_body']   = 'The window has closed. Browse the marketplace for pools that are still filling.';
 $_['text_blocked_complete']      = 'This pool has reached its MOQ';
 $_['text_blocked_complete_body'] = 'The deal is locked and being prepared for fulfilment, so no further units can be added.';
+$_['text_blocked_stock']         = 'Not enough stock for the minimum order';
+$_['text_blocked_stock_body']    = 'Other buyers have reserved units of this product. Check again later or choose another offer.';
 $_['text_blocked_full']          = 'This pool is full';
 $_['text_blocked_full_body']     = 'Every unit has been committed. Browse the marketplace for other live pools.';
 
@@ -96,6 +98,8 @@ $_['text_blocked_full_body']     = 'Every unit has been committed. Browse the ma
 $_['error_invalid']        = 'That request was not valid.';
 $_['error_not_found']      = 'That pool could not be found.';
 $_['error_closed']         = 'This pool closed before your reservation could be saved. Nothing has been committed.';
+$_['error_stock_changed'] = 'Available stock has changed. No units were reserved. Check availability and try again.';
+$_['error_quote_changed'] = 'The price or discount changed. No units were reserved. Review the updated total before confirming.';
 $_['error_full']           = 'The remaining units were taken while you were deciding. Nothing has been committed.';
 $_['error_too_many']       = 'Another buyer committed units while you were deciding, so that quantity is no longer available. Please try a smaller quantity.';
 $_['error_below_min']      = 'That quantity is below this pool\'s minimum per buyer.';
