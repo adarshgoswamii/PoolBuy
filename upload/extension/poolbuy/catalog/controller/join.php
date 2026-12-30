@@ -338,6 +338,18 @@ class Join extends \Opencart\System\Engine\Controller {
 		// clamped to what the pool can actually accept.
 		$raw_quantity = $this->request->post['quantity'] ?? $this->request->get['quantity'] ?? $view['min_qty_per_buyer'];
 
+		if (!empty($pool['track_stock'])) {
+			$product_id = (int)$pool['product_id'];
+			$held = $this->model_extension_poolbuy_poolbuy_reservation->getHeldQuantities([$product_id]);
+			$view['remaining'] = min((int)$view['remaining'], max(0, (int)$pool['stock_units'] - ($held[$product_id] ?? 0)));
+
+			if ($view['remaining'] < $view['min_qty_per_buyer']) {
+				$data['blocked'] = 'stock';
+
+				return;
+			}
+		}
+
 		$quantity = PoolCalculator::clampQuantity(
 			(int)$raw_quantity,
 			(int)$view['min_qty_per_buyer'],
@@ -580,7 +592,7 @@ class Join extends \Opencart\System\Engine\Controller {
 					break;
 				}
 
-				if (($this->request->post['reviewed_total'] ?? '') !== $data['reviewed_total']) {
+				if ((int)$raw_quantity !== $quantity || ($this->request->post['reviewed_total'] ?? '') !== $data['reviewed_total']) {
 					$data['step'] = self::STEP_BREAKDOWN;
 					$data['error'] = $this->language->get('error_quote_changed');
 

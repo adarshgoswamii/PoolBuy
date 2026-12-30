@@ -8,6 +8,7 @@ on:
       - 'upload/extension/poolbuy/catalog/view/template/poolbuy/join.twig'
       - 'upload/extension/poolbuy/catalog/language/en-gb/poolbuy/join.php'
       - 'upload/extension/poolbuy/system/library/pool_calculator.php'
+      - 'upload/extension/poolbuy/catalog/controller/pool.php'
       - 'tools/demo/reservation-race.php'
       - '.github/workflows/reservation-race.yml'
   workflow_dispatch:
@@ -43,4 +44,5 @@ jobs:
           php -l upload/extension/poolbuy/catalog/model/poolbuy/reservation.php
           php -l upload/extension/poolbuy/catalog/controller/join.php
           php -l upload/extension/poolbuy/catalog/language/en-gb/poolbuy/join.php
+          php -l upload/extension/poolbuy/catalog/controller/pool.php
           php tools/demo/reservation-race.php

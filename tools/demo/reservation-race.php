@@ -99,6 +99,9 @@ foreach ([2 => 10, 3 => 10, 4 => 11] as $pool_id => $product_id) {
 	$db->query("INSERT INTO case_poolbuy_pool (pool_id, status, reserved_qty, product_id, date_start, date_end) VALUES (" . $pool_id . ", 'active', 0, " . $product_id . ", NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY)");
 }
 
+$db->query("CREATE TABLE case_poolbuy_pool_tier (tier_id INT AUTO_INCREMENT PRIMARY KEY, pool_id INT, min_qty INT, max_qty INT, price DECIMAL(15,4)) ENGINE=InnoDB");
+$db->query("INSERT INTO case_poolbuy_pool_tier (pool_id, min_qty, max_qty, price) VALUES (2, 1, NULL, 20), (3, 1, NULL, 20), (4, 1, NULL, 20)");
+
 $plain = ['unit_price' => 20.0];
 $discounted = $plain + ['promotion_id' => 4, 'discount_total' => 5.0];
 $competing = new Fiber(fn() => $first->addReservation(3, 42, 3, $plain));
@@ -120,3 +123,44 @@ verifyResult($second->addReservation(4, 45, 1, $plain)['error'] === 'full', 'Poo
 $db->query("UPDATE case_poolbuy_pool SET date_start = NOW() + INTERVAL 1 HOUR WHERE pool_id = 4");
 verifyResult($second->addReservation(4, 45, 1, $plain)['error'] === 'closed', 'Future pool accepted');
 echo "Stock sharing, retries, discount rollback, release and pool limits passed.\n";
+
+verifyResult($second->getHeldQuantities([]) === [], 'Empty product batch failed');
+$held = $second->getHeldQuantities([10, 11, 10]);
+verifyResult($held[10] === 5 && $held[11] === 10, 'Shared availability mismatch');
+
+$db->query("INSERT INTO case_product VALUES (12, 15, 1, 1)");
+$db->query("INSERT INTO case_poolbuy_pool (pool_id, status, reserved_qty, product_id, date_start, date_end) VALUES (5, 'active', 0, 12, NOW() - INTERVAL 1 DAY, NOW() + INTERVAL 1 DAY)");
+$db->query("INSERT INTO case_poolbuy_pool_tier (pool_id, min_qty, max_qty, price) VALUES (5, 1, 3, 20), (5, 4, NULL, 15)");
+$stale = new Fiber(fn() => $first->addReservation(5, 51, 2, $plain));
+$stale->start();
+verifyResult($second->addReservation(5, 52, 2, $plain)['success'], 'Tier setup failed');
+$stale->resume();
+verifyResult($stale->getReturn()['error'] === 'quote_changed', 'Old tier silently committed');
+verifyResult($second->addReservation(5, 51, 2, ['unit_price' => 15.0])['success'], 'Reviewed tier failed');
+
+class InterruptedAudit extends StoreConnection {
+	public function query(string $sql): mixed {
+		if (str_starts_with($sql, 'INSERT INTO `case_poolbuy_pool_event`')) {
+			throw new RuntimeException('Simulated audit interruption');
+		}
+
+		return parent::query($sql);
+	}
+}
+
+$db->query("INSERT INTO case_poolbuy_promotion (promotion_id, redemptions_used, max_redemptions) VALUES (5, 0, 1)");
+$interrupted = reservationModel(new InterruptedAudit(...$args));
+
+try {
+	$interrupted->addReservation(5, 53, 1, ['unit_price' => 15.0, 'promotion_id' => 5, 'discount_total' => 5.0]);
+
+	throw new RuntimeException('Audit interruption was not reached');
+} catch (RuntimeException $e) {
+	verifyResult(str_contains($e->getMessage(), 'Simulated audit interruption'), 'Unexpected exception: ' . $e->getMessage());
+}
+
+verifyResult((int)$db->query("SELECT reserved_qty FROM case_poolbuy_pool WHERE pool_id = 5")->row['reserved_qty'] === 4, 'Stale quantity after rollback');
+verifyResult((int)$db->query("SELECT redemptions_used FROM case_poolbuy_promotion WHERE promotion_id = 5")->row['redemptions_used'] === 0, 'Promotion counter survived rollback');
+verifyResult(!$db->query("SELECT * FROM case_poolbuy_promotion_redemption WHERE promotion_id = 5")->num_rows, 'Redemption survived rollback');
+verifyResult(!$db->query("SELECT * FROM case_poolbuy_reservation WHERE customer_id = 53")->num_rows, 'Reservation survived rollback');
+echo "Batched availability, tier changes and late transaction rollback passed.\n";

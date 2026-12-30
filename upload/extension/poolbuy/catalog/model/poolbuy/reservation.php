@@ -19,6 +19,30 @@ class Reservation extends \Opencart\System\Engine\Model {
 	private const HOLDING = "'pending', 'confirmed', 'converted'";
 
 	/**
+	 * Pending and confirmed commitments share product stock across pools.
+	 *
+	 * @param int[] $product_ids
+	 *
+	 * @return array<int, int>
+	 */
+	public function getHeldQuantities(array $product_ids): array {
+		$ids = array_unique(array_map('intval', $product_ids));
+
+		if (!$ids) {
+			return [];
+		}
+
+		$query = $this->db->query("SELECT p.`product_id`, SUM(r.`quantity`) AS `total` FROM `" . DB_PREFIX . "poolbuy_reservation` r INNER JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (p.`pool_id` = r.`pool_id`) WHERE p.`product_id` IN (" . implode(',', $ids) . ") AND p.`status` IN ('active', 'reached', 'closed') AND r.`status` IN ('pending', 'confirmed') GROUP BY p.`product_id`");
+		$held = [];
+
+		foreach ($query->rows as $row) {
+			$held[(int)$row['product_id']] = (int)$row['total'];
+		}
+
+		return $held;
+	}
+
+	/**
 	 * Add Reservation
 	 *
 	 * Creates a commitment atomically.
@@ -91,9 +115,9 @@ class Reservation extends \Opencart\System\Engine\Model {
 			}
 
 			if ($product->row['subtract']) {
-				$held = $this->db->query("SELECT COALESCE(SUM(r.`quantity`), 0) AS `total` FROM `" . DB_PREFIX . "poolbuy_reservation` r INNER JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (p.`pool_id` = r.`pool_id`) WHERE p.`product_id` = '" . (int)$product_id . "' AND p.`status` IN ('active', 'reached', 'closed') AND r.`status` IN ('pending', 'confirmed')");
+				$held = $this->getHeldQuantities([$product_id]);
 
-				if ($quantity > (int)$product->row['quantity'] - (int)$held->row['total']) {
+				if ($quantity > (int)$product->row['quantity'] - ($held[$product_id] ?? 0)) {
 					$this->db->query("ROLLBACK");
 
 					$result['error'] = 'stock_changed';
@@ -158,9 +182,19 @@ class Reservation extends \Opencart\System\Engine\Model {
 				return $result;
 			}
 
-			$reference = $this->generateReference();
+			// The controller's cached tier list may predate another commitment.
+			$tiers = $this->db->query("SELECT `tier_id`, `min_qty`, `max_qty`, `price` FROM `" . DB_PREFIX . "poolbuy_pool_tier` WHERE `pool_id` = '" . (int)$pool_id . "' ORDER BY `min_qty` ASC FOR UPDATE")->rows;
+			$unit_price = PoolCalculator::quoteUnitPrice($tiers, $reserved, $quantity) ?? (PoolCalculator::normaliseTiers($tiers)[0]['price'] ?? 0.0);
 
-			$unit_price = round((float)($data['unit_price'] ?? 0), 4);
+			if ($unit_price <= 0 || $unit_price !== round((float)($data['unit_price'] ?? 0), PoolCalculator::SCALE)) {
+				$this->db->query("ROLLBACK");
+
+				$result['error'] = 'quote_changed';
+
+				return $result;
+			}
+
+			$reference = $this->generateReference();
 			$shipping_method = isset($data['shipping_method']) && is_array($data['shipping_method']) ? $data['shipping_method'] : [];
 
 			$sql = "INSERT INTO `" . DB_PREFIX . "poolbuy_reservation` SET";

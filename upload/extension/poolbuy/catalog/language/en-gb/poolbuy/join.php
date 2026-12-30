@@ -89,6 +89,8 @@ $_['text_blocked_closed']        = 'This pool is no longer accepting commitments
 $_['text_blocked_closed_body']   = 'The window has closed. Browse the marketplace for pools that are still filling.';
 $_['text_blocked_complete']      = 'This pool has reached its MOQ';
 $_['text_blocked_complete_body'] = 'The deal is locked and being prepared for fulfilment, so no further units can be added.';
+$_['text_blocked_stock']         = 'Not enough stock for the minimum order';
+$_['text_blocked_stock_body']    = 'Other buyers have reserved units of this product. Check again later or choose another offer.';
 $_['text_blocked_full']          = 'This pool is full';
 $_['text_blocked_full_body']     = 'Every unit has been committed. Browse the marketplace for other live pools.';
 
