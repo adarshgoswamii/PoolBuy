@@ -56,6 +56,42 @@ $db = new mysqli(DB_HOSTNAME, DB_USERNAME, DB_PASSWORD, DB_DATABASE, DB_PORT);
 $db->query("DELETE m FROM oc_layout_module m JOIN oc_layout_route r ON r.layout_id=m.layout_id WHERE r.route='common/home' AND (m.code LIKE '%banner%' OR m.code LIKE '%carousel%' OR m.code LIKE '%slideshow%')");
 PHP
 php tools/demo/verify.php
+# This database and signing pair have the same lifetime as the demo store.
+install -d -m 755 /run/poolbuy
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /run/poolbuy/buyer.pem 2>/dev/null
+chown root:www-data /run/poolbuy/buyer.pem
+chmod 640 /run/poolbuy/buyer.pem
+openssl pkey -in /run/poolbuy/buyer.pem -pubout -out /run/poolbuy/public.pem
+mariadb --no-defaults --socket="$data/mysql.sock" poolbuy_demo <<'SQL'
+CREATE TABLE oc_pb_buyer_subject (customer_id INT PRIMARY KEY, subject CHAR(36) NOT NULL UNIQUE) ENGINE=InnoDB;
+SQL
+pgdata=$(mktemp -d)
+chown postgres:postgres "$pgdata"
+pgbin=/usr/lib/postgresql/15/bin
+runuser -u postgres -- "$pgbin/initdb" -D "$pgdata" --auth-local=peer --auth-host=scram-sha-256 --encoding=UTF8 --locale=C --no-sync >/dev/null
+runuser -u postgres -- "$pgbin/postgres" -D "$pgdata" -h 127.0.0.1 -k "$pgdata" -c shared_buffers=8MB -c max_connections=12 -c work_mem=1MB -c jit=off &
+pgpid=$!
+for i in $(seq 1 30); do
+  runuser -u postgres -- "$pgbin/pg_isready" -q -h "$pgdata" && break
+  kill -0 "$pgpid"
+  sleep 1
+done
+pgpw=$(openssl rand -hex 24)
+runuser -u postgres -- "$pgbin/psql" -X -v ON_ERROR_STOP=1 -h "$pgdata" -d postgres <<SQL
+CREATE ROLE nearby LOGIN PASSWORD '$pgpw';
+CREATE DATABASE nearby OWNER nearby;
+SQL
+# Keep the application ports private. The dedicated catalogue reader avoids
+# waiting on an Apache worker while Apache is proxying an offer check.
+runuser -u www-data -- php -S 127.0.0.1:8092 -t upload tools/demo/router.php &
+catalogpid=$!
+POOLBUY_NEARBY_URL=jdbc:postgresql://127.0.0.1:5432/nearby POOLBUY_NEARBY_USER=nearby POOLBUY_NEARBY_PASSWORD="$pgpw" \
+runuser -u poolapi -- /opt/java/openjdk/bin/java -Xms24m -Xmx96m -Xss512k -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:ReservedCodeCacheSize=32m -jar /opt/poolbuy.jar \
+  --spring.profiles.active=nearby,membership-api --server.port=8091 --server.address=127.0.0.1 \
+  --server.tomcat.threads.max=6 --server.tomcat.threads.min-spare=1 --spring.datasource.hikari.maximum-pool-size=3 \
+  --poolbuy.store-origin=http://127.0.0.1:8092 --poolbuy.buyer.issuer=poolbuy-demo --poolbuy.buyer.public-key=file:/run/poolbuy/public.pem &
+apipid=$!
+unset pgpw
 chown -R root:www-data upload
 chmod 640 upload/config.php upload/admin/config.php
 chown -R www-data:www-data upload/system/storage upload/image/cache
@@ -71,7 +107,7 @@ for source in upload/catalog/view/stylesheet/*.scss; do
 done
 apache2-foreground &
 webpid=$!
-trap 'kill "$webpid" "$dbpid" 2>/dev/null || true' EXIT
+trap 'kill "$webpid" "$dbpid" "$pgpid" "$apipid" "$catalogpid" 2>/dev/null || true' EXIT
 trap 'exit 0' INT TERM
-while kill -0 "$webpid" && kill -0 "$dbpid"; do sleep 2; done
+while kill -0 "$webpid" && kill -0 "$dbpid" && kill -0 "$pgpid" && kill -0 "$apipid" && kill -0 "$catalogpid"; do sleep 2; done
 exit 1

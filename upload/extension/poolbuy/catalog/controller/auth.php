@@ -671,4 +671,45 @@ class Auth extends \Opencart\System\Engine\Controller {
 		$this->session->data['pb_demo_seller'] = $id;
 		$this->response->redirect($this->url->link('extension/poolbuy/seller', $lang, true));
 	}
+
+	/**
+	 * Issue a short-lived nearby token to the current demo buyer.
+	 *
+	 * @return void
+	 */
+	public function buyerToken(): void {
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->addHeader('Cache-Control: private, no-store');
+
+		if (!defined('POOLBUY_SELLER_DEMO') || !POOLBUY_SELLER_DEMO || !is_readable('/run/poolbuy/buyer.pem') || !$this->customer->isLogged() || isset($this->session->data['pb_demo_seller']) || ($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' || ($this->request->server['HTTP_X_POOLBUY_REQUEST'] ?? '') !== 'nearby') {
+			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 403 Forbidden');
+			$this->response->setOutput('{"error":"Buyer login required"}');
+
+			return;
+		}
+
+		$id = (int)$this->customer->getId();
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "pb_buyer_subject` SET `customer_id` = '" . (int)$id . "', `subject` = UUID() ON DUPLICATE KEY UPDATE `customer_id` = `customer_id`");
+		$row = $this->db->query("SELECT `subject` FROM `" . DB_PREFIX . "pb_buyer_subject` WHERE `customer_id` = '" . (int)$id . "'")->row;
+		$encode = static fn (string $value): string => rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+		$now = time();
+		$claims = [
+			'iss'   => 'poolbuy-demo',
+			'aud'   => 'poolbuy-nearby',
+			'sub'   => $row['subject'],
+			'iat'   => $now,
+			'exp'   => $now + 180,
+			'scope' => 'nearby.read nearby.write'
+		];
+		$input = $encode('{"alg":"RS256","typ":"JWT"}') . '.' . $encode((string)json_encode($claims));
+
+		if (!openssl_sign($input, $signature, 'file:///run/poolbuy/buyer.pem', OPENSSL_ALGO_SHA256)) {
+			$this->response->addHeader($this->request->server['SERVER_PROTOCOL'] . ' 503 Service Unavailable');
+			$this->response->setOutput('{"error":"Authentication unavailable"}');
+
+			return;
+		}
+
+		$this->response->setOutput((string)json_encode(['access_token' => $input . '.' . $encode($signature), 'expires_in' => 180]));
+	}
 }

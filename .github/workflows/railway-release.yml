@@ -1,0 +1,36 @@
+name: Railway release
+on:
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - 'backend/**'
+      - 'tools/demo/railway-release.cjs'
+      - '.github/workflows/railway-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build production Dockerfile and start with a memory limit
+        run: |
+          docker build -f deploy/Dockerfile -t poolbuy-release .
+          docker run -d --name release --memory=480m --memory-swap=480m -p 127.0.0.1:8309:8080 -e PORT=8080 poolbuy-release
+          for i in $(seq 1 90); do
+            if curl -fs --max-time 3 http://127.0.0.1:8309/healthz | grep -q ready; then exit 0; fi
+            test "$(docker inspect -f '{{.State.Running}}' release)" = true
+            sleep 2
+          done
+          exit 1
+      - name: Verify the store and API together
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" node tools/demo/railway-release.cjs
+          docker stats --no-stream release --format '{{.MemUsage}}'
+      - if: failure()
+        run: docker logs --tail 100 release 2>&1 | sed -E 's/([Tt]oken|password)=[^ &]+/\1=REDACTED/g'

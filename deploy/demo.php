@@ -5,6 +5,9 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/healthz') {
     try {
         $db = new mysqli(DB_HOSTNAME, DB_USERNAME, DB_PASSWORD, DB_DATABASE, (int) DB_PORT);
         if (!$db->query('SELECT product_id FROM oc_product LIMIT 1')->num_rows) throw new RuntimeException();
+        $api = @fsockopen('127.0.0.1', 8091, $errno, $message, 1);
+        if (!$api) throw new RuntimeException();
+        fclose($api);
         echo 'ready';
     } catch (Throwable $error) {
         error_log("PoolBuy health check " . get_class($error) . " " . $error->getCode());
