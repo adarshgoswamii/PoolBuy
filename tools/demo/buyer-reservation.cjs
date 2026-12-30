@@ -34,6 +34,9 @@ async function exercise(browser, width, offset) {
   assert.ok(Number.isSafeInteger(buyer) && buyer > 0);
   const pool = Number(sql("SELECT pool_id FROM oc_poolbuy_pool WHERE status='active' AND date_start<=NOW() AND date_end>NOW() AND moq_target-reserved_qty>=min_qty_per_buyer ORDER BY pool_id LIMIT 1 OFFSET " + offset));
   assert.ok(Number.isSafeInteger(pool) && pool > 0);
+  // Use only the test buyer for this pool. Seeded demand has no billable customer.
+  sql('DELETE FROM oc_poolbuy_reservation WHERE customer_id=0 AND pool_id=' + pool);
+  sql('UPDATE oc_poolbuy_pool SET reserved_qty=0, moq_target=min_qty_per_buyer WHERE pool_id=' + pool);
   const join = url('extension/poolbuy/join') + '&pool_id=' + pool;
   const where = ' WHERE customer_id=' + buyer + ' AND pool_id=' + pool;
   const count = () => Number(sql('SELECT COUNT(*) FROM oc_poolbuy_reservation' + where));
@@ -76,13 +79,57 @@ async function exercise(browser, width, offset) {
   assert.equal(sql('SELECT COUNT(*) FROM oc_order WHERE customer_id=' + buyer), '0');
   console.log(width, 'buyer registration, changed total, confirmation, retry and order boundary passed');
   await page.close();
+  return {pool, buyer, quantity};
+}
+
+async function convert(buyers) {
+  const setting = key => sql("SELECT value FROM oc_setting WHERE store_id=0 AND `key`='" + key + "' LIMIT 1");
+  assert.equal(setting('module_poolbuy_gateway'), 'mock');
+  const token = setting('module_poolbuy_cron_token');
+  assert.ok(token.length >= 32);
+  const ids = buyers.map(row => row.pool).join(',');
+  sql('UPDATE oc_poolbuy_pool SET date_end=NOW()-INTERVAL 1 SECOND WHERE pool_id IN (' + ids + ')');
+  async function run() {
+    const response = await fetch(url('extension/poolbuy/cron/poolbuy.run') + '&token=' + encodeURIComponent(token),
+      {redirect:'error', signal:AbortSignal.timeout(30000)});
+    assert.equal(response.status, 200);
+    const body = await response.text();
+    if (!body.trim().startsWith('{')) {
+      const diagnostic = body.match(/(?:Fatal error|Exception|Warning|Error):[^\n<]{1,140}/i);
+      throw new Error('Lifecycle returned a non-JSON response: ' +
+        (diagnostic?.[0] || 'unexpected document').replace(/[A-Za-z0-9]{24,}/g,'[redacted]'));
+    }
+    const summary = JSON.parse(body);
+    assert.equal(summary.success, true);
+    return summary.orders;
+  }
+  const first = await run();
+  if (first !== buyers.length) {
+    console.log('Pool state', sql('SELECT status,reserved_qty,moq_target FROM oc_poolbuy_pool WHERE pool_id IN (' + ids + ')'));
+    console.log('Reservation state', sql('SELECT status,order_id FROM oc_poolbuy_reservation WHERE pool_id IN (' + ids + ')'));
+  }
+  assert.equal(first, buyers.length, 'Orders created on pool closure');
+  assert.equal(await run(), 0, 'Retry must not create another order');
+  for (const {pool, buyer, quantity} of buyers) {
+    assert.equal(sql('SELECT status FROM oc_poolbuy_pool WHERE pool_id=' + pool), 'fulfilled');
+    assert.equal(sql('SELECT COUNT(*) FROM oc_order WHERE customer_id=' + buyer), '1');
+    const confirmed = sql("SELECT COUNT(*) FROM oc_poolbuy_reservation r " +
+      "JOIN oc_order o ON o.order_id=r.order_id AND o.customer_id=r.customer_id " +
+      "JOIN oc_order_product op ON op.order_id=o.order_id AND op.quantity=" + quantity + " " +
+      "JOIN oc_poolbuy_payment pm ON pm.order_id=o.order_id AND pm.reservation_id=r.reservation_id " +
+      "WHERE r.status='converted' AND pm.status='pending' AND pm.gateway='mock' " +
+      "AND o.order_status_id>0 AND o.total>0 AND pm.amount=o.total " +
+      "AND r.customer_id=" + buyer + " AND r.pool_id=" + pool);
+    assert.equal(confirmed, '1', 'Expected one linked order, product and pending payment with matching totals');
+  }
+  console.log('Pool closure, order and mock payment reconciliation, and repeat run passed');
 }
 
 (async () => {
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
-    await exercise(browser, 390, 0);
-    await exercise(browser, 1440, 1);
+    const buyers = [await exercise(browser, 390, 0), await exercise(browser, 1440, 1)];
+    await convert(buyers);
   } finally {
     await browser.close();
   }
