@@ -13,14 +13,8 @@ async function test(browser) {
   const headers = {'X-PoolBuy-Request':'nearby'};
   assert.equal((await api.post(tokenUrl,{headers})).status(),403);
   assert.ok([403,404].includes((await api.get(origin + '/admin/')).status()));
-  const catalog = await api.get(url('extension/poolbuy/pool.sourcing'));
-  const {offers} = await catalog.json();
-  assert.ok(offers.length > 0);
-  const data = {productId:offers[0].id,quantity:offers[0].min,budgetPaise:9007199254740991,verifiedOnly:false};
-  const check = await api.post(origin + '/api/v1/offers/check',{data});
-  assert.equal(check.status(),200,'Offer check');
-  assert.equal((await check.json()).eligible,true);
-  console.log('OpenCart and Java verified against',offers.length,'offers');
+  require('node:child_process').execFileSync(process.execPath,
+    [require.resolve('../../backend/check-store.cjs'), '--release-local'], {stdio:'inherit'});
   const email = randomUUID() + '@example.invalid';
   const password = 'Sample1' + randomUUID();
   await page.goto(url('account/register'));

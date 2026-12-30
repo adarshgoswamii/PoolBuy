@@ -1,12 +1,25 @@
 # PoolBuy
 
-[OpenCart storefront](https://poolbuy-production.up.railway.app/) · [351 products](https://poolbuy-six.vercel.app/marketplace) · [AI sourcing](https://poolbuy-six.vercel.app/source) · [Local groups](https://poolbuy-six.vercel.app/groups) · [Checks](https://github.com/adarshgoswamii/PoolBuy/actions/workflows/poolbuy-sourcing.yml)
+[Try PoolBuy](https://poolbuy-production.up.railway.app/) · [Offer API](https://poolbuy-production.up.railway.app/openapi.json) · [Backend guide](backend/README.md) · [Release tests](https://github.com/adarshgoswamii/PoolBuy/actions/workflows/railway-release.yml) · [Roadmap](ROADMAP.md)
 
-PoolBuy lets buyers pool wholesale orders, compare order costs and unlock lower prices together. The Next.js demo brings the OpenCart sample catalog into the buyer, seller and admin workflows. It includes 14 departments, 185 subcategories and 35 sample illustrations. The remaining listings use labeled category cards.
+PoolBuy helps small businesses combine wholesale demand. A buyer can compare suppliers, check minimum quantities and see how much an order costs before committing stock.
 
-The [main entry link](https://poolbuy-six.vercel.app/) checks the OpenCart database before forwarding visitors. If the service is waking up or offline, it serves the Next.js preview. The **Features** menu links to the full-catalog AI ranker, local groups and buyer/seller simulator. Those simulations use tab-local data and do not share accounts or orders with OpenCart.
+## Try the hosted demo
 
-The [hosted OpenCart demo](deploy/README.md) rebuilds its sample database when the container starts. Use fictional details only. Free hosting can sleep and restart.
+1. Open a product and note the minimum order and unit price. Use fictional buyer details only. The demo resets on restart.
+2. Explore [nearby demand](#shared-local-demand) to see how buyers in the same area can prepare a joint quotation request.
+3. From a checkout of this repository with Node 24, run `node backend/check-store.cjs --railway`. This read-only check samples the first, middle and last open offers. It compares Spring Boot with storefront calculations at the exact budget, one paise below budget, with seller verification required and above capacity.
+
+## How the demo works
+
+| Component | Responsibility |
+| --- | --- |
+| [OpenCart, PHP and MariaDB](upload/) | Accounts, catalogue, browser sourcing, anonymous groups, quotes and checkout |
+| [Java 21 and Spring Boot](backend/) | Recheck offer terms against the current catalogue and return eligibility, totals in paise and exclusion reasons |
+| [Spring Security, PostgreSQL and Flyway](backend/nearby.openapi.json) | Track signed-in buyer membership separately from anonymous groups |
+| [Railway demo](deploy/launch.sh) | Run the storefront and Java API behind one origin with disposable databases |
+
+The Java offer check does not reserve stock. The storefront still handles checkout and uses its own comparison logic. The [release test](tools/demo/railway-release.cjs) exercises the combined image, including buyer sign-in credentials issued through OpenCart and authenticated join, status and leave requests.
 
 ## Shared local demand
 
@@ -25,6 +38,8 @@ Open [PoolBuy on port 8309](http://127.0.0.1:8309/). Choose **Features → Compa
 This container binds to loopback, disables outbound mail and uses a disposable database. Use synthetic information only. Stop it with `docker compose -f compose.demo.yaml down`. Stopping the database clears demo data. Never point the demo installer at an existing store. [OpenCart acceptance checks](.github/workflows/poolbuy-demo.yml) cover the database, product options, navigation, registration and responsive layouts.
 
 ## Public preview walkthrough
+
+The separate [Next.js simulator](https://poolbuy-six.vercel.app/marketplace) stores sample activity in the browser tab. Its accounts, admin controls and orders are independent of the hosted OpenCart demo.
 
 1. Search for `TX-240-TSHIRT`. Select a size and reserve 25 units. The sample pool crosses 50 units, triggering the next price tier. Check Orders and switch to Admin to export the settlement CSV.
 2. In Local deals, enter a model and register. Switch to seller, submit a discount and switch back to book. Choose a simulated refund or complete the purchase and download a sample receipt.
