@@ -10,3 +10,5 @@ const api = Array.from(allowed.matchAll(/"([^"]+)"/g), match => match[1]);
 assert.ok(items.length > 0);
 assert.deepEqual(api.sort(), items.sort());
 console.log('Matched nearby catalogue entries:', items.length);
+const spec = require('./nearby.openapi.json');
+assert.deepEqual(spec.components.schemas.Selection.properties.item.enum.sort(), items);

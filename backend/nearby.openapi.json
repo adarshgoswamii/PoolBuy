@@ -1,0 +1,261 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PoolBuy nearby membership",
+    "version": "0.1.0",
+    "description": "Available only with the nearby and membership-api profiles. Buyer identity comes from the access token."
+  },
+  "paths": {
+    "/api/v1/nearby/status": {
+      "post": {
+        "summary": "Read membership and visible group count",
+        "description": "Requires nearby.read.",
+        "security": [
+          {
+            "buyer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current membership status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection or additional field"
+          },
+          "401": {
+            "description": "Missing or invalid buyer access token"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          },
+          "415": {
+            "description": "Send application/json"
+          }
+        }
+      }
+    },
+    "/api/v1/nearby/join": {
+      "post": {
+        "summary": "Join or renew for 24 hours",
+        "description": "Requires nearby.write.",
+        "security": [
+          {
+            "buyer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current membership status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection or additional field"
+          },
+          "401": {
+            "description": "Missing or invalid buyer access token"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          },
+          "415": {
+            "description": "Send application/json"
+          }
+        }
+      }
+    },
+    "/api/v1/nearby/leave": {
+      "post": {
+        "summary": "Remove your membership if present",
+        "description": "Requires nearby.write.",
+        "security": [
+          {
+            "buyer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current membership status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid selection or additional field"
+          },
+          "401": {
+            "description": "Missing or invalid buyer access token"
+          },
+          "403": {
+            "description": "Insufficient scope"
+          },
+          "415": {
+            "description": "Send application/json"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "buyer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Selection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "zone",
+          "item",
+          "period"
+        ],
+        "properties": {
+          "zone": {
+            "type": "string",
+            "maxLength": 12,
+            "description": "Six-digit Indian PIN or coarse area code such as IN-226."
+          },
+          "item": {
+            "type": "string",
+            "enum": [
+              "Tata",
+              "Hyundai",
+              "Maruti Suzuki",
+              "Mahindra",
+              "Kia",
+              "Toyota",
+              "Honda",
+              "Other car",
+              "Honda scooter",
+              "TVS",
+              "Hero",
+              "Bajaj",
+              "Electric scooter",
+              "Air conditioner",
+              "Refrigerator",
+              "Washing machine",
+              "Water purifier",
+              "Android phone",
+              "iPhone",
+              "Laptop",
+              "Tablet",
+              "Monthly groceries",
+              "Rice",
+              "Cooking oil",
+              "Pulses",
+              "Apartment",
+              "Residential plot",
+              "Rooftop solar",
+              "Solar inverter",
+              "Office chair",
+              "Desk",
+              "Sofa",
+              "Bed",
+              "Domestic flight",
+              "International flight",
+              "Dental check-up",
+              "Fitness membership",
+              "School supplies",
+              "Cotton T-shirts",
+              "Steel utensils",
+              "Packaging",
+              "Workwear"
+            ]
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "now",
+              "soon",
+              "later",
+              "research"
+            ]
+          }
+        },
+        "example": {
+          "zone": "IN-226",
+          "item": "Tata",
+          "period": "now"
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "joined",
+          "visibleCount",
+          "quoteReady"
+        ],
+        "properties": {
+          "joined": {
+            "type": "boolean"
+          },
+          "visibleCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 3,
+            "nullable": true
+          },
+          "quoteReady": {
+            "type": "boolean",
+            "description": "Active membership and at least five active participants."
+          }
+        },
+        "example": {
+          "joined": true,
+          "visibleCount": null,
+          "quoteReady": false
+        }
+      }
+    }
+  }
+}
