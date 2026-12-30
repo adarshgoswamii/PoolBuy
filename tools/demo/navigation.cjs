@@ -97,6 +97,12 @@ async function test(){
      assert.equal(await page.inputValue('#pb-budget-kind'),kind)
      assert.equal(await candidates.count(),count)
    }
+   await page.selectOption('#pb-unit','Boxes')
+   await page.selectOption('#pb-budget-kind','piece')
+   assert.equal(await candidates.count(),0)
+   assert.match(await page.locator('#pb-assist [role=status]').innerText(),/requires a listing sold in units/)
+   await page.selectOption('#pb-unit','Units')
+   await page.selectOption('#pb-budget-kind','total')
    await query.fill('make it 40 pieces')
    await query.press('Enter')
    assert.equal(await page.inputValue('#pb-amount'),'40')
