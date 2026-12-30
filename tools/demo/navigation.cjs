@@ -129,6 +129,38 @@ async function test(){
    await query.press('Enter')
    assert.equal(await query.inputValue(),'240 GSM cotton T-shirts')
    assert.equal(await page.inputValue('#pb-amount'),'')
+   // Search precision and bilingual requests must not bypass budget/stock filters.
+   for (const [request,expected] of [
+     ['5 HP pump',[28,65,2267]],
+     ['7.50 HP pump',[109]],
+     ['15 HP pump',[]],
+     ['240 GSM cotton T-shirts',[42]],
+     ['400 GSM cotton T-shirts',[]],
+     ['SKU: TX-5HP-PUMP',[28]],
+     ['sku: NO-SUCH-LISTING',[]],
+     ['sku: TX-5HP-PUMP under ₹1',[]],
+     ['मुझे 5 HP का पंप चाहिए',[28,65,2267]],
+     ['50 kg सीमेंट',[2145]],
+     ['sooti T-shirts 240 GSM',[42]],
+     ['मुझे 240 ml बोतलें चाहिए',[2091]],
+     ['pump under 5 HP',[]],
+     ['pump >5HP',[]],
+     ['pump 5-10 HP',[]],
+     ['pump without steel',[]]
+   ]) {
+     await page.locator('[data-reset]').click()
+     await query.fill(request)
+     await query.press('Enter')
+     const ids=await candidates.locator('a').evaluateAll(links=>links
+       .map(a=>new URL(a.href).searchParams.get('product_id')).filter(Boolean).map(Number))
+     assert.deepEqual(ids,expected,request)
+   }
+   assert.match(await page.locator('#pb-assist [role=status]').innerText(),/Exclusions are not supported/)
+   await page.locator('[data-reset]').click()
+   await query.fill('pani botal')
+   await query.press('Enter')
+   assert.ok(await candidates.count()>0)
+   assert.match(await candidates.first().innerText(),/Not confirmed by title or SKU/)
    await page.locator('[data-reset]').click()
    await query.fill('Find 50 cotton T-shirts under ₹25,000')
    await query.press('Enter')

@@ -12,7 +12,7 @@ PoolBuy helps small businesses combine wholesale demand. A buyer can compare sup
 
 After you choose **Check live pools**, that page hides prices and quote actions while refreshing, after a failed check or when the 60-second check expires. Retry to restore available offers. Saved selections remain in the browser. A successful check does not reserve stock.
 
-In the header’s smart sourcing assistant, try `cotton T-shirts 50 pieces under ₹500 per piece` and apply the request. Quantity, selling unit and whole-order/per-piece budget remain editable. The piece cap includes estimated fees and GST, only matches listings sold in units, and excludes shipping. Unsupported budget units are rejected rather than treated as order totals.
+In the header’s smart sourcing assistant, try `cotton T-shirts 50 pieces under ₹500 per piece` and apply the request. Quantity, selling unit and whole-order/per-piece budget remain editable. The piece cap includes estimated fees and GST, only matches listings sold in units, and excludes shipping. Unsupported budget units are rejected rather than treated as order totals. Search recognises exact SKU codes and common measurements such as `5 HP`, `7.5HP` and `240 GSM`, matching the measurement against listing titles before ranking. Try `मुझे 5 HP का पंप चाहिए` or `sooti T-shirts 240 GSM`. The supported bilingual vocabulary is limited; exclusions and measurement ranges are rejected rather than treated as positive terms or exact specifications. Other unconfirmed terms are labelled, and the optional model can only reorder eligible listings. Run `node --test tools/demo/assistant-search.test.cjs` for catalog-grounded regression checks.
 
 ## How the demo works
 

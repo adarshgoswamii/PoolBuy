@@ -11,6 +11,9 @@ on:
       - 'src/app/source/**'
       - 'public/poolbuy-ranker.js'
       - 'tools/poolbuy/review/**'
+      - 'tools/demo/assistant-search.test.cjs'
+      - 'upload/catalog/view/javascript/pb-assist.js'
+      - 'upload/catalog/view/javascript/pb-assist.json'
       - 'upload/extension/poolbuy/catalog/view/javascript/sourcing.js'
       - '.github/workflows/poolbuy-sourcing.yml'
   workflow_dispatch:
@@ -31,7 +34,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Check sourcing rules and review service without external model calls
-        run: node --test tools/poolbuy/public-sourcing.test.mjs tools/poolbuy/sourcing.test.cjs tools/poolbuy/review/review.test.cjs
+        run: node --test tools/poolbuy/public-sourcing.test.mjs tools/poolbuy/sourcing.test.cjs tools/poolbuy/review/review.test.cjs tools/demo/assistant-search.test.cjs
 
   browser-model:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/verify/public-sourcing'

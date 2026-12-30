@@ -1,5 +1,64 @@
 // Search stays usable before, during and after optional local inference.
 (() => {
+  // Canonicalise explicit measurements as a single token. In particular, 5 HP
+  // must never be treated as the same evidence as 15 HP or 5 mm.
+  const unitPattern = 'gsm|kilograms?|kg|grams?|g|mm|cm|m|ml|litres?|liters?|l|inch(?:es)?|hp|kw|w|volts?|v|amps?|mah|gb|tb|ply|bar|rpm|tons?|mil';
+  const measure = new RegExp('\\b(\\d+(?:\\.\\d+)?)\\s*-?\\s*(' + unitPattern + ')\\b','gi');
+  const measureToken = /^\d+(?:\.\d+)?(?:gsm|kg|g|mm|cm|m|ml|l|inch|hp|kw|w|v|amp|mah|gb|tb|ply|bar|rpm|ton|mil)$/;
+  const unitAliases = {kilogram:'kg',kilograms:'kg',gram:'g',grams:'g',litre:'l',litres:'l',liter:'l',liters:'l',inches:'inch',volt:'v',volts:'v',amps:'amp',tons:'ton'};
+  const pluralAliases = {boxes:'box',batteries:'battery',accessories:'accessory',shoes:'shoe',series:'series',glass:'glass',brass:'brass'};
+  const words = value => [...new Set((value.normalize('NFKC').toLowerCase()
+    .replace(/\bt[ -]?shirts?\b/g,'tshirt')
+    .replace(measure,(_, n, unit) => n.replace(/(\.\d*?[1-9])0+$|\.0+$/,'$1') + (unitAliases[unit] || unit))
+    .match(/[a-z0-9]+(?:\.\d+[a-z0-9]*)?/g) || [])
+    .filter(w => (w.length >= 2 || /^\d$/.test(w)) && !/^(the|and|of|for|in|to|with|wholesale|buy|need|bulk|please|under|units|pack|lot|pieces)$/.test(w))
+    .map(w => Object.hasOwn(pluralAliases,w) ? pluralAliases[w] : (w.length > 3 && !/\d/.test(w) ? w.replace(/([^s])s$/, '$1') : w)))];
+  const rangedSpec = new RegExp('(?:\\b(?:under|below|over|above|less than|more than|at least|at most|up to|minimum|maximum|between)\\s+|[<>≤≥]=?\\s*|(?:^|\\s)-)\\d+(?:\\.\\d+)?\\s*-?\\s*(?:' + unitPattern + ')\\b|\\b\\d+(?:\\.\\d+)?\\s*(?:[-–]|to)\\s*\\d+(?:\\.\\d+)?\\s*(?:' + unitPattern + ')\\b','i');
+  const unsupportedSpec = value => rangedSpec.test(value);
+  const skuKey = value => value.trim().toLowerCase();
+  function buildIndex(rows) {
+    const byId = new Map(), skus = new Set(), frequency = new Map();
+    for (const [id,title,sku] of rows) {
+      const titleWords = new Set(words(title));
+      const skuWords = words(sku);
+      byId.set(id,{titleWords,tokens:new Set([...titleWords,...skuWords]),sku:skuKey(sku)});
+      skus.add(skuKey(sku));
+      for (const term of titleWords) frequency.set(term,(frequency.get(term) || 0) + 1);
+    }
+    return {byId,skus,frequency,size:rows.length};
+  }
+  const unsupportedNegative = value => /\b(?:not|without|exclude|avoid|except|bina|nahi|nahin)\b|\bno\s+(?!\d)|बिना|नहीं/.test(value.toLowerCase());
+  function makeQuery(value,index) {
+    const explicit = /^sku\s*[:#]?\s+/i.test(value) || /^sku[:#]/i.test(value);
+    const code = skuKey(value.replace(/^sku(?:\s+|[:#]\s*)/i,'').replace(/^[:#]\s*/,''));
+    return {terms:words(value),sku:explicit || index.skus.has(code) ? code : null};
+  }
+  function assess(index,id,request,strict) {
+    const entry = index.byId.get(id);
+    if (!entry) return null;
+    if (request.sku !== null) return request.sku === entry.sku ?
+      {hits:['SKU ' + entry.sku.toUpperCase()],missing:[],score:0} : null;
+    // A requested numeric measurement needs explicit title evidence, not a
+    // partial prefix or an unrelated SKU fragment. Keep the other caveats visible.
+    if (request.terms.some(t => measureToken.test(t) && !entry.titleWords.has(t))) return null;
+    const hits = request.terms.filter(t => entry.tokens.has(t) ||
+      (t.length >= 3 && !/\d/.test(t) && [...entry.tokens].some(w => w.startsWith(t))));
+    const missing = request.terms.filter(t => !entry.tokens.has(t));
+    if (!hits.length || (strict && missing.length)) return null;
+    if (request.terms.some(t => !measureToken.test(t)) &&
+        !hits.some(t => !measureToken.test(t))) return null;
+    // Weight exact title evidence by rarity; prefix and SKU-fragment evidence
+    // cannot outrank a listing with more exact requested terms.
+    const score = request.terms.reduce((sum,t)=>sum + (entry.titleWords.has(t) ?
+      1 + Math.log((index.size + 1) / ((index.frequency.get(t) || 0) + 1)) : 0),0);
+    return {hits,missing,score};
+  }
+  const compare = (a,b) => a.missing.length-b.missing.length || b.score-a.score ||
+    b.hits.length-a.hits.length || a.id-b.id;
+  if (typeof document === 'undefined' && typeof module === 'object') {
+    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec};
+    return;
+  }
   const inputs = document.querySelectorAll('.pb-ei-search-input');
   if (!inputs.length || !window.HTMLDialogElement) return;
   const dialog = document.createElement('dialog');
@@ -84,10 +143,7 @@
   const current = new URLSearchParams(location.search);
   const canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href).searchParams;
   const category = (canonical.get('path') || current.get('path'))?.split('_').at(-1);
-  let catalog, matches = [], worker, timer;
-  const words = s => [...new Set(s.toLowerCase().replace(/t[ -]?shirts?/g,'tshirt')
-    .split(/[^a-z0-9]+/).filter(w => w.length >= 2 && !/^(the|and|of|for|in|to|with|wholesale|buy|need|bulk|please|under|units|pack|lot|box|pieces)$/.test(w))
-    .map(w => w.length > 3 ? w.replace(/([^s])s$/, '$1') : w))];
+  let catalog, index, matches = [], worker, timer;
   function link(route, params, title) {
     const a = document.createElement('a');
     const url = new URL('index.php',document.baseURI);
@@ -364,10 +420,22 @@
       return;
     }
     const normalized = normalizeRequest(query.value);
+    if (unsupportedNegative(normalized)) {
+      matches = [];
+      draw([]);
+      status.textContent = 'Exclusions are not supported. Enter positive product terms and ask the seller to confirm exclusions.';
+      return;
+    }
     if (/[\u0900-\u097f]/.test(normalized)) {
       matches = [];
       draw([]);
       status.textContent = 'Please rephrase unfamiliar terms in English. अनजान शब्द अंग्रेज़ी में लिखें।';
+      return;
+    }
+    if (unsupportedSpec(normalized)) {
+      matches = [];
+      draw([]);
+      status.textContent = 'Measurement ranges are not supported. Enter one exact measurement such as 5 HP.';
       return;
     }
     const cap = parseBudget(normalized);
@@ -385,7 +453,7 @@
         'Apply request to confirm the quantity and budget before comparing offers.';
       return;
     }
-    const terms = words(normalized);
+    const criteria = makeQuery(normalized,index);
     matches = [];
     if (!amount.checkValidity() || !budget.checkValidity()) {
       draw([]);
@@ -402,22 +470,22 @@
       if (scope.checked && category !== parent && category !== leaf) continue;
       if (sellingUnit.value && sellingUnit.value !== unit) continue;
       if (budgetKind.value === 'piece' && budget.value && unit !== 'Units') continue;
-      const tokens = words(title + ' ' + sku);
-      const hits = terms.filter(t => tokens.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
-      const missing = terms.filter(term => !tokens.includes(term));
-      if (strict.checked && missing.length) continue;
-      if (!hits.length || !phrases.every(p=>title.toLowerCase().includes(p))) continue;
+      const evidence = assess(index,id,criteria,strict.checked);
+      if (!evidence || !phrases.every(p=>title.toLowerCase().includes(p))) continue;
       const qty = amount.valueAsNumber || min;
       if (qty < min || qty > available) continue;
       const {estimate,total} = priceFor(qty,price,tax);
       if (!Number.isSafeInteger(total)) continue;
       if (budget.value && (budgetKind.value === 'piece' ? total / qty : total) > budget.valueAsNumber) continue;
-      matches.push({id,title,unit,min,hits,qty,estimate,missing});
+      matches.push({id,title,unit,min,qty,estimate,...evidence});
     }
-    matches = matches.sort((a,b)=>a.missing.length-b.missing.length || b.hits.length-a.hits.length).slice(0,5);
+    matches = matches.sort(compare).slice(0,5);
     draw(matches);
-    status.textContent = !terms.length ? 'Describe what you need.' : matches.length ?
-      (catalog === snapshot ? 'Top keyword matches · Sample catalog' : 'Matched open pools') : 'No match. Check your product, quantity or budget.';
+    status.textContent = !criteria.terms.length && criteria.sku === null ? 'Describe what you need.' : matches.length ?
+      (catalog === snapshot ? 'Top keyword matches · Sample catalog' : 'Matched open pools') :
+      criteria.sku !== null ? 'No eligible listing with that SKU. Check the code, quantity and budget.' :
+      criteria.terms.some(t=>measureToken.test(t)) ? 'No eligible listing confirms that measurement in its title. Check the specification and filters.' :
+      'No match. Check your product, quantity or budget.';
     rank.hidden = rank.nextElementSibling.hidden = matches.length < 2 || !window.Worker;
   }
   rank.onclick = () => {
@@ -457,12 +525,16 @@
     ['मुझे',''], ['mujhe',''], ['चाहिए',''], ['chahiye',''], ['चाहिये',''],
     ['सूती','cotton'], ['कॉटन','cotton'], ['suti','cotton'], ['टीशर्ट','T-shirts'],
     ['काली','black'], ['काला','black'], ['काले','black'], ['सफेद','white'],
-    ['जूते','shoes'], ['पंप','pump'], ['पीस','pieces'], ['बजट','budget']
+    ['जूते','shoes'], ['जूता','shoes'], ['पंप','pump'], ['पम्प','pump'], ['पीस','pieces'], ['बजट','budget'],
+    ['पानी','water'], ['बोतल','bottle'], ['बोतलें','bottles'], ['स्टील','steel'], ['दस्ताने','gloves'],
+    ['सुरक्षा','safety'], ['सीमेंट','cement'], ['का',''], ['की',''],
+    ['paani','water'], ['pani','water'], ['botal','bottle'], ['botel','bottle'], ['dastane','gloves'],
+    ['sooti','cotton'], ['kapas','cotton'], ['kaala','black'], ['kala','black'], ['safed','white']
   ]);
   function normalizeRequest(value) {
     return value.trim().replace(/[०-९]/g, d => String(d.charCodeAt(0) - 0x966))
       .replace(/(\d)\s*(?:लाख|हजार|हज़ार)(?=\s|$)/g, token => token[0] + (token.includes('लाख') ? ' lakh' : ' k'))
-      .replace(/टी[ -]+शर्ट/g,'टीशर्ट')
+      .replace(/टी[ -]+शर्ट/g,'टीशर्ट').replace(/के लिए|\bke liye\b/gi,'for')
       .split(/\s+/).map(word => vocabulary.get(word.toLowerCase()) ?? word)
       .filter(Boolean).join(' ')
       .replace(/^(\d+) (?:कर दो|kar do)$/i,'make it $1')
@@ -503,7 +575,7 @@
   function parseCount(text) {
     // Explicit selling units can appear before or after the product description.
     const explicit = [...text.matchAll(/(?:^|\s)([-+]?\d[\d,.]*)\s+(units?|pieces?|pcs|pc|packs?|box(?:es)?|lots?|cartons?|crates?|rolls?|cases?|drums?|sets?|pairs?|pails?|bundles?|coils?)(?=\s|$)/gi)];
-    const leading = text.match(/^(?:(?:make it|quantity|qty)\s+)?([-+]?\d[\d,.]*)(?=\s|$)(?!\s+(?:gsm|kg|g|grams?|mm|cm|m|ml|l|litres?|liters?|inch(?:es)?|hp|w|kw|v|volts?|amps?|mah|gb|tb|ply|bar|rpm)\b)/i);
+    const leading = text.match(/^(?:(?:make it|quantity|qty)\s+)?([-+]?\d[\d,.]*)(?=\s|$)(?!\s+(?:gsm|kg|g|grams?|kilograms?|mm|cm|m|ml|l|litres?|liters?|inch(?:es)?|hp|w|kw|v|volts?|amps?|mah|gb|tb|ply|bar|rpm|tons?|mil)\b)/i);
     if (explicit.length > 1) return false;
     // A quantity prefix and an explicit unit may describe the same number.
     if (explicit.length && leading &&
@@ -519,7 +591,7 @@
   }
   function applyRequest() {
     let text = normalizeRequest(query.value);
-    if (/[\u0900-\u097f]/.test(text)) return search();
+    if (/[\u0900-\u097f]/.test(text) || unsupportedNegative(text) || unsupportedSpec(text)) return search();
     const cap = parseBudget(text);
     if (cap === false) return search();
     text = cleanRequest(cap ? cap.rest : text);
@@ -569,6 +641,7 @@
       if (!response.ok) throw Error();
       const rows = await response.json();
       if (!Array.isArray(rows) || !rows.every(row=>Array.isArray(row) && row.length===10)) throw Error();
+      index = buildIndex(rows);
       catalog = snapshot = rows;
       check.disabled = false;
     })().finally(() => { loading = null; });
@@ -694,6 +767,7 @@
 })();
 
 (() => {
+  if (typeof document === 'undefined') return;
   for (const trigger of document.querySelectorAll('[data-smart-search]')) {
     trigger.addEventListener('click', () => {
       const button = [...document.querySelectorAll('.pb-ei-search-input + .pb-ai-open')]
