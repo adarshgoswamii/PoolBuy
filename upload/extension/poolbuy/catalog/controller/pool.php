@@ -593,6 +593,8 @@ class Pool extends \Opencart\System\Engine\Controller {
 			$model = $this->model_extension_poolbuy_poolbuy_pool;
 			$rows = $model->getPools(['sort' => 'newest', 'limit' => 500, 'current_store_only' => true]);
 			$model->primeTiers(array_column($rows, 'pool_id'));
+			$this->load->model('extension/poolbuy/poolbuy/reservation');
+			$held = $this->model_extension_poolbuy_poolbuy_reservation->getHeldQuantities(array_column($rows, 'product_id'));
 
 			foreach ($rows as $row) {
 				$id = (int)$row['product_id'];
@@ -604,18 +606,20 @@ class Pool extends \Opencart\System\Engine\Controller {
 				$limit = (int)$view['max_qty_per_buyer'] ?: (int)$view['remaining'];
 				$capacity = min($limit, (int)$view['remaining']);
 				if (!empty($row['track_stock'])) {
-					$capacity = min($capacity, (int)$row['stock_units']);
+					$capacity = min($capacity, max(0, (int)$row['stock_units'] - ($held[$id] ?? 0)));
 				}
 				if (!$view['is_open'] || $view['unit_price'] <= 0 || $capacity < $view['min_qty_per_buyer']) {
 					continue;
 				}
 
 				$offers[$id] = [
-					'id'       => $id,
-					'price'    => (float)$view['unit_price'],
-					'min'      => (int)$view['min_qty_per_buyer'],
-					'capacity' => $capacity,
-					'unit'     => $view['unit_label']
+					'id'             => $id,
+					'price'          => (float)$view['unit_price'],
+					'min'            => (int)$view['min_qty_per_buyer'],
+					'capacity'       => $capacity,
+					'unit'           => $view['unit_label'],
+					'title'          => $view['title'],
+					'verifiedSeller' => $view['verified_seller']
 				];
 			}
 		}

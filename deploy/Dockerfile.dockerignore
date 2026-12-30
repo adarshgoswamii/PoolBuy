@@ -28,3 +28,9 @@ upload/*.json
 !deploy/launch.sh
 !deploy/site.conf
 !deploy/demo.php
+
+!backend/
+!backend/pom.xml
+!backend/src/
+!backend/src/main/
+!backend/src/main/**
