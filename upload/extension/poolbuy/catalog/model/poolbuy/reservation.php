@@ -195,25 +195,38 @@ class Reservation extends \Opencart\System\Engine\Model {
 	 * @return bool
 	 */
 	public function cancelReservation(int $reservation_id, int $customer_id): bool {
-		$query = $this->db->query("SELECT r.*, p.`status` AS `pool_status` FROM `" . DB_PREFIX . "poolbuy_reservation` r LEFT JOIN `" . DB_PREFIX . "poolbuy_pool` p ON (r.`pool_id` = p.`pool_id`) WHERE r.`reservation_id` = '" . (int)$reservation_id . "' AND r.`customer_id` = '" . (int)$customer_id . "'");
+		// Resolve the pool before opening a transaction. Recheck ownership under lock.
+		$query = $this->db->query("SELECT `pool_id` FROM `" . DB_PREFIX . "poolbuy_reservation` WHERE `reservation_id` = '" . (int)$reservation_id . "' AND `customer_id` = '" . (int)$customer_id . "'");
 
 		if (!$query->num_rows) {
 			return false;
 		}
 
-		$reservation = $query->row;
-
-		// A commitment can only be withdrawn while the pool is still filling. Once
-		// the MOQ is reached the deal is being prepared and buyers are bound.
-		if ((string)$reservation['pool_status'] !== 'active' || (string)$reservation['status'] !== 'confirmed') {
-			return false;
-		}
-
-		$pool_id = (int)$reservation['pool_id'];
+		$pool_id = (int)$query->row['pool_id'];
 
 		$this->db->query("START TRANSACTION");
 
 		try {
+			// Match addReservation's lock order so concurrent joins and withdrawals
+			// cannot overwrite each other's totals or withdraw after pool closure.
+			$pool = $this->db->query("SELECT `status` FROM `" . DB_PREFIX . "poolbuy_pool` WHERE `pool_id` = '" . (int)$pool_id . "' FOR UPDATE");
+
+			if (!$pool->num_rows || $pool->row['status'] !== 'active') {
+				$this->db->query("ROLLBACK");
+
+				return false;
+			}
+
+			$current = $this->db->query("SELECT `status`, `quantity` FROM `" . DB_PREFIX . "poolbuy_reservation` WHERE `reservation_id` = '" . (int)$reservation_id . "' AND `customer_id` = '" . (int)$customer_id . "' AND `pool_id` = '" . (int)$pool_id . "' FOR UPDATE");
+
+			if (!$current->num_rows || $current->row['status'] !== 'confirmed') {
+				$this->db->query("ROLLBACK");
+
+				return false;
+			}
+
+			$reservation = $current->row;
+
 			$this->db->query("UPDATE `" . DB_PREFIX . "poolbuy_reservation` SET `status` = 'cancelled', `date_modified` = NOW() WHERE `reservation_id` = '" . (int)$reservation_id . "' AND `customer_id` = '" . (int)$customer_id . "'");
 
 			// Withdrawing gives any promotion redemption back, so a buyer who joins
