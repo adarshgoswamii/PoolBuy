@@ -10,6 +10,8 @@ PoolBuy helps small businesses combine wholesale demand. A buyer can compare sup
 2. Explore [nearby demand](#shared-local-demand) to see how buyers in the same area can prepare a joint quotation request.
 3. From a checkout of this repository with Node 24, run `node backend/check-store.cjs --railway`. This read-only check samples the first, middle and last open offers. It compares Spring Boot with storefront calculations at the exact budget, one paise below budget, with seller verification required and above capacity.
 
+After you choose **Check live pools**, that page hides prices and quote actions while refreshing, after a failed check or when the 60-second check expires. Retry to restore available offers. Saved selections remain in the browser. A successful check does not reserve stock.
+
 ## How the demo works
 
 | Component | Responsibility |

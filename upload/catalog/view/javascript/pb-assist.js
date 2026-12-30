@@ -259,7 +259,8 @@
   check.disabled = true;
   function resetSource(message) {
     clearTimeout(expiry);
-    catalog = snapshot;
+    // Never reinstate sample prices after the buyer requests verified stock.
+    catalog = [];
     source.textContent = message;
     notifyPanel();
     refreshSaved();
@@ -269,8 +270,7 @@
     if (check.disabled) return;
     liveRequested = true;
     check.disabled = true;
-    source.textContent = 'Checking OpenCart pool prices and capacity…';
-    notifyPanel();
+    resetSource('Checking OpenCart pool prices and capacity…');
     try {
       const url = new URL('index.php?route=extension/poolbuy/pool.sourcing&language=en-gb',document.baseURI);
       const response = await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -278,7 +278,7 @@
       const {offers} = await response.json();
       if (!Array.isArray(offers) || !offers.every(o => Number.isSafeInteger(o.id) &&
           Number.isSafeInteger(o.min) && o.min > 0 && Number.isSafeInteger(o.capacity) &&
-          o.capacity >= o.min && Number.isFinite(o.price) && o.price > 0 && typeof o.unit === 'string')) throw Error();
+          o.capacity >= o.min && Number.isFinite(o.price) && o.price > 0 && typeof o.unit === 'string' && o.unit.trim())) throw Error();
       const current = new Map(offers.map(o=>[o.id,o]));
       if (current.size !== offers.length) throw Error();
       catalog = snapshot.filter(row=>current.has(row[0])).map(row=>{
@@ -295,9 +295,9 @@
         new Date().toLocaleTimeString() + '. Fees and GST estimated. Capacity is not reserved.';
       refreshSaved();
       search();
-      expiry = setTimeout(()=>resetSource('Live check expired · Sample catalog restored. Check again.'),60000);
+      expiry = setTimeout(()=>resetSource('Live check expired · Offers hidden. Check again.'),60000);
     } catch {
-      resetSource('Live check unavailable · Sample catalog only. Please retry.');
+      resetSource('Live check unavailable · Offers hidden. Please retry.');
     } finally { check.disabled = false; notifyPanel(); }
   };
   function draw(rows) {
@@ -347,6 +347,12 @@
     rank.hidden = rank.nextElementSibling.hidden = true;
     if (!catalog) return;
     feedback.textContent = '';
+    if (liveRequested && !catalog.length) {
+      matches = [];
+      draw([]);
+      status.textContent = check.disabled ? 'Checking availability…' : 'No verified offers. Check live pools again.';
+      return;
+    }
     const normalized = normalizeRequest(query.value);
     if (/[\u0900-\u097f]/.test(normalized)) {
       matches = [];
@@ -542,7 +548,7 @@
       if (!snapshot) return;
       refresh.disabled = check.disabled;
       panel.querySelector('[data-pool-status]').textContent = source.textContent;
-      if (liveRequested && (check.disabled || catalog === snapshot)) {
+      if (liveRequested && (check.disabled || !catalog.length)) {
         output.textContent = check.disabled ? '' : 'Refresh to see current offers. Sample recommendations are hidden.';
         return;
       }
