@@ -12,6 +12,8 @@ PoolBuy helps small businesses combine wholesale demand. A buyer can compare sup
 
 After you choose **Check live pools**, that page hides prices and quote actions while refreshing, after a failed check or when the 60-second check expires. Retry to restore available offers. Saved selections remain in the browser. A successful check does not reserve stock.
 
+In the header’s smart sourcing assistant, try `cotton T-shirts 50 pieces under ₹500 per piece` and apply the request. Quantity, selling unit and whole-order/per-piece budget remain editable. The piece cap includes estimated fees and GST, only matches listings sold in units, and excludes shipping. Unsupported budget units are rejected rather than treated as order totals.
+
 ## How the demo works
 
 | Component | Responsibility |

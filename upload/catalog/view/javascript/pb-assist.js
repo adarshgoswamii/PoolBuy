@@ -30,8 +30,17 @@
     <small data-summary aria-live="polite">Try “५० सूती टी-शर्ट ₹२५,००० तक” and press Apply request. Follow up with “make it 40” or “budget ₹20,000”.</small>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label style="flex:1">Quantity<input class="form-control" id="pb-amount" type="number" min="1" max="1000000" placeholder="Minimum"></label>
-      <label style="flex:1">Total budget ₹<input class="form-control" id="pb-budget" type="number" min="1" placeholder="Optional"></label>
+      <label style="flex:1">Budget ₹<input class="form-control" id="pb-budget" type="number" min="1" max="9007199254740991" placeholder="Optional"></label>
     </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <label style="flex:1">Selling unit<select class="form-select" id="pb-unit">
+        <option value="">Any listing unit</option><option>Units</option><option>Packs</option><option>Boxes</option><option>Lots</option><option>Cartons</option><option>Crates</option><option>Rolls</option><option>Cases</option><option>Drums</option><option>Sets</option><option>Pairs</option><option>Pails</option><option>Bundles</option><option>Coils</option>
+      </select></label>
+      <label style="flex:1">Budget applies to<select class="form-select" id="pb-budget-kind">
+        <option value="total">Whole order</option><option value="piece">Each piece (units only)</option>
+      </select></label>
+    </div>
+    <small>Budget includes estimated fees and GST; shipping is extra. Quantity counts the selected selling unit.</small>
     <label style="display:block;margin:8px 0">Required title phrases<input class="form-control" id="pb-required" maxlength="120" placeholder="cotton, 240 GSM"></label>
     <label hidden><input type="checkbox"> Only in this category</label>
     <label style="display:block;margin:8px 0"><input type="checkbox" id="pb-strict"> Require every search term in the title or SKU</label>
@@ -68,6 +77,7 @@
   document.body.append(dialog);
   const find = s => dialog.querySelector(s);
   const amount = find('#pb-amount'), budget = find('#pb-budget'), required = find('#pb-required');
+  const sellingUnit = find('#pb-unit'), budgetKind = find('#pb-budget-kind');
   const query = find('input'), status = find('[role=status]'), results = find('section');
   const strict = find('#pb-strict');
   const rank = find('[data-rank]'), scope = find('[type=checkbox]');
@@ -360,10 +370,19 @@
       status.textContent = 'Please rephrase unfamiliar terms in English. अनजान शब्द अंग्रेज़ी में लिखें।';
       return;
     }
-    if (parseBudget(normalized) === false) {
+    const cap = parseBudget(normalized);
+    if (cap === false) {
       matches = [];
       draw([]);
-      status.textContent = 'Enter one whole rupee budget, for example ₹25,000 or 1.25 lakh.';
+      status.textContent = 'Enter one whole rupee budget, for example ₹25,000 or ₹500 per piece.';
+      return;
+    }
+    const request = parseCount(cleanRequest(cap ? cap.rest : normalized));
+    if (request === false || (query.value !== previous && (cap || request))) {
+      matches = [];
+      draw([]);
+      status.textContent = request === false ? 'Enter one positive whole quantity (up to 1,000,000).' :
+        'Apply request to confirm the quantity and budget before comparing offers.';
       return;
     }
     const terms = words(normalized);
@@ -373,9 +392,16 @@
       status.textContent = 'Enter positive whole quantities and rupee amounts.';
       return;
     }
+    if (budget.value && budgetKind.value === 'piece' && sellingUnit.value && sellingUnit.value !== 'Units') {
+      draw([]);
+      status.textContent = 'A per-piece budget requires a listing sold in units. Change the selling unit or use a whole-order budget.';
+      return;
+    }
     const phrases = required.value.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
     for (const [id,title,sku,unit,min,parent,leaf,price,tax,available] of catalog) {
       if (scope.checked && category !== parent && category !== leaf) continue;
+      if (sellingUnit.value && sellingUnit.value !== unit) continue;
+      if (budgetKind.value === 'piece' && budget.value && unit !== 'Units') continue;
       const tokens = words(title + ' ' + sku);
       const hits = terms.filter(t => tokens.some(w => w === t || (t.length >= 3 && w.startsWith(t))));
       const missing = terms.filter(term => !tokens.includes(term));
@@ -384,7 +410,8 @@
       const qty = amount.valueAsNumber || min;
       if (qty < min || qty > available) continue;
       const {estimate,total} = priceFor(qty,price,tax);
-      if (budget.value && total > budget.valueAsNumber) continue;
+      if (!Number.isSafeInteger(total)) continue;
+      if (budget.value && (budgetKind.value === 'piece' ? total / qty : total) > budget.valueAsNumber) continue;
       matches.push({id,title,unit,min,hits,qty,estimate,missing});
     }
     matches = matches.sort((a,b)=>a.missing.length-b.missing.length || b.hits.length-a.hits.length).slice(0,5);
@@ -439,18 +466,22 @@
       .split(/\s+/).map(word => vocabulary.get(word.toLowerCase()) ?? word)
       .filter(Boolean).join(' ')
       .replace(/^(\d+) (?:कर दो|kar do)$/i,'make it $1')
-      .replace(/(^|\s)(?:budget\s+)?(?:₹|rs\.?|inr)?\s*(\d[\d,.]*)\s*(k|hazar|hazaar|हजार|हज़ार|लाख|lakh)?\s*(?:(?:रुपये|रुपए|rupees|rs)\s+)?(?:तक|के अंदर|tak|ke andar)(?=\s|$)/i,
+      .replace(/(^|\s)(?:budget\s+)?(?:₹|rs\.?|inr)?\s*(\d[\d,.]*)\s*(k|hazar|hazaar|thousand|हजार|हज़ार|लाख|lakh)?\s*(?:(?:रुपये|रुपए|rupees|rs)\s+)?(?:तक|के अंदर|tak|ke andar)(?=\s|$)/i,
         (_, space, number, scale) => space + 'budget ' + number +
           (!scale ? '' : /^(लाख|lakh)$/i.test(scale) ? ' lakh' : ' k'));
   }
   // Pad the fractional digits before conversion so a budget never rounds up.
   function parseBudget(text) {
-    const cost = /(?:\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?|₹)\s*([-+.,]?\d[\d,.]*)\s*(lakhs?|k|hazaar|hazar)?\b/gi;
+    const cost = /(?:\b(?:under|below|budget(?: of)?|up to|max(?:imum)?|within)\s*(?:₹|rs\.?|inr)?|₹)\s*([-+.,]?\d[\d,.]*)\s*(lakhs?|k|hazaar|hazar|thousand)?\b/gi;
     const amounts = [...text.matchAll(cost)];
     if (!amounts.length) return null;
     const [match] = amounts;
-    const remaining = text.slice(match.index + match[0].length);
+    let remaining = text.slice(match.index + match[0].length);
     if (/^[-+.,]/.test(match[1]) || amounts.length > 1 || /^[.,]\d/.test(remaining)) return false;
+    const piece = remaining.match(/^\s*(?:per\s+(?:pieces?|units?|pcs?)|each|\/\s*(?:pieces?|units?|pcs?))\b/i);
+    if (piece) remaining = remaining.slice(piece[0].length);
+    // Never silently treat another selling unit or an unrecognised scale as a total.
+    if (/^\s*(?:per\b|\/|millions?\b|crores?\b|billions?\b)/i.test(remaining)) return false;
     const parts = match[1].split('.');
     const [whole, fraction = ''] = parts;
     const places = !match[2] ? 0 : /^lakh/i.test(match[2]) ? 5 : 3;
@@ -458,30 +489,56 @@
         !/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(whole)) return false;
     const rupees = Number(whole.replaceAll(',', '') + fraction.padEnd(places, '0'));
     if (!Number.isSafeInteger(rupees) || rupees < 1) return false;
-    return {rupees, rest:(text.slice(0, match.index) + ' ' + remaining).trim()};
+    return {rupees, perPiece:!!piece, rest:(text.slice(0, match.index) + ' ' + remaining).trim()};
+  }
+  function cleanRequest(text) {
+    return text.replace(/^(?:find|show me|i need|i want|buy|please find)\s+/i,'')
+      .replace(/\s*(?:including gst|with gst)$/i,'').trim();
+  }
+  const unitNames = {
+    unit:'Units', piece:'Units', pc:'Units', pack:'Packs', box:'Boxes', lot:'Lots',
+    carton:'Cartons', crate:'Crates', roll:'Rolls', case:'Cases', drum:'Drums',
+    set:'Sets', pair:'Pairs', pail:'Pails', bundle:'Bundles', coil:'Coils'
+  };
+  function parseCount(text) {
+    // Explicit selling units can appear before or after the product description.
+    const explicit = [...text.matchAll(/(?:^|\s)([-+]?\d[\d,.]*)\s+(units?|pieces?|pcs|pc|packs?|box(?:es)?|lots?|cartons?|crates?|rolls?|cases?|drums?|sets?|pairs?|pails?|bundles?|coils?)(?=\s|$)/gi)];
+    const leading = text.match(/^(?:(?:make it|quantity|qty)\s+)?([-+]?\d[\d,.]*)(?=\s|$)(?!\s+(?:gsm|kg|g|grams?|mm|cm|m|ml|l|litres?|liters?|inch(?:es)?|hp|w|kw|v|volts?|amps?|mah|gb|tb|ply|bar|rpm)\b)/i);
+    if (explicit.length > 1) return false;
+    // A quantity prefix and an explicit unit may describe the same number.
+    if (explicit.length && leading &&
+        explicit[0].index + explicit[0][0].indexOf(explicit[0][1]) !== leading[0].indexOf(leading[1])) return false;
+    const match = explicit[0] || leading;
+    if (!match) return null;
+    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})$/.test(match[1])) return false;
+    const qty = Number(match[1].replaceAll(',',''));
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1000000) return false;
+    const singular = match[2]?.toLowerCase().replace(/boxes$/,'box').replace(/s$/,'');
+    return {qty, unit:unitNames[singular] || '', rest:(text.slice(0,match.index) + ' ' +
+      text.slice(match.index + match[0].length)).replace(/^(?:make it|quantity|qty)\s*$/i,'').trim()};
   }
   function applyRequest() {
     let text = normalizeRequest(query.value);
     if (/[\u0900-\u097f]/.test(text)) return search();
     const cap = parseBudget(text);
     if (cap === false) return search();
+    text = cleanRequest(cap ? cap.rest : text);
+    const count = parseCount(text);
+    if (count === false) return search();
     if (cap) {
-      text = cap.rest;
       budget.value = cap.rupees;
+      budgetKind.value = cap.perPiece ? 'piece' : 'total';
     }
-    text = text.replace(/^(?:find|show me|i need|i want|buy|please find)\s+/i,'')
-      .replace(/\s*(?:including gst|with gst)$/i,'').trim();
-    const count = /^(?:(?:make it|quantity|qty)\s+)?(\d{1,7})(?:\s+(?:units?|pieces?|pcs)\b)?(?:\s+|$)(?!gsm\b|kg\b|mm\b|ml\b|litres?\b|inch\b)/i;
-    const quantity = text.match(count);
-    if (quantity) {
-      amount.value = quantity[1];
-      text = text.slice(quantity[0].length).trim();
+    if (count) {
+      amount.value = count.qty;
+      if (count.unit) sellingUnit.value = count.unit;
+      text = count.rest;
     }
     if (text) previous = text;
     query.value = previous;
     summary.textContent = previous ?
-      'Looking for ' + previous + ' · ' + (amount.value || 'minimum') + ' per listing · ' +
-      (budget.value ? 'up to ₹' + Number(budget.value).toLocaleString('en-IN') : 'no budget cap') +
+      'Looking for ' + previous + ' · ' + (amount.value || 'minimum') + ' ' + (sellingUnit.value || 'per listing') + ' · ' +
+      (budget.value ? 'up to ₹' + Number(budget.value).toLocaleString('en-IN') + (budgetKind.value === 'piece' ? ' per piece' : ' total') : 'no budget cap') +
       '. Check sizes and colours with the seller.' : 'Add a product name to continue.';
     search();
   }
@@ -491,13 +548,14 @@
   };
   find('[data-reset]').onclick = () => {
     strict.checked = false;
-    previous = query.value = required.value = amount.value = budget.value = '';
+    previous = query.value = required.value = amount.value = budget.value = sellingUnit.value = '';
+    budgetKind.value = 'total';
     summary.textContent = hint;
     search();
     query.focus();
   };
   dialog.addEventListener('input', () => { summary.textContent = hint; });
-  strict.onchange = amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = search;
+  strict.onchange = amount.oninput = budget.oninput = required.oninput = query.oninput = scope.onchange = sellingUnit.onchange = budgetKind.onchange = search;
   find('.pb-ai-head button').onclick = () => dialog.close();
   dialog.onkeydown = event => {
     if (event.key === 'Escape') { event.preventDefault(); dialog.close(); }
@@ -617,7 +675,8 @@
       strict.checked = false;
       previous = '';
       summary.textContent = hint;
-      amount.value = budget.value = required.value = '';
+      amount.value = budget.value = required.value = sellingUnit.value = '';
+      budgetKind.value = 'total';
       dialog.showModal();
       query.focus();
       if (!catalog) {
