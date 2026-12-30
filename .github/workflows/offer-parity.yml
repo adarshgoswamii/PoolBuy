@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - 'upload/extension/poolbuy/catalog/controller/nearby.php'
       - 'upload/extension/poolbuy/catalog/controller/pool.php'
       - 'upload/extension/poolbuy/catalog/model/poolbuy/pool.php'
       - 'tools/demo/seed-catalog.php'
@@ -31,6 +32,7 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: node --test backend/parity.test.cjs tools/poolbuy/sourcing.test.cjs
+      - run: node backend/check-nearby-catalog.cjs
       - name: Verify the Spring Boot API against a local OpenCart stub
         run: mvn -B -ntp -f backend/pom.xml verify
       - name: Compare the packaged API with a disposable OpenCart and MariaDB store
@@ -86,7 +88,7 @@ jobs:
       - name: Exercise Flyway and concurrent membership changes on PostgreSQL
         env:
           NEARBY_TEST_PORT: ${{ job.services.postgres.ports[5432] }}
-        run: mvn -B -ntp -f backend/pom.xml -Dtest=NearbyIT test
+        run: mvn -B -ntp -f backend/pom.xml -Dtest=NearbyIT,NearbyApiIT test
       - name: Rehearse restart and restore in the isolated PostgreSQL service
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
