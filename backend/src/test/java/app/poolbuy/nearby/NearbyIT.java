@@ -16,7 +16,11 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:postgresql://127.0.0.1:${NEARBY_TEST_PORT}/nearby_test",
+        "spring.datasource.username=nearby_test",
+        "spring.datasource.password=temporary_ci_only"
+})
 @ActiveProfiles("nearby")
 class NearbyIT {
     @Autowired NearbyMembership nearby;

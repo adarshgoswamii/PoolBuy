@@ -36,3 +36,37 @@ curl -i http://127.0.0.1:8080/api/v1/offers/check \
 - The store supplies the marketplace verified-seller badge independently of GST status. Older snapshots without a badge return UNKNOWN. Only VERIFIED passes a verified-only filter.
 - There is no reservation, checkout, account change or database write. Revalidate stock and price transactionally at purchase time. An unavailable source returns 503. No sample prices are substituted.
 - The storefront continues using its original implementation. Stopping the Java process leaves OpenCart unchanged.
+
+## Nearby membership
+
+The opt-in `nearby` profile adds a Spring service for anonymous interest in a product, area and buying window. The default application still starts without a database. This service has no public write route. The live OpenCart controller remains the single writer to its own MariaDB table. No interest records move between stores.
+
+- A server-issued UUID identifies the anonymous session. Pass only a catalogue-approved item from a trusted caller. A six-digit PIN becomes a three-digit area such as IN-226 before storage.
+- The composite primary key makes concurrent joins converge on one membership. A repeat join renews its 24-hour lifetime. A late retry cannot shorten it. Leaving twice is safe.
+- Counts below three remain hidden. Only an active member of a group of five or more gets the quote-ready flag. This never creates a quotation or reserves inventory.
+- Reads ignore expired rows. The cleanup method deletes at most 100 expired rows per transaction and skips locked rows. No automatic cleanup schedule is active.
+
+### Reproduce the database checks
+
+Use a disposable PostgreSQL 16 container with Docker and Maven from the repository root. The test class connects to the local test port and database below independently of the application database settings.
+
+```bash
+(
+  set -eu
+  db=$(docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_USER=nearby_test \
+    -e POSTGRES_PASSWORD=temporary_ci_only -e POSTGRES_DB=nearby_test postgres:16)
+  trap 'docker stop "$db" >/dev/null' EXIT
+  export NEARBY_TEST_PORT=$(docker port "$db" 5432/tcp | cut -d: -f2)
+  for attempt in {1..30}; do
+    if docker exec "$db" pg_isready -q -U nearby_test -d nearby_test; then break; fi
+    sleep 1
+  done
+  mvn -B -ntp -f backend/pom.xml -Dtest=NearbyIT test
+)
+```
+
+CI additionally compares the rows after a PostgreSQL restart and a custom-format backup restored into a fresh database. This rehearsal covers the isolated membership schema only.
+
+### Application configuration
+
+To enable the service locally, supply `POOLBUY_NEARBY_URL` (PostgreSQL JDBC URL), `POOLBUY_NEARBY_USER` and `POOLBUY_NEARBY_PASSWORD` for a separate development database and activate the `nearby` Spring profile. Flyway creates the poolbuy_nearby schema and applies versioned migrations. Keep credentials out of source control. To disable it, restart without the profile. The schema remains intact.

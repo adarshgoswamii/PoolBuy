@@ -23,6 +23,7 @@ The seller PR's earlier lint failure was followed by a passing lint run on 63c7c
 
 ## P2 — Transactional workflows
 
-- [ ] Add PostgreSQL migrations and integration tests for group membership, expiry, duplicate requests and simultaneous joins. Define one writer per record before migration.
+- [x] Add [PostgreSQL group membership](backend/README.md#nearby-membership) with Flyway, concurrent retries, expiry, threshold and isolated recovery tests. OpenCart remains the only live writer.
+- [ ] Map server-issued anonymous identities and allowed catalogue items before any write endpoint. Schedule cleanup, compare private staging results, and rehearse switching a single writer without mixing stores.
 - [ ] Test quote acceptance and reservation under retries, stock contention and cancellation. Document seller permissions, performance measurements and recovery procedures.
 - [ ] Complete feature parity and a rollback rehearsal. Obtain approval before retiring OpenCart.
