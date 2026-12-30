@@ -569,6 +569,23 @@ class Lifecycle extends \Opencart\System\Engine\Model {
 		$this->db->query("START TRANSACTION");
 
 		try {
+			// Another worker may have completed the same batch since our first read.
+			$current = $this->db->query("SELECT `status`, `order_id`, `unit_price_locked`, `shipping_cost`, `discount_total`, `quantity` FROM `" . DB_PREFIX . "poolbuy_reservation` WHERE `reservation_id` = '" . $reservation_id . "' FOR UPDATE");
+
+			if (!$current->num_rows || $current->row['status'] !== 'confirmed' || (int)$current->row['order_id'] !== 0) {
+				$this->db->query("ROLLBACK");
+
+				return false;
+			}
+
+			foreach (['quantity', 'unit_price_locked', 'shipping_cost', 'discount_total'] as $field) {
+				if ($current->row[$field] !== $reservation[$field]) {
+					$this->db->query("ROLLBACK");
+
+					return false;
+				}
+			}
+
 			$order_id = $this->model_checkout_order->addOrder($order_data);
 
 			if (!$order_id) {
@@ -586,6 +603,14 @@ class Lifecycle extends \Opencart\System\Engine\Model {
 
 			$this->db->query("INSERT INTO `" . DB_PREFIX . "poolbuy_pool_event` SET `pool_id` = '" . (int)$reservation['pool_id'] . "', `customer_id` = '" . $customer_id . "', `type` = 'reservation_converted', `payload` = '" . $this->db->escape((string)json_encode(['order_id' => $order_id, 'reference' => $reservation['reference'], 'total' => $breakdown['total']])) . "', `date_added` = NOW()");
 
+			// A missing initial history row would leave an invisible order that
+			// the next conversion run could not recover. Persist it before payment.
+			$history_id = $this->model_checkout_order->addHistory($order_id, $this->initialOrderStatusId(), $order_data['comment'], false);
+
+			if (!$history_id) {
+				throw new \RuntimeException('Initial order status could not be recorded');
+			}
+
 			// Raise a pending payment for the freshly created order and generate a
 			// payable link through the configured gateway. Idempotent: the unique key
 			// on poolbuy_payment.order_id means a re-run inserts nothing. Kept inside
@@ -593,18 +618,6 @@ class Lifecycle extends \Opencart\System\Engine\Model {
 			$this->issuePayment($order_id, $reservation_id, (float)$breakdown['total'], $currency_code, (string)$customer_info['email'], (string)$customer_info['firstname']);
 
 			$this->db->query("COMMIT");
-
-			// Give the order a real status so it appears in admin Sales rather than
-			// sitting as an invisible zero-status record. A pool order is raised
-			// unpaid, so the store's configured "order" status (normally Pending) is
-			// the right starting point; if the store has none configured we fall back
-			// to whatever status actually exists rather than leaving it at 0.
-			$this->model_checkout_order->addHistory($order_id, $this->initialOrderStatusId(), $order_data['comment'], false);
-
-			// Tell the buyer their order is ready to pay, with the payment link.
-			$this->notifyPaymentRequested($order_id, (string)$customer_info['email'], (string)$customer_info['firstname']);
-
-			return true;
 		} catch (\Throwable $e) {
 			$this->db->query("ROLLBACK");
 
@@ -612,6 +625,15 @@ class Lifecycle extends \Opencart\System\Engine\Model {
 
 			return false;
 		}
+
+		// Notification failures cannot undo an already committed order.
+		try {
+			$this->notifyPaymentRequested($order_id, (string)$customer_info['email'], (string)$customer_info['firstname']);
+		} catch (\Throwable $e) {
+			$this->log->write('PoolBuy payment notification failed for order ' . (int)$order_id);
+		}
+
+		return true;
 	}
 
 	/**
