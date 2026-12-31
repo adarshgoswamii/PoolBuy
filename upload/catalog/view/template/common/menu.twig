@@ -1,4 +1,4 @@
-<script defer src="catalog/view/javascript/pb-assist.js?v=17"></script>
+<script defer src="catalog/view/javascript/pb-assist.js?v=18"></script>
 <script defer src="catalog/view/javascript/pb-quick-links.js"></script>
 <style>
 @media(max-width:991px){body header.pb-header{position:relative!important;height:auto!important}body .pb-b2b-navbar-wrap,body #menu.pb-b2b-navbar,body #menu .pb-b2b-navbar-right,body #menu .pb-b2b-navbar-left{height:auto!important;max-height:none!important;flex-wrap:wrap!important}body #menu.pb-b2b-navbar{padding:8px 0;gap:8px}}
@@ -95,7 +95,7 @@
                     <div class="pb-mega-subgrid">
                       {% for sub in category.children %}
                         <div class="pb-mega-subcard">
-                          <a href="{{ sub.href }}" class="pb-mega-subcard-link" title="{{ sub.name|escape }}">
+                          <a href="{{ sub.href }}" class="pb-mega-subcard-link" data-pb-sourcing-category="{{ sub.category_id }}" title="{{ sub.name|escape }}">
                             <div class="pb-mega-subcard-imgbox">
                               {% if sub.has_image and sub.thumb %}
                                 <img src="{{ sub.thumb }}" alt="{{ sub.name|escape }}" width="48" height="48" class="pb-mega-sub-img" loading="lazy" onerror="this.onerror=null;this.parentElement.innerHTML='<span class=\'pb-mega-sub-initial\'>{{ sub.initial }}</span>';"/>

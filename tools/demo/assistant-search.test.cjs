@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec} =
+const {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView} =
   require('../../upload/catalog/view/javascript/pb-assist.js');
 const rows = require('../../upload/catalog/view/javascript/pb-assist.json');
 const index = buildIndex(rows);
@@ -63,4 +63,41 @@ test('measurement comparisons and ranges are not silently converted into exact s
   for (const q of ['pump under 5 HP','pump >5HP','pump 5-10 HP','pump 5 to 10 HP','pump -5HP','pump at least 5 HP']) assert.ok(unsupportedSpec(q),q);
   assert.ok(!unsupportedSpec('5 HP pump under ₹25,000'));
   assert.ok(!unsupportedSpec('5-ply carton'));
+});
+
+test('category suggestions count all eligible matches before the five-card limit',()=>{
+  const request = makeQuery('5 HP pump',index);
+  const eligible = rows.flatMap(([id,title,sku,unit,min,parent,leaf])=>{
+    const evidence = assess(index,id,request,false);
+    return evidence ? [{id,categoryKey:facetKey(parent,leaf),...evidence}] : [];
+  }).sort(compare);
+  const labels = new Map([
+    ['210_21007','Pumps'],['210_1013','Booster motors'],['214_1103','Agricultural pumps']
+  ]);
+  const view = categoryView(eligible,labels,null);
+  assert.equal(view.total,3);
+  assert.deepEqual(view.options.map(({key,count})=>[key,count]),[
+    ['210_21007',1],['210_1013',1],['214_1103',1]
+  ]);
+  assert.deepEqual(categoryView(eligible,labels,'210_1013').visible.map(row=>row.id),[65]);
+  // A later budget or stock check may eliminate the selected category.
+  const narrowed = categoryView(eligible.filter(row=>row.id===28),labels,'210_1013');
+  assert.equal(narrowed.count,0);
+  assert.deepEqual(narrowed.visible,[]);
+  assert.deepEqual(narrowed.options.find(row=>row.key==='210_1013'),{key:'210_1013',name:'Booster motors',count:0});
+});
+test('additional categories stay reachable and unknown metadata is never guessed',()=>{
+  const labels = new Map(Array.from({length:6},(_,i)=>['1_'+i,'Category '+i]));
+  const eligible = Array.from({length:10},(_,i)=>({id:i,categoryKey:i===9?'unknown':'1_'+(i%6)}));
+  const view = categoryView(eligible,labels,null);
+  assert.equal(view.total,10);
+  assert.equal(view.visible.length,5);
+  assert.equal(view.options[0].count,2);
+  assert.deepEqual(view.more.map(row=>row.key),['1_4','1_5']);
+  const selected = categoryView(eligible,labels,'1_5');
+  assert.deepEqual(selected.visible.map(row=>row.id),[5]);
+  assert.ok(selected.options.some(row=>row.key==='1_5'));
+  assert.ok(!selected.more.some(row=>row.key==='1_5'));
+  assert.equal(categoryView(eligible,new Map(),null).options.length,0);
+  assert.equal(categoryView(eligible,new Map(),null).visible.length,5);
 });

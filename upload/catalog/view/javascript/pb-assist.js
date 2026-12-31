@@ -55,8 +55,29 @@
   }
   const compare = (a,b) => a.missing.length-b.missing.length || b.score-a.score ||
     b.hits.length-a.hits.length || a.id-b.id;
+  const facetKey = (parent,leaf) => parent + '_' + leaf;
+  // Rows are already ranked and eligible. Calculate counts before truncating
+  // to the five visible offers, and never broaden the active price/stock filters.
+  function categoryView(rows,labels,selected) {
+    const counts = new Map();
+    for (const row of rows) {
+      const key = row.categoryKey;
+      if (!labels.has(key)) continue;
+      if (!counts.has(key)) counts.set(key,{key,name:labels.get(key),count:0});
+      counts.get(key).count++;
+    }
+    // Insertion order follows the best matching eligible listing per category.
+    const ranked = [...counts.values()];
+    const options = ranked.slice(0,4);
+    if (selected && labels.has(selected) && !options.some(option=>option.key === selected)) {
+      options.push(counts.get(selected) || {key:selected,name:labels.get(selected),count:0});
+    }
+    const more = ranked.slice(4).filter(option=>option.key !== selected);
+    const narrowed = selected ? rows.filter(row=>row.categoryKey === selected) : rows;
+    return {options,more,total:rows.length,count:narrowed.length,visible:narrowed.slice(0,5)};
+  }
   if (typeof document === 'undefined' && typeof module === 'object') {
-    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec};
+    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView};
     return;
   }
   const inputs = document.querySelectorAll('.pb-ei-search-input');
@@ -75,6 +96,9 @@
       #pb-assist button,.pb-ai-open{border:0;border-radius:12px;background:#e8efff;color:#164fc7;font-weight:600;padding:6px 10px;white-space:nowrap}
       #pb-assist a{color:#154db8;font-weight:600}
       #pb-assist [role=status]{margin:10px 0}
+      #pb-assist [data-category-options]{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+      #pb-assist [data-category-facet]{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left;min-height:44px}
+      #pb-assist [data-category-facet][aria-pressed=true]{background:#174fc8;color:white}
       #pb-assist [data-rank]{background:#174fc8;color:white;margin:8px 0}
       #pb-assist [hidden]{display:none}
     </style>
@@ -103,7 +127,12 @@
     <label style="display:block;margin:8px 0">Required title phrases<input class="form-control" id="pb-required" maxlength="120" placeholder="cotton, 240 GSM"></label>
     <label hidden><input type="checkbox"> Only in this category</label>
     <label style="display:block;margin:8px 0"><input type="checkbox" id="pb-strict"> Require every search term in the title or SKU</label>
-    <div role="status"></div>
+    <div data-category-panel hidden role="group" aria-label="Matching categories" style="margin:10px 0">
+      <strong>Matching categories</strong>
+      <small>Category assignments use the sample catalog. Counts reflect current filters; confirm product terms with the seller.</small>
+      <div data-category-options></div>
+    </div>
+    <div role="status" aria-live="polite"></div>
     <button data-rank hidden>Rank with AI</button>
     <small hidden>Optional SmolLM2 download · about 150 MB. Ranking runs on this device. Check product terms before ordering.</small>
     <details id="pb-saved" style="padding:10px;background:#eff5ff;border-radius:10px">
@@ -143,7 +172,52 @@
   const current = new URLSearchParams(location.search);
   const canonical = new URL(document.querySelector('link[rel="canonical"]')?.href || location.href).searchParams;
   const category = (canonical.get('path') || current.get('path'))?.split('_').at(-1);
-  let catalog, index, matches = [], worker, timer;
+  let catalog, index, matches = [], worker, timer, selectedCategory = null;
+  const facetPanel = find('[data-category-panel]'), facetOptions = find('[data-category-options]');
+  // Labels come from OpenCart's rendered menu, not a separate guessed taxonomy.
+  // Explicit category IDs avoid depending on URL shape (including SEO URLs).
+  const categoryLabels = new Map();
+  for (const item of document.querySelectorAll('.pb-mega-subcard-link[data-pb-sourcing-category]')) {
+    const parent = item.closest('.pb-mega-pane')?.dataset.catId;
+    const leaf = item.dataset.pbSourcingCategory;
+    const name = item.getAttribute('title')?.trim();
+    if (/^\d+$/.test(parent || '') && /^\d+$/.test(leaf || '') && name) {
+      categoryLabels.set(facetKey(parent,leaf),name);
+    }
+  }
+  function renderCategories(view) {
+    if (!view.options.length && !selectedCategory) return;
+    facetPanel.hidden = false;
+    const options = [{key:'all',name:'All matches',count:view.total},...view.options];
+    function choose(key) {
+      selectedCategory = key === 'all' || key === selectedCategory ? null : key;
+      search();
+      // Rendering replaces the clicked control; restore keyboard focus.
+      const replacement = [...facetOptions.children].find(el=>el.dataset.categoryFacet === (selectedCategory || 'all'));
+      (replacement || query).focus();
+    }
+    for (const {key,name,count} of options) {
+      const button = document.createElement('button');
+      const active = key === (selectedCategory || 'all');
+      button.type = 'button';
+      button.dataset.categoryFacet = key;
+      button.setAttribute('aria-pressed',String(active));
+      button.textContent = name + ' (' + count + ')';
+      button.onclick = () => choose(key);
+      facetOptions.append(button);
+    }
+    if (view.more.length) {
+      const more = document.createElement('select');
+      more.className = 'form-select';
+      more.setAttribute('aria-label','More matching categories');
+      more.dataset.moreCategories = '';
+      const placeholder = new Option('More matching categories…','');
+      more.append(placeholder);
+      for (const {key,name,count} of view.more) more.append(new Option(name + ' (' + count + ')',key));
+      more.onchange = () => { if (more.value) choose(more.value); };
+      facetOptions.append(more);
+    }
+  }
   function link(route, params, title) {
     const a = document.createElement('a');
     const url = new URL('index.php',document.baseURI);
@@ -411,6 +485,8 @@
   function search() {
     stop();
     rank.hidden = rank.nextElementSibling.hidden = true;
+    facetPanel.hidden = true;
+    facetOptions.replaceChildren();
     if (!catalog) return;
     feedback.textContent = '';
     if (liveRequested && !catalog.length) {
@@ -477,12 +553,15 @@
       const {estimate,total} = priceFor(qty,price,tax);
       if (!Number.isSafeInteger(total)) continue;
       if (budget.value && (budgetKind.value === 'piece' ? total / qty : total) > budget.valueAsNumber) continue;
-      matches.push({id,title,unit,min,qty,estimate,...evidence});
+      matches.push({id,title,unit,min,qty,estimate,categoryKey:facetKey(parent,leaf),...evidence});
     }
-    matches = matches.sort(compare).slice(0,5);
+    const view = categoryView(matches.sort(compare),categoryLabels,selectedCategory);
+    renderCategories(view);
+    matches = view.visible;
     draw(matches);
     status.textContent = !criteria.terms.length && criteria.sku === null ? 'Describe what you need.' : matches.length ?
-      (catalog === snapshot ? 'Top keyword matches · Sample catalog' : 'Matched open pools') :
+      (catalog === snapshot ? 'Sample catalog' : 'Open pools checked') + ' · Showing ' + matches.length + ' of ' + view.count + ' matches' :
+      selectedCategory && view.total ? 'No matches in this category with current filters. Choose All matches to widen the category only.' :
       criteria.sku !== null ? 'No eligible listing with that SKU. Check the code, quantity and budget.' :
       criteria.terms.some(t=>measureToken.test(t)) ? 'No eligible listing confirms that measurement in its title. Check the specification and filters.' :
       'No match. Check your product, quantity or budget.';
@@ -606,7 +685,10 @@
       if (count.unit) sellingUnit.value = count.unit;
       text = count.rest;
     }
-    if (text) previous = text;
+    if (text) {
+      if (text !== previous) selectedCategory = null;
+      previous = text;
+    }
     query.value = previous;
     summary.textContent = previous ?
       'Looking for ' + previous + ' · ' + (amount.value || 'minimum') + ' ' + (sellingUnit.value || 'per listing') + ' · ' +
@@ -620,6 +702,7 @@
   };
   find('[data-reset]').onclick = () => {
     strict.checked = false;
+    selectedCategory = null;
     previous = query.value = required.value = amount.value = budget.value = sellingUnit.value = '';
     budgetKind.value = 'total';
     summary.textContent = hint;
@@ -746,6 +829,7 @@
     button.onclick = async () => {
       query.value = (input.value || document.querySelector('.pb-pdp-title')?.textContent.trim() || '').slice(0,160);
       strict.checked = false;
+      selectedCategory = null;
       previous = '';
       summary.textContent = hint;
       amount.value = budget.value = required.value = sellingUnit.value = '';
