@@ -37,6 +37,20 @@ curl -i http://127.0.0.1:8080/api/v1/offers/check \
 
 ₹4,500 is 450,000 paise. A successful evaluation returns HTTP 200 even if the offer exceeds the budget. Read `eligible` and `reasons`. The calculation rounds the full line up to a whole paise. Taxes, delivery and potential future tier changes are excluded.
 
+## Compare a shortlist
+
+Use the read-only batch endpoint on a local build of Spring Boot. Supply two to five distinct product IDs, a common quantity and a merchandise budget per offer. Each product is evaluated independently from the same freshly fetched catalog response; one HTTP catalog read replaces up to five separate reads.
+
+```sh
+curl -i http://127.0.0.1:8080/api/v1/offers/compare \
+  -H 'Content-Type: application/json' \
+  -d '{"productIds":[7,8],"quantity":20,"budgetPaise":450000,"verifiedOnly":false}'
+```
+
+Use product IDs returned by the local store. The response `offers` preserves request order and contains the same eligibility, verification and merchandise total fields as a single check. `sameSellingUnit` reports whether every listing has the same selling-unit label; it does not certify equivalent pack sizes, product fit or final landed cost. There is no automatically calculated savings claim or purchase action. Missing selected offers return 404 for the whole comparison, inconsistent terms or source failures return 503, and out-of-range line totals return 422. No stale quotes or sample prices are substituted.
+
+This endpoint is a shared foundation for the storefront shortlist and a future independent frontend. The existing storefront still uses its own fee/GST estimate; the Java API excludes these amounts and should not replace that total directly.
+
 ## Boundaries
 
 - The API listens on loopback. The server reads from the configured `POOLBUY_STORE_ORIGIN` (default http://127.0.0.1:8309). Each check fetches a fresh snapshot without passing browser credentials. Review request limits before scaling public access.

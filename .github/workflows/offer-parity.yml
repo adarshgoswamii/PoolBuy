@@ -1,5 +1,11 @@
 name: Offer parity
 on:
+  push:
+    branches: [main, 'feature/**', 'fix/**']
+    paths:
+      - 'backend/**'
+      - 'deploy/site.conf'
+      - '.github/workflows/offer-parity.yml'
   pull_request:
     paths:
       - 'backend/**'

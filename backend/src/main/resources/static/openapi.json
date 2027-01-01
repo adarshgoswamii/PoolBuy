@@ -146,6 +146,112 @@
           }
         }
       }
+    },
+    "/api/v1/offers/compare": {
+      "post": {
+        "operationId": "compareOffers",
+        "summary": "Recheck a shortlist from one current catalog snapshot",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "productIds": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 5,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 2147483647
+                    }
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "budgetPaise": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991,
+                    "description": "Whole paise. ₹1 equals 100 paise."
+                  },
+                  "verifiedOnly": {
+                    "type": "boolean",
+                    "description": "Require the marketplace verified-seller badge. Missing verification never qualifies."
+                  }
+                },
+                "required": [
+                  "productIds",
+                  "quantity",
+                  "budgetPaise",
+                  "verifiedOnly"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "productIds": [
+                  7,
+                  8
+                ],
+                "quantity": 20,
+                "budgetPaise": 450000,
+                "verifiedOnly": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All requested offers evaluated from one current catalog response in request order. No reservation. Equal selling-unit labels do not prove equal pack sizes or specifications.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offers": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 5,
+                      "items": {
+                        "$ref": "#/paths/~1api~1v1~1offers~1check/post/responses/200/content/application~1json/schema"
+                      }
+                    },
+                    "sameSellingUnit": {
+                      "type": "boolean",
+                      "description": "True only when every selected offer has exactly the same selling-unit label. Confirm pack sizes and product equivalence separately."
+                    }
+                  },
+                  "required": [
+                    "offers",
+                    "sameSellingUnit"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON or inputs, including duplicate product IDs or an ID list outside 2–5."
+          },
+          "404": {
+            "description": "At least one requested product is absent from the current snapshot. No partial comparison is returned."
+          },
+          "415": {
+            "description": "Use application/json."
+          },
+          "422": {
+            "description": "At least one line total is outside the precision range. No partial comparison is returned."
+          },
+          "503": {
+            "description": "OpenCart unavailable or inconsistent. No cached price is substituted."
+          }
+        }
+      }
     }
   }
 }

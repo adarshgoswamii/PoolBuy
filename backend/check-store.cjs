@@ -52,6 +52,34 @@ async function main() {
     assert.equal(above.eligible, false);
     assert.ok(above.reasons.includes('INSUFFICIENT_CAPACITY'));
   }
+  // Hosted releases can lag behind main. A local/release image must expose
+  // the new comparison contract; an old hosted image is reported explicitly.
+  if (!spec.paths['/api/v1/offers/compare']) {
+    assert.equal(mode,'--railway','The local release must expose the batch comparison API');
+    console.log('Hosted image predates batch comparison; batch check not run.');
+  } else {
+    assert.ok(offers.length >= 2, 'Batch check requires at least two open pools');
+    const selected = [offers[0],offers.at(-1)];
+    const quantity = Math.min(...selected.map(row=>row.min));
+    const request = {productIds:selected.map(row=>row.id),quantity,budgetPaise:Number.MAX_SAFE_INTEGER,verifiedOnly:false};
+    const response = await fetch(base + '/api/v1/offers/compare', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(request),signal:AbortSignal.timeout(15000)
+    });
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('cache-control'),'no-store');
+    const comparison = await response.json();
+    assert.equal(comparison.sameSellingUnit,selected.every(row=>row.unit===selected[0].unit));
+    const expected = selected.map(row=>{
+      const reasons = [];
+      if(quantity < row.min) reasons.push('BELOW_MINIMUM');
+      if(quantity > row.capacity) reasons.push('INSUFFICIENT_CAPACITY');
+      return {productId:row.id,quantity,unit:row.unit,totalPaise:cost(String(row.price), quantity),
+        sellerVerification:row.verifiedSeller ? 'VERIFIED' : 'UNVERIFIED',eligible:!reasons.length,reasons};
+    });
+    assert.deepEqual(comparison.offers,expected);
+    console.log('Batch comparison passed for', request.productIds);
+  }
   console.log(base, 'OpenCart snapshot size:', offers.length, 'offer checks passed:', indices.size * 4);
 }
 

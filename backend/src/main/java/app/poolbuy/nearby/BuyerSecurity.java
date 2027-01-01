@@ -22,11 +22,11 @@ class BuyerSecurity {
     @Bean
     SecurityFilterChain estimates(HttpSecurity http) throws Exception {
         return http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(c -> c.ignoringRequestMatchers("/api/v1/offers/check"))
+                .csrf(c -> c.ignoringRequestMatchers("/api/v1/offers/check", "/api/v1/offers/compare"))
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/openapi.json").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/offers/check").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/offers/check", "/api/v1/offers/compare").permitAll()
                         .anyRequest().denyAll())
                 .build();
     }

@@ -8,6 +8,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,19 +40,26 @@ final class OpenCartCatalog {
     record Entry(OfferPolicy.Offer offer, Verification verification) {}
 
     Optional<Entry> find(int productId) {
+        return Optional.ofNullable(findAll(Set.of(productId)).get(productId));
+    }
+
+    // All selected offers are read from one bounded response rather than
+    // mixing terms from several independently fetched snapshots.
+    Map<Integer, Entry> findAll(Set<Integer> productIds) {
         try {
             var response = client.send(snapshot, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200 || response.body().length > 1_048_576) throw new Unavailable();
             var offers = json.readTree(response.body()).path("offers");
             if (!offers.isArray() || offers.size() > 500) throw new Unavailable();
-            Entry selected = null;
+            Map<Integer, Entry> selected = new HashMap<>();
             for (var row : offers) {
-                if (positiveInt(row.path("id")) != productId) continue;
+                int productId = positiveInt(row.path("id"));
+                if (!productIds.contains(productId)) continue;
                 var price = row.path("price");
                 var unit = row.path("unit");
                 int min = positiveInt(row.path("min"));
                 int capacity = positiveInt(row.path("capacity"));
-                if (selected != null || !price.isNumber() || !unit.isTextual()
+                if (selected.containsKey(productId) || !price.isNumber() || !unit.isTextual()
                         || unit.textValue().isBlank() || min > capacity) throw new Unavailable();
                 // OpenCart already folds the buyer ceiling and tracked stock into capacity.
                 var badge = row.path("verifiedSeller");
@@ -62,9 +71,9 @@ final class OpenCartCatalog {
                 var offer = new OfferPolicy.Offer(title.asText("Product " + productId), unit.textValue(),
                         price.decimalValue().toString(), min, 0, capacity, verification == Verification.VERIFIED);
                 if (!OfferPolicy.validTerms(offer)) throw new Unavailable();
-                selected = new Entry(offer, verification);
+                selected.put(productId, new Entry(offer, verification));
             }
-            return Optional.ofNullable(selected);
+            return Map.copyOf(selected);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new Unavailable();
