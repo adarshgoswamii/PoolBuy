@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView} =
+const {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView,evidenceOrder} =
   require('../../upload/catalog/view/javascript/pb-assist.js');
 const rows = require('../../upload/catalog/view/javascript/pb-assist.json');
 const index = buildIndex(rows);
@@ -100,4 +100,22 @@ test('additional categories stay reachable and unknown metadata is never guessed
   assert.ok(!selected.more.some(row=>row.key==='1_5'));
   assert.equal(categoryView(eligible,new Map(),null).options.length,0);
   assert.equal(categoryView(eligible,new Map(),null).visible.length,5);
+});
+
+test('model can break evidence ties but cannot promote polyester ahead of cotton matches',()=>{
+  const items = retrieve('cotton T-shirts').slice(0,5);
+  assert.deepEqual(items.map(row=>row.id),[42,2003,2007,81,83]);
+  // Real SmolLM2 ranking observed against these same sample listings.
+  const ordered = evidenceOrder(items,[2007,2003,81,42,83]);
+  assert.deepEqual(ordered.map(row=>row.id),[2003,42,2007,81,83]);
+  assert.deepEqual(ordered[2].missing,['cotton']);
+  const shoes = retrieve('marathon shoes').slice(0,2);
+  assert.deepEqual(evidenceOrder(shoes,[2009,2008]).map(row=>row.id),[2009,2008]);
+});
+test('invalid model rankings cannot change candidate membership',()=>{
+  const candidates = retrieve('cotton T-shirts').slice(0,2);
+  for (const ids of [[42,42],[42,999],[42],null,'42,2003']) {
+    assert.equal(evidenceOrder(candidates,ids),null);
+  }
+  assert.deepEqual(evidenceOrder(candidates,[2003,42]).map(row=>row.id),[2003,42]);
 });

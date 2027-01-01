@@ -55,6 +55,16 @@
   }
   const compare = (a,b) => a.missing.length-b.missing.length || b.score-a.score ||
     b.hits.length-a.hits.length || a.id-b.id;
+  // A language model may distinguish equally supported titles, but it cannot
+  // turn an unconfirmed term into evidence or outrank a better-supported title.
+  // Stable sorting preserves the model order within the same evidence tier.
+  function evidenceOrder(items,ids) {
+    if (!Array.isArray(ids) || ids.length !== items.length ||
+        new Set(ids).size !== ids.length) return null;
+    const byId = new Map(items.map(item=>[item.id,item]));
+    if (!ids.every(id=>byId.has(id))) return null;
+    return ids.map(id=>byId.get(id)).sort((a,b)=>a.missing.length-b.missing.length);
+  }
   const facetKey = (parent,leaf) => parent + '_' + leaf;
   // Rows are already ranked and eligible. Calculate counts before truncating
   // to the five visible offers, and never broaden the active price/stock filters.
@@ -77,7 +87,7 @@
     return {options,more,total:rows.length,count:narrowed.length,visible:narrowed.slice(0,5)};
   }
   if (typeof document === 'undefined' && typeof module === 'object') {
-    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView};
+    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView,evidenceOrder};
     return;
   }
   const inputs = document.querySelectorAll('.pb-ei-search-input');
@@ -333,7 +343,7 @@
         const hits = terms.filter(term => tokens.includes(term));
         const missing = terms.filter(term => !tokens.includes(term));
         questions = missing;
-        candidates.push({id,title,draft:() => openDraft(item,qty,missing)});
+        candidates.push({id,title,missing,draft:() => openDraft(item,qty,missing)});
         const evidence = document.createElement('small');
         evidence.textContent = /[\u0900-\u097f]/.test(brief) || !terms.length ?
           'Ask the seller about: ' + fit.value :
@@ -363,7 +373,7 @@
       rank.disabled = true;
       fitButton.textContent = 'Cancel AI';
       rankTitles(brief,candidates,fitStatus,'AI unavailable. Review the title terms below.', ordered => {
-        fitStatus.textContent = 'Closest title by AI: ' + ordered[0].title +
+        fitStatus.textContent = 'Closest title within the best-supported matches: ' + ordered[0].title +
           '. This ranks wording only. Check missing requirements below.';
         const draft = document.createElement('button');
         draft.type = 'button';
@@ -573,7 +583,7 @@
     rank.textContent = 'Cancel AI';
     rankTitles(query.value.trim(),matches,status,'AI unavailable. Keyword results are still ready.', ordered => {
       draw(ordered);
-      status.textContent = 'Ranked by SmolLM2 on this device';
+      status.textContent = 'Ranked by SmolLM2 on this device · stronger title evidence first';
       rank.hidden = rank.nextElementSibling.hidden = true;
     });
   };
@@ -587,11 +597,10 @@
       active.onmessage = ({data}) => {
         if (worker !== active) return;
         if (typeof data?.status === 'string') { output.textContent = data.status; return; }
-        const ids = data?.ids;
-        if (!Array.isArray(ids) || ids.length !== items.length ||
-            !items.every(m => ids.includes(m.id))) return fail();
+        const ordered = evidenceOrder(items,data?.ids);
+        if (!ordered) return fail();
         stop();
-        done(ids.map(id => items.find(m => m.id === id)));
+        done(ordered);
       };
       active.postMessage({brief,items:items.map(({id,title})=>({id,passage:title}))});
     } catch { fail(); }
