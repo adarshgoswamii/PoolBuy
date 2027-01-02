@@ -1,7 +1,7 @@
 name: PoolBuy sourcing
 on:
   push:
-    branches: [main, verify/public-sourcing]
+    branches: [main, verify/public-sourcing, 'feature/sourcing-*']
   pull_request:
     paths:
       - 'tools/poolbuy/sourcing.*'
@@ -12,6 +12,7 @@ on:
       - 'public/poolbuy-ranker.js'
       - 'tools/poolbuy/review/**'
       - 'tools/demo/assistant-search.test.cjs'
+      - 'tools/demo/shortlist-recheck.cjs'
       - 'tools/demo/assistant-model.cjs'
       - 'upload/catalog/view/javascript/pb-assist.js'
       - 'upload/catalog/view/javascript/pb-assist.json'
@@ -75,3 +76,4 @@ jobs:
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/ -o /dev/null
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tools/poolbuy/storefront.cjs
           NODE_PATH="$RUNNER_TEMP/browser/node_modules" node tools/demo/assistant-model.cjs --keyword-only
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" node tools/demo/shortlist-recheck.cjs

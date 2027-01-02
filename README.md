@@ -16,6 +16,8 @@ In the header’s smart sourcing assistant, try `cotton T-shirts 50 pieces under
 
 ### Check local AI relevance and latency
 
+In **Compare saved offers**, save two to five listings in the same subcategory, selling unit and quantity. Enter a whole-order merchandise budget for each offer and choose **Recheck saved offers**. The Spring Boot API checks one OpenCart snapshot for all selected products, including verification if requested. Exact paise totals exclude GST, fees and shipping. A check is read-only and expires after one minute. A changed shortlist or failed recheck clears the comparison; changed pool terms hide older estimates and quote actions until a fresh live pool check. Availability depends on the deployed API version. No identities, free-text requirements or drafts are submitted to this endpoint.
+
 Run the OpenCart assistant benchmark against the checked-in sample catalog, using a loopback page and the same browser worker as the storefront. It has six hand-labelled English, Hindi and Hinglish requests, including semantic cases where keyword search is imperfect. It also checks budget and stock follow-ups.
 
 ```sh

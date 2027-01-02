@@ -23,7 +23,8 @@ The seller PR's earlier lint failure was followed by a passing lint run on 63c7c
 - [x] Add a [Spring Boot adapter](backend/README.md) with input validation, OpenAPI and tests. Read current terms from OpenCart and reject client prices and verification flags.
 - [x] Use the same verified-seller badge as the marketplace and exclude unknown sellers from verified-only results.
 - [x] Add a bounded Java batch shortlist recheck. Two to five selected offers use one fresh catalog response, retaining per-offer eligibility and rejecting incomplete comparisons.
-- [ ] Connect the batch recheck to the shortlist using a clearly labelled merchandise-only price. Benchmark repeated reads and review access controls before increasing traffic.
+- [x] Connect the saved shortlist to the same-origin batch recheck with an explicit merchandise cap, seller verification filter, exact paise totals, expiry and failure invalidation.
+- [ ] Verify the integrated shortlist on the release image and hosted deployment. Benchmark repeated reads and review access controls before increasing traffic.
 - [ ] Compare results in staging and retain the OpenCart path for rollback. Scope parity to offer eligibility, excluding retrieval, ranking, taxes, shipping and inventory reservation.
 
 ## P2 — Transactional workflows

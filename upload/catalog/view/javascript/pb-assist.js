@@ -86,8 +86,50 @@
     const narrowed = selected ? rows.filter(row=>row.categoryKey === selected) : rows;
     return {options,more,total:rows.length,count:narrowed.length,visible:narrowed.slice(0,5)};
   }
+  const comparisonReasons = {
+    BELOW_MINIMUM:'Below minimum quantity', ABOVE_BUYER_LIMIT:'Above buyer limit',
+    INSUFFICIENT_CAPACITY:'Insufficient remaining capacity',
+    SELLER_VERIFICATION_REQUIRED:'Seller verification required', OVER_BUDGET:'Over merchandise budget'
+  };
+  function comparisonRequest(picks, rows, rupees, verifiedOnly) {
+    const budgetPaise = Number(rupees) * 100;
+    if (!/^[1-9]\d*$/.test(rupees) || !Number.isSafeInteger(budgetPaise)) return null;
+    if (picks.size < 2 || picks.size > 5) return null;
+    const items = [...picks].map(([id,qty]) => ({item:rows.find(row=>row[0]===id),qty}));
+    const first = items[0];
+    if (items.some(({item,qty})=>!item || !Number.isSafeInteger(item[0]) || item[0]<1 ||
+        item[0]>2147483647 || !Number.isSafeInteger(qty) || qty<1 || qty>1000000 ||
+        qty!==first.qty || item[3]!==first.item[3] || item[5]!==first.item[5] || item[6]!==first.item[6])) return null;
+    return {items,body:{productIds:items.map(({item})=>item[0]),quantity:first.qty,budgetPaise,verifiedOnly}};
+  }
+  function validatedComparison(value, request) {
+    if (!value || value.sameSellingUnit !== true || !Array.isArray(value.offers) ||
+        value.offers.length !== request.items.length) return null;
+    const ids = new Set();
+    for (const offer of value.offers) {
+      if (!offer || ids.has(offer.productId)) return null;
+      const selected = request.items.find(({item})=>item[0]===offer.productId);
+      if (!selected || offer.unit!==selected.item[3] || offer.quantity!==request.body.quantity ||
+          !Number.isSafeInteger(offer.totalPaise) || offer.totalPaise<1 ||
+          !['VERIFIED','UNVERIFIED','UNKNOWN'].includes(offer.sellerVerification) ||
+          typeof offer.eligible!=='boolean' || !Array.isArray(offer.reasons) ||
+          new Set(offer.reasons).size!==offer.reasons.length ||
+          !offer.reasons.every(reason=>Object.hasOwn(comparisonReasons,reason)) ||
+          offer.eligible!==(offer.reasons.length===0) ||
+          offer.reasons.includes('OVER_BUDGET')!==(offer.totalPaise>request.body.budgetPaise) ||
+          offer.reasons.includes('SELLER_VERIFICATION_REQUIRED')!==
+            (request.body.verifiedOnly && offer.sellerVerification!=='VERIFIED')) return null;
+      ids.add(offer.productId);
+    }
+    // Preserve the shortlist order, even if the API reorders its results.
+    return request.body.productIds.map(id=>value.offers.find(row=>row.productId===id));
+  }
+  function merchandiseMoney(paise) {
+    const cents = paise % 100;
+    return '₹' + ((paise-cents)/100).toLocaleString('en-IN') + '.' + String(cents).padStart(2,'0');
+  }
   if (typeof document === 'undefined' && typeof module === 'object') {
-    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView,evidenceOrder};
+    module.exports = {words,buildIndex,makeQuery,assess,compare,unsupportedNegative,unsupportedSpec,facetKey,categoryView,evidenceOrder,comparisonRequest,validatedComparison,merchandiseMoney};
     return;
   }
   const inputs = document.querySelectorAll('.pb-ei-search-input');
@@ -109,6 +151,8 @@
       #pb-assist [data-category-options]{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
       #pb-assist [data-category-facet]{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left;min-height:44px}
       #pb-assist [data-category-facet][aria-pressed=true]{background:#174fc8;color:white}
+      #pb-assist [data-batch-check]{white-space:normal;max-width:100%;min-height:44px}
+      #pb-assist [data-batch-results]{overflow-wrap:anywhere;padding-left:20px}
       #pb-assist [data-rank]{background:#174fc8;color:white;margin:8px 0}
       #pb-assist [hidden]{display:none}
     </style>
@@ -149,6 +193,17 @@
       <summary style="cursor:pointer;font-weight:600">Compare saved offers (<span>0</span>/5)</summary>
       <small>Saved in this browser. Totals use the selected pricing source. Compare like quantities and units.</small>
       <p data-comparison aria-live="polite" style="margin:8px 0;overflow-wrap:anywhere"></p>
+      <div data-batch hidden style="margin:12px 0;padding:10px;background:white;border-radius:8px">
+        <strong>Recheck shortlisted offers</strong>
+        <label style="display:block">Merchandise budget per offer ₹
+          <input class="form-control" data-batch-budget type="number" min="1" max="90071992547409" step="1" placeholder="Whole order">
+        </label>
+        <label><input type="checkbox" data-batch-verified> Require verified sellers</label>
+        <small>Current pool terms only. Merchandise excludes fees, GST and shipping. A check cannot reserve stock or confirm product fit.</small>
+        <button type="button" data-batch-check>Recheck saved offers</button>
+        <p data-batch-status aria-live="polite"></p>
+        <ul data-batch-results></ul>
+      </div>
       <div data-fit-panel hidden>
         <label>What must the product do?
           <input class="form-control" data-fit maxlength="120" placeholder="e.g. submersible drainage pump">
@@ -307,9 +362,88 @@
     file.click();
     setTimeout(()=>URL.revokeObjectURL(file.href),30000);
   };
+  const batchPanel = find('[data-batch]'), batchBudget = find('[data-batch-budget]');
+  const batchVerified = find('[data-batch-verified]'), batchButton = find('[data-batch-check]');
+  const batchStatus = find('[data-batch-status]'), batchResults = find('[data-batch-results]');
+  let batchGeneration = 0, batchController, batchExpiry;
+  function clearBatch(note = '') {
+    ++batchGeneration;
+    batchController?.abort();
+    batchController = null;
+    clearTimeout(batchExpiry);
+    batchResults.replaceChildren();
+    batchStatus.textContent = note;
+    batchButton.disabled = false;
+  }
+  batchBudget.oninput = batchVerified.onchange = () => clearBatch();
+  dialog.addEventListener('close', () => clearBatch());
+  batchButton.onclick = async () => {
+    clearBatch();
+    const request = comparisonRequest(picks,[...catalog,...(snapshot || [])],batchBudget.value,batchVerified.checked);
+    if (!request) {
+      batchStatus.textContent = 'Save two to five offers in one subcategory with the same selling unit and quantity. Enter a positive whole rupee merchandise budget.';
+      return;
+    }
+    const generation = batchGeneration;
+    const controller = batchController = new AbortController();
+    batchButton.disabled = true;
+    batchStatus.textContent = 'Rechecking current OpenCart pool terms…';
+    const deadline = setTimeout(()=>controller.abort(),12000);
+    try {
+      const response = await fetch(new URL('/api/v1/offers/compare',location.origin),{
+        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(request.body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal
+      });
+      if (!response.ok) throw Error();
+      const offers = validatedComparison(await response.json(),request);
+      if (!offers) throw Error();
+      if (generation!==batchGeneration) return;
+      // Do not leave an older estimate or quote link actionable when the more
+      // recent snapshot has changed the known price, unit or quantity limit.
+      const stale = offers.some(offer=>{
+        const row = catalog.find(item=>item[0]===offer.productId);
+        return row && (row[3]!==offer.unit ||
+          offer.reasons.some(reason=>['BELOW_MINIMUM','ABOVE_BUYER_LIMIT','INSUFFICIENT_CAPACITY'].includes(reason)) ||
+          Math.round(offer.totalPaise/100)!==Math.round(row[7]*offer.quantity));
+      });
+      if (stale) {
+        liveRequested = true;
+        resetSource('Pool terms changed · Previous estimates hidden. Check live pools again.');
+      }
+      const eligible = offers.filter(offer=>offer.eligible).sort((a,b)=>a.totalPaise-b.totalPaise);
+      batchStatus.textContent = 'Checked at ' + new Date().toLocaleTimeString() + '. ' + eligible.length +
+        ' of ' + offers.length + ' meet the merchandise limits. ' +
+        (eligible.length>1 ? 'Lowest eligible merchandise total: ' + merchandiseMoney(eligible[0].totalPaise) + '. ' : '') +
+        'No stock reserved. Confirm all charges and specifications.';
+      for (const offer of offers) {
+        const title = request.items.find(({item})=>item[0]===offer.productId).item[1];
+        const line = document.createElement('li');
+        const reasons = offer.reasons.map(reason=>comparisonReasons[reason]).join('; ');
+        line.textContent = title + ' · ' + offer.quantity + ' ' + offer.unit + ' · ' +
+          merchandiseMoney(offer.totalPaise) + ' merchandise · ' +
+          (offer.eligible ? 'Meets merchandise limits' : reasons) + ' · Seller: ' +
+          offer.sellerVerification.toLowerCase();
+        batchResults.append(line);
+      }
+      batchExpiry = setTimeout(()=>clearBatch('Comparison expired. Recheck current terms.'),60000);
+    } catch {
+      if (generation!==batchGeneration) return;
+      liveRequested = true;
+      resetSource('Comparison unavailable · Previous estimates hidden. Check live pools again.');
+      clearBatch('Current comparison unavailable. No current prices shown. Recheck or inspect individual listings.');
+    } finally {
+      clearTimeout(deadline);
+      if (generation===batchGeneration) {
+        batchButton.disabled = false;
+        batchController = null;
+      }
+    }
+  };
   let fitting = false;
   fit.oninput = refreshSaved;
   function refreshSaved() {
+    clearBatch();
+    batchPanel.hidden = picks.size < 2;
     if (!editor.hidden) draftNote.textContent = 'Comparison refreshed. Check the draft quantity, requirements and availability before sharing.';
     if (fitting) stop();
     fitStatus.textContent = '';

@@ -119,3 +119,47 @@ test('invalid model rankings cannot change candidate membership',()=>{
   }
   assert.deepEqual(evidenceOrder(candidates,[2003,42]).map(row=>row.id),[2003,42]);
 });
+
+const {comparisonRequest,validatedComparison,merchandiseMoney} =
+  require('../../upload/catalog/view/javascript/pb-assist.js');
+const savedPumps = new Map([[31,2],[28,2]]);
+test('shortlist recheck accepts comparable quantities and an explicit safe merchandise budget',()=>{
+  const request = comparisonRequest(savedPumps,rows,'30000',true);
+  assert.deepEqual(request.body,{productIds:[31,28],quantity:2,budgetPaise:3000000,verifiedOnly:true});
+  for (const input of ['', '0','1.5','1e5','90071992547410','-1']) {
+    assert.equal(comparisonRequest(savedPumps,rows,input,false),null,input);
+  }
+  for (const picks of [[[28,2]],[[28,2],[31,3]],[[28,2],[42,2]],[[28,2],[999999,2]]]) {
+    assert.equal(comparisonRequest(new Map(picks),rows,'30000',false),null);
+  }
+  assert.equal(merchandiseMoney(9007199254740991),'₹9,00,71,99,25,47,409.91');
+  assert.equal(merchandiseMoney(2465001),'₹24,650.01');
+});
+
+function batchFixture() {
+  const request = comparisonRequest(savedPumps,rows,'30000',true);
+  const offers = [
+    {productId:31,quantity:2,unit:'Units',totalPaise:3145000,sellerVerification:'UNKNOWN',
+      eligible:false,reasons:['OVER_BUDGET','SELLER_VERIFICATION_REQUIRED']},
+    {productId:28,quantity:2,unit:'Units',totalPaise:2465001,sellerVerification:'VERIFIED',eligible:true,reasons:[]}
+  ];
+  return {request,value:{sameSellingUnit:true,offers}};
+}
+test('batch recheck preserves actual cents and eligibility while rejecting mismatched responses',()=>{
+  const {request,value}=batchFixture();
+  assert.deepEqual(validatedComparison({...value,offers:[...value.offers].reverse()},request),value.offers);
+  const cases = [
+    v=>v.offers.pop(), v=>v.offers[0].productId=28, v=>v.offers[1].productId=9,
+    v=>v.offers[1].quantity=3, v=>v.offers[1].unit='Packs',v=>v.sameSellingUnit=false,
+    v=>v.offers[1].totalPaise=Number.MAX_SAFE_INTEGER+1,
+    v=>v.offers[1].totalPaise=3000001,v=>v.offers[1].eligible=false,
+    v=>v.offers[1].sellerVerification='UNKNOWN',
+    v=>v.offers[1].reasons=['SOMETHING_ELSE'],
+    v=>v.offers[0].reasons=['OVER_BUDGET'],
+    v=>v.offers[0].reasons=['OVER_BUDGET','OVER_BUDGET']
+  ];
+  for (const mutate of cases) {
+    const malformed=structuredClone(value);mutate(malformed);
+    assert.equal(validatedComparison(malformed,request),null);
+  }
+});
